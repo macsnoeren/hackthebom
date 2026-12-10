@@ -1,4 +1,11 @@
-FROM php:8.2-apache
+# PHP 8.3: 8.2 is end-of-life on 2026-12-31 (scan van 2026-12-10), en de andere
+# PHP-sites op neo.jmnl.nl draaien al op 8.3.
+FROM php:8.3-apache
+
+# Alle Debian-pakketten van de base op de beveiligingsfixes van de bouwdag: de tag
+# wordt upstream maar af en toe opnieuw gebouwd.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 
 # SQLite is de database die de applicatie gebruikt (zie config/database.php)
 # "pdo" zelf zit al standaard in de base image; libsqlite3-dev is nodig om de
