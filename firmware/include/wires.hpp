@@ -17,9 +17,9 @@
  * @description: Driver of the five defuse wires (board::PIN_WIRE_1..5). It samples the wires every 20 ms,
  *               debounces each with an up/down counter (a wire counts as cut after a net 129 "cut" samples, about
  *               2.6 s, as in firmware 1.2), feeds every newly cut wire to the WireGame rules and queues the
- *               result as an event for main.cpp, which decides what to do with it (sound, game state). The
+ *               result as an event for the game module, which decides what to do with it (sound, game state). The
  *               driver knows no other driver. Game rules: see wire_game.hpp.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -28,6 +28,7 @@
  *               22-12-2026 (MS): Rewritten on WireGame with an event queue, no Buzzer, split into .hpp/.cpp
  *                                (plan 0001 step 6, ADR 0003).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               23-12-2026 (MS): Comment: the events go to the game module (plan 0002 step 6).
  * @todo       :
  */
 #include <board.h>

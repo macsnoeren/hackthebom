@@ -1,0 +1,91 @@
+#pragma once
+/**
+ * This file is part of HackTheBom.
+ * HackTheBom is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version.
+ *
+ * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License along with
+ * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * @file       : include/game.hpp
+ * @author     : Maurice Snoeren (MS)
+ * @description: The base class of every HackTheBom game. A game is a module of its own (include/games/ and
+ *               src/games/) with its rules, sounds and web pages; main.cpp keeps the common flow (selection,
+ *               time, countdown, win/lose/end, access point) and runs only the selected game. A game overrides
+ *               what it needs: only isWon() and isLost() are mandatory, the rest has a default.
+ * @date       : 23-12-2026
+ * @version    : 1.2
+ * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 1, ADR 0005).
+ * @todo       :
+ */
+#include <Arduino.h>
+#include <ESP8266WebServer.h>
+
+/// The verdict of a running game, see Game::check().
+enum class GameStatus : uint8_t {
+  RUNNING, ///< Not decided yet.
+  WON,     ///< The bomb was defused.
+  LOST,    ///< The bomb went off.
+};
+
+/* Base class: Game
+ * One game of HackTheBom. Order of the calls: setup() once at boot, start() when the teacher starts the game,
+ * then run(now) and check(timeOver) on every iteration of the cooperative loop until check() gives a verdict.
+ * No method may block or wait (.claude/rules/concurrency.md).
+ */
+class Game {
+
+public:
+  /* Prepares the game once at boot, after the drivers are set up. Default: nothing to prepare. */
+  virtual void setup()
+  {
+  }
+
+  /* Begins the game: clears what is left of earlier input. Default: nothing to clear. */
+  virtual void start()
+  {
+  }
+
+  /* Does one bounded unit of the game's work, with the current millis() value `now` (32 bits, compare
+     `now - start >= interval`, ADR 0004). Called only while the game runs. Default: no work. */
+  virtual void run(uint32_t now)
+  {
+    (void)now;
+  }
+
+  /* Decides whether the game is over; `timeOver` is true when the countdown has reached 00:00. Default: a loss
+     or time over goes before a win in the same iteration. A game with other rules overrides this. */
+  virtual GameStatus check(bool timeOver)
+  {
+    if (timeOver || isLost()) {
+      return GameStatus::LOST;
+    }
+    return isWon() ? GameStatus::WON : GameStatus::RUNNING;
+  }
+
+  /* The game's own rules: has the player won, or lost? The time is not considered here, see check(). */
+  virtual bool isWon() const = 0;
+  virtual bool isLost() const = 0;
+
+  /* Answers the current web request when its URI belongs to this game and returns true; returns false without
+     answering otherwise. Called whenever the game is selected, also when it is not running: record the input
+     here and act on it in run(). Default: the game has no pages. */
+  virtual bool handleWeb(ESP8266WebServer &server)
+  {
+    (void)server;
+    return false;
+  }
+
+  /* The access point password while this game runs. Default: nullptr, the password of the device. */
+  virtual const char *accessPointPassword() const
+  {
+    return nullptr;
+  }
+};
+
+/* END OF FILE */

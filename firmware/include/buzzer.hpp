@@ -20,7 +20,7 @@
  *               those of firmware 1.2: a 5 ms pulse at 100 Hz / 200 Hz alternating every tick period, the
  *               rising scale C..B with 5 ms on / 5 ms off per note when the bomb went off, and a 57-note tune
  *               with one note per 200 ms when it was defused.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -29,6 +29,7 @@
  *               22-12-2026 (MS): Rewritten non-blocking, split into .hpp/.cpp, melody in flash (plan 0001 step 4).
  *               22-12-2026 (MS): Wire beeps are requested by main.cpp with the WIRE_* constants (plan 0001 step 6).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               23-12-2026 (MS): Comment: wire beeps are requested by GameWires (plan 0002 step 6).
  * @todo       :
  */
 #include <board.h>
@@ -44,7 +45,7 @@ public:
   static constexpr uint16_t DEFAULT_BEEP_MS = 5;          ///< On and off time of a plain beep.
   static constexpr uint16_t DEFAULT_TICK_PERIOD_MS = 600; ///< Tick period at normal speed.
   static constexpr uint16_t FAST_TICK_PERIOD_MS = 300;    ///< Tick period after a mistake ("double speed").
-  static constexpr uint32_t WIRE_CORRECT_HZ = 4000;       ///< Beep for a correctly cut wire (main.cpp).
+  static constexpr uint32_t WIRE_CORRECT_HZ = 4000;       ///< Beep for a correctly cut wire (GameWires).
   static constexpr uint32_t WIRE_WRONG_HZ = 500;          ///< Beep for a wrongly cut wire.
   static constexpr uint16_t WIRE_BEEP_MS = 100;           ///< On and off time of a wire beep.
 

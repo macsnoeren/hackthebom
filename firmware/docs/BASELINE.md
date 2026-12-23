@@ -57,3 +57,16 @@ Where the flash went (symbol comparison with the 1.2 build, `xtensa-lx106-elf-nm
 the total differs from the reported delta by alignment): drivers and pure classes as out-of-line, testable code
 +1211 B; `/code` and the 404 streamed from flash +972 B; `main.cpp` state functions +183 B; removed `String`,
 `printf` and `delay` -723 B; other +29 B. The win melody moved from RAM to flash (+114 B flash, -114 B RAM).
+
+## Delta of plan 0002, game modules (2026-12-23)
+Clean build at the end of plan 0002 step 7, 0 warnings, 38 host tests passing. The reference stays the table above
+until the owner records a new baseline. The budget of the plan was +128 B RAM and +1 KiB flash.
+
+| Measure | Used | Versus the baseline of 2026-12-22 |
+|---|---|---|
+| RAM (`.data` + `.bss`, as `pio run` reports) | 29364 B | +24 B |
+| Flash (as `pio run` reports) | 562327 B | +72 B |
+| `firmware.bin` | 566480 B | +80 B |
+
+`include/website.hpp`, named above, was split into `include/games/game_wires_pages.hpp` and
+`include/games/game_code_pages.hpp`; the page text is unchanged.
