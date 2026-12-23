@@ -16,7 +16,8 @@ Check in particular:
 - New drivers, new main-state-machine states, new web routes or parameters, new libraries or `platformio.ini`
   changes without a plan step or my agreement.
 - Changes to intentional game design (`game-and-web.md`: fixed game 2 password and code, unauthenticated
-  `/admin` and `/code`, wire rules, serial output of SSID and password) that were not explicitly decided.
+  `/admin` and `/code`, the salted hash of game 3, wire rules, serial output of SSID and password) that were not
+  explicitly decided.
 - Unvalidated client input (`server.arg`), client input used as a format string, pages loading external
   resources.
 - EEPROM writes outside a change of the stored value; a layout change that breaks the marker byte.

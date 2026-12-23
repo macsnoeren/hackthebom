@@ -16,7 +16,7 @@ iteration that takes too long breaks Wi-Fi and finally resets the board.
 | `Timer` | the HT16K33 7-segment display and the countdown | game decisions |
 | `Buzzer` | sound: ticking, win and lose tunes, beeps | game decisions |
 | `Button` | debounce, short and long press detection | anything but the button |
-| `Wires` | debounce of the five wires, cut events, on the rules of `WireGame`; a member of game 1 (ADR 0006) | display, Wi-Fi |
+| `Wires` | debounce of the five wires, cut events, on the rules of `WireGame`; a member of game 1, which game 3 inherits (ADR 0006, ADR 0008) | display, Wi-Fi |
 | `main.cpp` | the state machine (`MainState`), table of games, Wi-Fi access point, web dispatcher | hardware details |
 
 A game module (`Game`) has the rules, sounds, pages and password of one game. It is not an `IDriver` (ADR 0005). It

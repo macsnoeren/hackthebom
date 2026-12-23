@@ -32,7 +32,7 @@ firmware/
   include/timer.hpp         # Timer driver: display and countdown on Countdown, fixed 1000 ms grid; header-only
   include/buzzer.hpp        # Buzzer driver (+ src/buzzer.cpp): ticking, tunes, requested beeps; non-blocking
   include/button.hpp        # Button driver (+ src/button.cpp): 10 ms sampling debounce, short and long press
-  include/wires.hpp         # Wires driver (+ src/wires.cpp): debounce, feeds WireGame, cut events; owned by game 1
+  include/wires.hpp         # Wires driver (+ src/wires.cpp): debounce, feeds WireGame, cut events; owned by game 1, inherited by game 3
   include/countdown.hpp     # Countdown (+ src/countdown.cpp): pure MM:SS arithmetic, host-tested
   include/loop_monitor.hpp  # LoopMonitor (+ src/loop_monitor.cpp): pure, when to warn about a slow loop, host-tested
   include/storage.hpp       # storage (+ src/storage.cpp): the only EEPROM access, documents the layout

@@ -25,7 +25,8 @@ library (`robtillaart/HT16K33`), and only then write something new. New external
 ## Design rules
 - **Caller-owned memory.** A driver owns its own fixed-size state as members; it never allocates. Instances are
   globals in `main.cpp`, created once, listed in the `s_drivers[]` table. A driver that only one game uses
-  is a member of that game (ADR 0006). The games are listed in `s_games[]`.
+  is a member of that game (ADR 0006); a game derived from it inherits the driver (ADR 0008). The games are listed in
+  `s_games[]`.
 - **Configured, not branched.** Pins and timing constants are passed in or defined in one place, not hard-coded
   in method bodies in several places.
 - **Small and focused.** One responsibility, public API of about 10 methods. Helpers are `private`.

@@ -22,7 +22,7 @@ On every push to any branch the workflow: tags the commit, runs the host tests
 (`pio run -d firmware`, PlatformIO from its `develop` branch), creates a GitHub release with `firmware.bin`,
 writes `manifest.json` for esp-web-tools and deploys `flasher/index.html` plus the binary to GitHub Pages
 (https://macsnoeren.github.io/hackthebom/). The page flashes the binary at offset 0 and asks
-whether to erase the chip (`new_install_prompt_erase`); erasing also wipes the game 1 password.
+whether to erase the chip (`new_install_prompt_erase`); erasing also wipes the password of games 1 and 3.
 
 Consequences:
 - Pushing is releasing. Never push without being asked (root `CLAUDE.md`), never push a build that has not
