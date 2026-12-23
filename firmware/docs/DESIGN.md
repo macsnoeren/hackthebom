@@ -51,9 +51,9 @@ constructor.
 ## 3. Main state machine (`enum class MainState` in `main.cpp`, `s_state`)
 | State | Display | Transition |
 |---|---|---|
-| `SELECT_GAME` | blinking, game number (1 or 2) | short press selects the next game of `s_games[]` (serial `GAME: <0 or 1>`); long press -> `SELECT_TIME`, confirmation beep |
+| `SELECT_GAME` | blinking, game number (1 or 2) | short press selects the next game of `s_games[]` (serial `GAME: <0 or 1>`); long press starts the access point and web server for the chosen game -> `SELECT_TIME`, confirmation beep |
 | `SELECT_TIME` | blinking, `MM:00` | short press +5 min (modulo 100, default 50); long press -> `READY`, blink off, confirmation beep |
-| `READY` | time | short press starts: countdown, ticking, `start()` of the selected game; a game with its own access point password (game 2) switches the access point to it -> `GAME` |
+| `READY` | time | short press starts: countdown, ticking, `start()` of the selected game -> `GAME` |
 | `GAME` | countdown | `run(now)`, then `check(timeOver)` of the selected game: WON -> win tune, `WIN`; LOST -> lose sequence, `LOSE`. The default `check()` puts a loss or time zero before a win in the same iteration |
 | `WIN` | `YEAH` | `s_endEnteredAt = now`, -> `END` |
 | `LOSE` | `LOSE` | `s_endEnteredAt = now`, -> `END` |
@@ -73,11 +73,14 @@ recorded request: a non-empty code is an attempt and sets the ticking to 300 ms;
 game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also when its code is right.
 
 ## 4. Wi-Fi and web (`main.cpp`, `web_page.cpp`, `include/games/*_pages.hpp`)
+- The access point and the web server start once, when the teacher confirms the game (`startNetwork()`); before that
+  the radio is off. The core waits at most 1 s for the radio, before the countdown runs.
 - Access point: SSID `HTB-<chip id>`, channel random 1..12, hidden = no, one client maximum.
 - Game 1 password: 20 random digits generated at first boot and stored in EEPROM (section 5); printed on the
-  serial port at boot and at game start. Game 2 password: fixed value in `game_code.cpp`, set when game 2 starts.
+  serial port at boot and at game start. Game 2 password: fixed value in `game_code.cpp`. The access point
+  gets the password of the chosen game from its start on and keeps it until the power cycle.
 - Requests (`ESP8266WebServer` on port 80): no routes are registered; every request goes to `handleRequest()`
-  (`onNotFound`), which asks the selected game (`handleWeb`), in every state. Not answered -> the 1.2 404 text
+  (`onNotFound`), which asks the chosen game (`handleWeb`), in every state after the choice. Not answered -> the 1.2 404 text
   listing URI, method and arguments (at most 32), streamed from flash with an exact Content-Length.
 - Pages of game 1, only while game 1 is selected: `/` serves `index_html`; `/admin` serves `admin_html` (links to
   `/code`); `/code` streams `code_html` with the SSID and the wire code at its two placeholders (`%s` and `%.4s`,
@@ -87,8 +90,9 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
   game runs. `/admin` and `/code` give the 404.
 - The pages go out with `send_P`. SSID (`s_ssid`, "HTB-<chip id>") and password (`s_password`, 20 digits) are fixed
   `char` arrays filled in `setup()`.
-- Both `/` pages hold the same picture of the bomb as an inline SVG (`data:image/svg+xml`, 300 x 150 px, about 9 KB
-  each; `%`, `#` and `"` are escaped for the URL). Together the pages take about 25 KB of flash.
+- Both `/` pages show the bomb as an SVG. Game 1 has it in the page itself, reduced and animated with CSS; its three
+  pages are 11.5 KB together, animate without scripts and stop moving when the browser asks for reduced motion. Game 2
+  holds the still picture as a `data:image/svg+xml` URL (`%`, `#` and `"` escaped, about 9 KB).
 
 ## 5. EEPROM layout (`main.cpp`, `EEPROM.begin(512)`)
 | Byte | Content |
@@ -101,8 +105,9 @@ to one digit (`byte % 10`); 1.2 printed a byte outside 0..9 as a multi-digit num
 never produces.
 
 ## 6. Serial output
-Boot banner, "Setup <driver> Ready!" per driver (the wires print `Code: XXXX` first), SSID and password, access
-point IP and channel, "Ready." (a test beep sounds); while selecting: `GAME: 0|1` on every toggle; at game start:
+Boot banner, "Setup <driver> Ready!" per driver (the wires print `Code: XXXX` first), SSID and password,
+"Ready." (a test beep sounds); while selecting: `GAME: 0|1` on every toggle; when the game is chosen: access point IP
+and channel; at game start:
 `Code: XXXX` (game 1 only), SSID and password, `GAME: n` (1 or 2); in any state, once per wire since boot or the
 last game 1 start: `Wire cut detected: n, correct|wrong`; `webDefusingCode: <code>` per request to `/` while game 2 runs. Failures: "EEPROM commit failed!", "Driver setup failed!", "Access
 point failed!", "Page without two placeholders sent as it is!".
@@ -141,11 +146,11 @@ private:
 };
 ```
    Override only what the game needs. `check(timeOver)` only for another verdict than "loss or time over goes before a
-   win"; `accessPointPassword()` only for a password of its own (8 to 63 characters: with a wrong length the access
-   point keeps the device password and serial shows "Access point failed!"; an empty text makes it open); `setup()` for one-time preparation at boot.
+   win"; `accessPointPassword()` only for a password of its own (8 to 63 characters: with a wrong length the core
+   refuses our settings, the radio is then on with settings that are not ours, and serial shows "Access point failed!"; an empty text makes it open); `setup()` for one-time preparation at boot.
 4. Table: in `main.cpp` an include, a `static` instance and an entry in `s_games[]`. The position in the table is the
    number on the display ("9A n"); at most 9 games.
-5. Check: `handleWeb()` runs whenever the game is selected, also before the start and after the end: only record
+5. Check: `handleWeb()` runs from the moment the game is chosen, also before the start and after the end: only record
    there and act in `run()`. Match pages with `web_page::isUri(server, PSTR("/..."))` (comparing with `F()` makes a
    temporary `String`); `web_page::sendPageWithTwoFields` fills in two fields. Bound every client input (`strlcpy`)
    and mark the `server.arg()` line `// DYN-ALLOC-OK: <reason>`. Build without warnings, run

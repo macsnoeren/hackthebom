@@ -74,3 +74,8 @@ until the owner records a new baseline. The budget of the plan was +128 B RAM an
 ## Delta of the SVG picture (2026-12-23)
 The PNG of the bomb (two base64 copies of 120 KB) was replaced by an SVG in both game pages: RAM 29364 B (+0), flash
 338631 B (-223696 B, 35.3 %), `firmware.bin` 342784 B. Versus the baseline of 2026-12-22: +24 B RAM, -223624 B flash.
+
+## Delta of the game 1 page design and the later Wi-Fi start (2026-12-23)
+The pages of game 1 got an animated design (14784 to 11529 characters) and the access point starts when the game is
+chosen: RAM 29364 B (+0), flash 335367 B (-3264 B, 35.0 %), `firmware.bin` 339520 B. Clean build, 0 warnings, 38 host
+tests passing. Versus the baseline of 2026-12-22: +24 B RAM, -226888 B flash.

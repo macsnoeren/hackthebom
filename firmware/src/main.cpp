@@ -53,6 +53,7 @@
  *               23-12-2026 (MS): Pages come from the game modules in src/games/ (plan 0002 steps 4 and 5).
  *               23-12-2026 (MS): One GAME state on the table of game modules, one web dispatcher; the game code
  *                                and the game 2 values moved to src/games/ (plan 0002 step 6, ADR 0005).
+ *               23-12-2026 (MS): Access point and web server start when the game is chosen, not at boot.
  * @todo       :
  */
 #include <Arduino.h>
@@ -188,21 +189,23 @@ static void printAccessPoint()
   Serial.printf_P(PSTR("%s / %s\n"), s_ssid, s_password);
 }
 
-// Starts the access point with the given password; the SSID and the channel stay the same.
-static void startAccessPoint(const char *password)
+static void handleRequest();
+
+// Starts the access point and the web server for the chosen game, with the password of the game or else that of the
+// device. Called once per power cycle, before the countdown: the core waits (at most 1 s) for the radio to start.
+static void startNetwork(const Game &game)
 {
+  const char *gamePassword = game.accessPointPassword();
+  const char *password = (gamePassword != nullptr) ? gamePassword : s_password;
   if (!WiFi.softAP(s_ssid, password, s_channel, ACCESS_POINT_HIDDEN, ACCESS_POINT_MAX_CLIENTS)) {
     Serial.println(F("Access point failed!"));
   }
-}
+  // DYN-ALLOC-OK: softAPIP().toString() is a core String, once per power cycle.
+  Serial.printf_P(PSTR("AP IP address (channel %d): %s\n"), s_channel, WiFi.softAPIP().toString().c_str());
 
-static void handleRequest();
-
-// Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the games.
-static void setupWebServer()
-{
+  // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the games.
   s_server.onNotFound(handleRequest); // no routes are registered, so this gets every request
-  s_server.begin();
+  s_server.begin();                   // DYN-ALLOC-OK: the core allocates the listening socket, once per power cycle.
 }
 
 void setup()
@@ -224,12 +227,7 @@ void setup()
     game->setup();
   }
 
-  printAccessPoint();
-  startAccessPoint(s_password);
-  // DYN-ALLOC-OK: softAPIP().toString() is a core String, once at boot.
-  Serial.printf_P(PSTR("AP IP address (channel %d): %s\n"), s_channel, WiFi.softAPIP().toString().c_str());
-
-  setupWebServer();
+  printAccessPoint(); // the access point itself starts when the game is chosen (startNetwork)
 
   // First state: blinking display with the selected game.
   s_timer.blink(true);
@@ -245,7 +243,8 @@ void setup()
 // Main state machine: one function per state, called from loop()
 // ---------------------------------------------------------------------------------------------------------------
 
-// SELECT_GAME: short press selects the next game, long press confirms and goes to the time selection.
+// SELECT_GAME: short press selects the next game, long press confirms, starts the network of the game and goes to the
+// time selection.
 static void stepSelectGame()
 {
   if (s_button.isPressed()) {
@@ -257,6 +256,7 @@ static void stepSelectGame()
   if (s_button.isLongPressed()) {
     s_timer.showTime(s_selectedMinutes, 0);
     s_state = MainState::SELECT_TIME;
+    startNetwork(*s_games[s_gameSelection]);
     s_buzzer.requestBeep();
   }
 }
@@ -277,8 +277,7 @@ static void stepSelectTime()
   }
 }
 
-// READY: a short press starts the selected game: countdown, ticking, and the access point password of the game if
-// it has one of its own.
+// READY: a short press starts the selected game: countdown and ticking.
 static void stepReady()
 {
   if (!s_button.isPressed()) {
@@ -291,11 +290,6 @@ static void stepReady()
 
   printAccessPoint();
   Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
-
-  const char *gamePassword = s_games[s_gameSelection]->accessPointPassword();
-  if (gamePassword != nullptr) {
-    startAccessPoint(gamePassword);
-  }
   s_state = MainState::GAME;
 }
 
@@ -379,7 +373,7 @@ void loop()
 
 static void handleNotFound();
 
-// The selected game answers the requests for its own pages, also before the start and after the end; anything else,
+// The chosen game answers the requests for its own pages, also before the start and after the end; anything else,
 // including the pages of the other games, is the 404.
 static void handleRequest()
 {

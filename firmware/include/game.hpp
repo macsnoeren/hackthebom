@@ -73,7 +73,7 @@ public:
   virtual bool isLost() const = 0;
 
   /* Answers the current web request when its URI belongs to this game and returns true; returns false without
-     answering otherwise. Called whenever the game is selected, also when it is not running: record the input
+     answering otherwise. Called from the moment the game is chosen, also when it is not running: record the input
      here and act on it in run(). Default: the game has no pages. */
   virtual bool handleWeb(ESP8266WebServer &server)
   {
@@ -81,7 +81,8 @@ public:
     return false;
   }
 
-  /* The access point password while this game runs. Default: nullptr, the password of the device. */
+  /* The access point password of this game, used from the moment the game is chosen. Default: nullptr, the password
+     of the device. */
   virtual const char *accessPointPassword() const
   {
     return nullptr;

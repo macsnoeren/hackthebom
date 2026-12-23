@@ -166,6 +166,10 @@ first (`memory.md`).
   after the end changes no sound, also after the 20 s mute; serial lines SSID/password and `GAME: n` unchanged;
   `Code:` only at a game 1 start. Also the bench test of plan 0001 (its step 12), which was not performed for
   lack of a device: run its checks here as well. A difference found here can come from either plan.
+  - 2026-12-23, added on the owner's request outside the steps: no access point before the game is chosen (long press);
+    from then on the SSID is visible with the password of that game, for game 2 no longer the device password first;
+    a client that connects before the start stays connected when the game starts; the new pages of game 1 work on a
+    phone.
 
 ## Rule texts for the owner (step 7, proposal)
 Only the owner changes these files (root `CLAUDE.md`, governance). Following ADR 0005 unless marked (+).
