@@ -1,69 +1,72 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>htb.jmnl.nl - Handleiding DIY Bom</title>
-    <style>
-        body {
-            background-color: #121212;
-            color: #e0e0e0;
-            font-family: 'Arial', sans-serif;
-            line-height: 1.6;
-            padding: 20px;
-        }
-        h1, h2, h3, h4 {
-            color: #bb86fc;
-        }
-        a {
-            color: #03dac6;
-        }
-        code {
-            background-color: #333;
-            padding: 2px 4px;
-            border-radius: 4px;
-        }
-        pre {
-            background-color: #333;
-            padding: 10px;
-            border-radius: 8px;
-            overflow-x: auto;
-        }
-        .container {
-            max-width: 800px;
-            margin: auto;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handleiding DIY Bom, een cybersecuritytraining - htb.jmnl.nl</title>
+<meta name="description" content="Deze website hoort bij een cybersecuritytraining. De bom is nep en alles op deze site is fictie.">
+<link rel="alternate" hreflang="nl" href="defuse.html">
+<link rel="alternate" hreflang="en" href="en/defuse.html">
+<link rel="alternate" hreflang="fr" href="fr/defuse.html">
+<link rel="alternate" hreflang="de" href="de/defuse.html">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <p>versie: 0.1, 18 June 2024</p>
-	<a href="index.html">< terug</a>
-			       
-<h1>Handleiding: Ontmantelen van de Bom</h1>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Dit is een oefening.</strong> Deze website is onderdeel van een cybersecuritytraining. De bom is nep, bevat geen explosieven en is alleen bedoeld als puzzel voor de deelnemers.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Taal">
+<a href="defuse.html" lang="nl" hreflang="nl" aria-current="page">Nederlands</a>
+<a href="en/defuse.html" lang="en" hreflang="en">English</a>
+<a href="fr/defuse.html" lang="fr" hreflang="fr">Français</a>
+<a href="de/defuse.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
 
-<h2>Inleiding tot het Ontmantelen</h2>
+<header class="hero">
+<p class="version"><a href="index.html">&lt; terug</a> &nbsp; versie: 0.3, 23 december 2026</p>
+<h1>Handleiding: ontmantelen van de bom</h1>
+<img class="bomb" src="bomb.svg" width="810" height="250" alt="Tekening van de bom">
+<p class="lead">Gefeliciteerd, meesterbouwer! Nu je bom volledig is samengesteld, is het tijd om de procedures voor het ontmantelen ervan te begrijpen en te documenteren. Bouwen is de helft van het werk. De andere helft is zorgen dat iemand hem ook weer uit krijgt.</p>
+</header>
 
-<p>Gefeliciteerd, meesterbouwer! Nu je bom volledig is samengesteld, is het tijd om de procedures voor het ontmantelen ervan te begrijpen en te documenteren. Deze sectie zal gedetailleerd uitleggen hoe deelnemers de bom kunnen ontmantelen door vijf draden in een specifieke volgorde los te trekken. De juiste volgorde wordt bepaald door een heximale code, waarbij slechts één fout is toegestaan. Volg deze instructies zorgvuldig om ervoor te zorgen dat de bom realistisch en uitdagend is voor de deelnemers.</p>
+<div class="layout">
+<nav class="toc" aria-label="Inhoud">
+<strong>Inhoud</strong>
+<ul>
+<li><a href="#inleiding">Inleiding</a></li>
+<li><a href="#code">Draden en de code</a></li>
+<li><a href="#voorbeeld">Voorbeeld</a></li>
+<li><a href="#procedure">Ontmantelingsprocedure</a></li>
+<li><a href="#voorzorg">Voorzorgsmaatregelen</a></li>
+</ul>
+</nav>
 
-<h3>Draden en de Heximale Code</h3>
+<main class="wired">
 
-<p>Bij het ontmantelen van de bom moeten de deelnemers vijf draden los trekken in een volgorde die wordt bepaald door een heximale code. De code geeft de juiste volgorde aan door groepen van 3 bits te gebruiken, te beginnen vanaf de minst significante bit (LSB).</p>
+<section id="inleiding">
+<h2>Inleiding tot het ontmantelen</h2>
+<p>Deze sectie legt gedetailleerd uit hoe deelnemers de bom kunnen ontmantelen door vijf draden in een specifieke volgorde los te trekken. De juiste volgorde wordt bepaald door een hexadecimale code, waarbij slechts één fout is toegestaan. Volg deze instructies zorgvuldig om ervoor te zorgen dat de bom realistisch en uitdagend is voor de deelnemers.</p>
+<p>In films knipt de held op het allerlaatste moment met trillende handen een willekeurige draad door, en dat is dan toevallig altijd de goede. Deze bom heeft die films niet gezien. Hier win je met lezen, rekenen en rustig blijven, bij voorkeur in die volgorde.</p>
+</section>
 
-<h3>Heximale Code Uitleg</h3>
-
+<section id="code">
+<h2>Draden en de hexadecimale code</h2>
+<p>Bij het ontmantelen van de bom moeten de deelnemers vijf draden los trekken in een volgorde die wordt bepaald door een hexadecimale code. De code geeft de juiste volgorde aan door groepen van 3 bits te gebruiken, te beginnen vanaf de minst significante bit (LSB).</p>
+<h3>Uitleg van de hexadecimale code</h3>
 <ol>
-<li><p><strong>Heximale Code</strong>: De code wordt weergegeven als een hexadecimaal getal, bijvoorbeeld <code>1A3F</code>.</p></li>
-<li><p><strong>Binair Converteren</strong>: Zet de hexadecimale code om naar een binaire reeks.</p></li>
-<li><p><strong>Groepen van 3 Bits</strong>: Begin vanaf de LSB en verdeel de binaire reeks in groepen van 3 bits. Elke groep bepaalt de volgorde van een draad.</p></li>
+<li><strong>Hexadecimale code</strong>: De code wordt weergegeven als een hexadecimaal getal, bijvoorbeeld <code>1A3F</code>.</li>
+<li><strong>Binair converteren</strong>: Zet de hexadecimale code om naar een binaire reeks.</li>
+<li><strong>Groepen van 3 bits</strong>: Begin vanaf de LSB en verdeel de binaire reeks in groepen van 3 bits. Elke groep bepaalt de volgorde van een draad.</li>
 </ol>
+</section>
 
-<h4>Voorbeeld</h4>
-
-<p>Stel, de hexadecimale code is <code>388D</code>. </p>
-
+<section id="voorbeeld">
+<h2>Voorbeeld</h2>
+<p>Stel, de hexadecimale code is <code>388D</code>.</p>
 <ol>
-<li>Zet <code>1A3F</code> om naar binair: <code>0011 1000 1000 1101</code></li>
+<li>Zet <code>388D</code> om naar binair: <code>0011 1000 1000 1101</code></li>
 <li>Verdeel deze reeks in groepen van 3 bits vanaf de LSB:
 <ul>
 <li><code>101</code> (draad 5)</li>
@@ -74,29 +77,48 @@
 </ul></li>
 <li>De volgorde van los te trekken draden is dus: 5, 1, 2, 4, 3.</li>
 </ol>
+<div class="bits" aria-hidden="true">
+<b>3</b><b>8</b><b>8</b><b>D</b>
+<i>0</i><i>0</i><i>1</i><i>1</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>1</i><i>0</i><i>1</i>
+<i></i><span>draad 3</span><span>draad 4</span><span>draad 2</span><span>draad 1</span><span>draad 5</span>
+</div>
+<p class="caption">Dezelfde code in beeld. De LSB staat helemaal rechts.</p>
+</section>
 
-<h3>Ontmantelingsprocedure</h3>
-
-<ol>
-<li><strong>Lees de Heximale Code</strong>: Het display toont de hexadecimale code die de volgorde van de draden bepaalt.</li>
-<li><strong>Binaire Conversie</strong>: De deelnemer moet de code omzetten naar binair en de volgorde van de draden bepalen zoals hierboven uitgelegd.</li>
-<li><strong>Los Trekken van de Draden</strong>:
+<section id="procedure">
+<h2>Ontmantelings&shy;procedure</h2>
+<ol class="steps">
+<li><h3>Lees de hexadecimale code</h3>
+<p>Het display toont de hexadecimale code die de volgorde van de draden bepaalt.</p></li>
+<li><h3>Binaire conversie</h3>
+<p>De deelnemer moet de code omzetten naar binair en de volgorde van de draden bepalen zoals hierboven uitgelegd.</p></li>
+<li><h3>Los trekken van de draden</h3>
 <ul>
 <li>Trek de eerste draad in de volgorde los.</li>
 <li>Wacht op een bevestiging (hoge piep goed, lage piep niet goed).</li>
 <li>Trek de volgende draad los volgens de volgorde.</li>
 </ul></li>
-<li><strong>Foutmarge</strong>: Eén foutieve draadtrekking is toegestaan zonder directe gevolgen, maar een tweede fout zal de bom activeren (in de vorm van een alarm of een ander signaal).</li>
+<li><h3>Foutmarge</h3>
+<p class="hazard">Eén foutieve draadtrekking is toegestaan zonder directe gevolgen, maar een tweede fout zal de bom activeren (in de vorm van een alarm of een ander signaal).</p></li>
 </ol>
+</section>
 
-<h3>Voorzorgsmaatregelen</h3>
-
+<section id="voorzorg">
+<h2>Voorzorgs&shy;maatregelen</h2>
 <ul>
-<li><strong>Kalmeer en Focus</strong>: Deelnemers moeten kalm blijven en gefocust werken. Paniek kan leiden tot fouten.</li>
-<li><strong>Dubbelcheck de Binaire Omzetting</strong>: Zorg ervoor dat de binaire omzetting correct is voordat je een draad los trekt.</li>
-<li><strong>Gebruik van Handschoenen</strong>: Aanbevolen om veiligheidshandschoenen te dragen om slippen te voorkomen bij het los trekken van draden.</li>
+<li><strong>Kalmeer en focus</strong>: Deelnemers moeten kalm blijven en gefocust werken. Paniek kan leiden tot fouten, en van fouten heb je er hier precies één te besteden.</li>
+<li><strong>Dubbelcheck de binaire omzetting</strong>: Zorg ervoor dat de binaire omzetting correct is voordat je een draad los trekt. Laat iemand anders het narekenen. Een draad die los is, blijft los.</li>
+<li><strong>Gebruik van handschoenen</strong>: Aanbevolen om veiligheidshandschoenen te dragen om slippen te voorkomen bij het los trekken van draden.</li>
 </ul>
+<p><a href="index.html">Terug naar de constructie van de DIY Bom</a></p>
+</section>
 
-    </div>
+<footer>
+<p>htb.jmnl.nl is onderdeel van een cybersecuritytraining. De bom en het verhaal eromheen zijn fictie.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="fuse.js"></script>
 </body>
 </html>

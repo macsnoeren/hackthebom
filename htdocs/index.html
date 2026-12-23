@@ -1,351 +1,311 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>htb.jmnl.nl - Handleiding DIY Bom</title>
-    <style>
-        body {
-            background-color: #121212;
-            color: #e0e0e0;
-            font-family: 'Arial', sans-serif;
-            line-height: 1.6;
-            padding: 20px;
-        }
-        h1, h2, h3, h4 {
-            color: #bb86fc;
-        }
-        a {
-            color: #03dac6;
-        }
-        code {
-            background-color: #333;
-            padding: 2px 4px;
-            border-radius: 4px;
-        }
-        pre {
-            background-color: #333;
-            padding: 10px;
-            border-radius: 8px;
-            overflow-x: auto;
-        }
-        .container {
-            max-width: 800px;
-            margin: auto;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handleiding DIY Bom, een cybersecuritytraining - htb.jmnl.nl</title>
+<meta name="description" content="Deze website hoort bij een cybersecuritytraining. De bom is nep en alles op deze site is fictie.">
+<link rel="alternate" hreflang="nl" href="index.html">
+<link rel="alternate" hreflang="en" href="en/index.html">
+<link rel="alternate" hreflang="fr" href="fr/index.html">
+<link rel="alternate" hreflang="de" href="de/index.html">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <p>versie: 0.1, 18 June 2024</p>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Dit is een oefening.</strong> Deze website is onderdeel van een cybersecuritytraining. De bom is nep, bevat geen explosieven en is alleen bedoeld als puzzel voor de deelnemers.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Taal">
+<a href="index.html" lang="nl" hreflang="nl" aria-current="page">Nederlands</a>
+<a href="en/index.html" lang="en" hreflang="en">English</a>
+<a href="fr/index.html" lang="fr" hreflang="fr">Français</a>
+<a href="de/index.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
 
-<h1>Handleiding voor de Constructie van de DIY Bom</h1>
+<header class="hero">
+<p class="version">versie: 0.3, 23 december 2026</p>
+<h1>Handleiding voor de constructie van de DIY Bom</h1>
+<img class="bomb" src="bomb.svg" width="810" height="250" alt="Tekening van de bom">
+<p class="lead">Gefeliciteerd, meesterbouwer, en welkom bij de ultieme handleiding voor het samenstellen van de DIY Bom! Zet een kop koffie, ruim je werkbank op en leg je telefoon weg. Je staat op het punt om iets te bouwen waar anderen het nog lang benauwd van krijgen.</p>
+</header>
 
-<h2>Een Inleiding tot de Constructie van Je Meesterwerk</h2>
-
-<p>Gefeliciteerd, meesterbouwer, en welkom bij de ultieme handleiding voor het samenstellen van de DIY Bom! Je staat op het punt om een indrukwekkende uitdaging te creëren die zelfs de meest doorgewinterde puzzelaars op de proef zal stellen. Dit is jouw kans om een meesterwerk te bouwen dat vaardigheid, intelligentie en zenuwen van staal vereist om te ontrafelen. Deze handleiding biedt je een uitgebreide stap-voor-stap gids om jouw visie tot leven te brengen.</p>
-
-<h3>Veiligheidsrichtlijnen</h3>
-
-<p>Bij het bouwen van elk elektronisch apparaat is veiligheid van het grootste belang. Voordat je begint, zorg ervoor dat je de volgende veiligheidsmaatregelen begrijpt en volgt:</p>
-
+<div class="layout">
+<nav class="toc" aria-label="Inhoud">
+<strong>Inhoud</strong>
 <ul>
-<li><strong>Draag altijd beschermende uitrusting</strong>, zoals veiligheidsbrillen en hittebestendige handschoenen.</li>
-<li>Werk in een goed geventileerde ruimte om mogelijke rook of chemische dampen te vermijden.</li>
-<li><strong>Houd gereedschap en onderdelen georganiseerd</strong> om verwondingen of fouten tijdens de bouw te voorkomen.</li>
+<li><a href="#inleiding">Inleiding</a></li>
+<li><a href="#onderdelen">De essentie van de bom</a></li>
+<li><a href="#bouwen">Constructie-instructies</a></li>
+<li><a href="#problemen">Problemen oplossen</a></li>
+<li><a href="#design">Design en aanpassingen</a></li>
+<li><a href="#nadenken">Denk twee keer na</a></li>
+<li><a href="#admin">De admin-pagina</a></li>
+<li><a href="#conclusie">Conclusie</a></li>
+<li><a href="#faq">Veelgestelde vragen</a></li>
+<li><a href="#verder">Debuggen en verder bouwen</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="inleiding">
+<h2>Een inleiding tot de constructie van je meesterwerk</h2>
+<p>Je gaat een indrukwekkende uitdaging creëren die zelfs de meest doorgewinterde puzzelaars op de proef zal stellen. Dit is jouw kans om een meesterwerk te bouwen dat vaardigheid, intelligentie en zenuwen van staal vereist om te ontrafelen. Deze handleiding biedt je een uitgebreide stap-voor-stap gids om jouw visie tot leven te brengen.</p>
+<p>We nemen daar de tijd voor. Een goede bom bouw je niet tussen de soep en de aardappelen. Een goede bom vraagt om aandacht, om geduld en om een bouwer die ook de saaie hoofdstukken leest. Juist de saaie hoofdstukken, zouden we haast zeggen. Menig meesterbouwer sloeg een paragraaf over, haalde de schouders op en kwam er pas op de grote dag achter wat daar eigenlijk stond.</p>
+<p>Lees de handleiding daarom eerst één keer helemaal door voordat je ook maar één schroef aandraait. Lees hem daarna nog een keer, maar nu met de onderdelen voor je op tafel. Pas dan begin je met bouwen.</p>
+
+<div class="hazard">
+<h3>Veiligheidsrichtlijnen</h3>
+<p>Bij het bouwen van elk elektronisch apparaat is veiligheid van het grootste belang. Ook als het maar een nepbom is. Een soldeerbout van 350 graden weet namelijk niet dat het een spelletje is. Zorg ervoor dat je de volgende maatregelen begrijpt en volgt:</p>
+<ul>
+<li><strong>Draag altijd beschermende uitrusting</strong>, zoals een veiligheidsbril en hittebestendige handschoenen. Je ziet er meteen een stuk professioneler uit.</li>
+<li><strong>Werk in een goed geventileerde ruimte</strong> om mogelijke rook of chemische dampen te vermijden.</li>
+<li><strong>Houd gereedschap en onderdelen georganiseerd</strong> om verwondingen of fouten tijdens de bouw te voorkomen. Het schroefje dat je kwijt bent, is altijd precies het schroefje dat je nodig hebt.</li>
+</ul>
+<p>Zorg ervoor dat je vertrouwd bent met de basis van solderen, elektrische bedrading en het veilig hanteren van elektronica voordat je aan dit project begint.</p>
+</div>
+</section>
+
+<section id="onderdelen">
+<h2>De essentie van de bom</h2>
+<p>Deze bom is niet zomaar een explosief; het is een ingenieus stukje techniek dat spanning en uitdaging biedt. Hij bestaat uit twee decoratieve TNT-staven en een geavanceerde computer, uitgerust met een ESP8266 microcontroller, een display, een buzzer en een knop. Elk onderdeel is zorgvuldig geselecteerd om de ervaring zo realistisch en intens mogelijk te maken. We stellen ze graag even aan je voor.</p>
+
+<ul class="parts">
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><g fill="#c62828" stroke="#e9dfd6" stroke-width="2.5"><rect x="6" y="18" width="64" height="20" rx="6"/><rect x="6" y="38" width="64" height="20" rx="6"/></g><path fill="#2b2322" stroke="#e9dfd6" stroke-width="2.5" d="M28 14h18v48H28z"/></svg>
+<div><h4>TNT-staven: de illusie van gevaar</h4>
+<p>Onze TNT-staven zijn ontworpen om een authentieke en angstaanjagende uitstraling te geven, zonder het echte gevaar van explosieven. Deze staven dienen als een krachtig symbool van de urgentie en het risico van de situatie. Ze doen verder helemaal niets, en dat doen ze uitstekend.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><path stroke="#e9dfd6" stroke-width="3" d="M10 24h56M10 34h56M10 44h56M10 54h56"/><rect x="18" y="14" width="40" height="48" rx="3" fill="#1a1a1a" stroke="#e9dfd6" stroke-width="2.5"/><circle class="tick" cx="28" cy="24" r="4" fill="#ff7a6e"/></svg>
+<div><h4>De computer: het brein van de operatie</h4>
+<p>De kern van jouw creatie is de computer, aangedreven door een ESP8266 microcontroller. Deze kleine maar krachtige chip zorgt voor de aansturing van alle onderdelen, waardoor je een naadloze en uitdagende ervaring kunt bieden. Hij is niet groter dan een postzegel, raakt nooit in paniek en onthoudt precies wat jij hem hebt verteld. Ook de dingen waarvan je later wenste dat je ze beter had beveiligd.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="4" y="20" width="68" height="36" rx="3" fill="#0a0707" stroke="#e9dfd6" stroke-width="2.5"/><path stroke="#ff7a6e" stroke-width="3" fill="none" d="M12 28h8v20h-8zM12 38h8M25 28h8v20h-8zM25 38h8M43 28h8v20h-8zM43 38h8M56 28h8v20h-8zM56 38h8"/><path class="tick" fill="#ff7a6e" d="M36.5 32h3v3h-3zM36.5 41h3v3h-3z"/></svg>
+<div><h4>Het display: de leidsman van de uitdaging</h4>
+<p>Het display is je communicatiemiddel met de deelnemers, waarop je de resterende tijd, aanwijzingen en hints kunt tonen. Dit scherm is cruciaal voor het begeleiden van de spelers door de verschillende fasen van de deactivatie. Het is ook het onderdeel waar iedereen naar staart op het moment dat ze eigenlijk iets nuttigs zouden moeten doen.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="ring" cx="38" cy="38" r="14" fill="none" stroke="#e9dfd6" stroke-width="2"/><circle cx="38" cy="38" r="17" fill="#1a1a1a" stroke="#e9dfd6" stroke-width="2.5"/><circle cx="38" cy="38" r="3" fill="#e9dfd6"/></svg>
+<div><h4>De buzzer: de stem van waarschuwing</h4>
+<p>De buzzer is jouw alarmklok, ontworpen om de spelers te waarschuwen bij fouten of naderende tijdslimieten. Dit element verhoogt de spanning en zorgt ervoor dat elke seconde telt. Hoorbaar telt, om precies te zijn. Na tien minuten hoor je hem ook als hij uit staat.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="16" y="16" width="44" height="44" rx="3" fill="#9e9e9e" stroke="#e9dfd6" stroke-width="2.5"/><circle cx="38" cy="38" r="13" fill="#141010"/></svg>
+<div><h4>De knop: de beslissende trigger</h4>
+<p>De knop is de interface waarmee de deelnemers acties kunnen uitvoeren en codes kunnen invoeren. Het simpele ontwerp maakt het een intuïtieve maar kritische component van jouw bom. Er is er maar één, dus je kunt nooit de verkeerde indrukken. Wel op het verkeerde moment.</p></div>
+</li>
 </ul>
 
-<p>Zorg ervoor dat je vertrouwd bent met de basis van solderen, elektrische bedrading en het veilig hanteren van elektronica voordat je aan dit project begint.</p>
+<h3>Het grote doel: een onvergetelijke ervaring creëren</h3>
+<p>Het doel van deze constructie is om een scenario te creëren waarin de spelers de bom moeten deactiveren voordat de tijd om is. Dit vereist een zorgvuldige balans tussen uitdaging en haalbaarheid, waardoor de ervaring spannend maar niet onmogelijk wordt. Te makkelijk, en je spelers staan na vijf minuten weer buiten. Te moeilijk, en ze staan na vijftig minuten buiten met een slecht humeur.</p>
 
-<hr />
-
-<h3>De Essentie van de Bom</h3>
-
-<p>Deze bom is niet zomaar een explosief; het is een ingenieus stukje techniek dat spanning en uitdaging biedt. Hij bestaat uit twee decoratieve TNT-staven en een geavanceerde computer uitgerust met een ESP8622 microcontroller, een display, een buzzer en een knop. Elk onderdeel is zorgvuldig geselecteerd om de ervaring zo realistisch en intens mogelijk te maken.</p>
-
-<h4>TNT-staven: De Illusie van Gevaar</h4>
-
-<p>Onze TNT-staven zijn ontworpen om een authentieke en angstaanjagende uitstraling te geven, zonder het echte gevaar van explosieven. Deze staven dienen als een krachtig symbool van de urgentie en het risico van de situatie.</p>
-
-<h4>De Computer: Het Brein van de Operatie</h4>
-
-<p>De kern van jouw creatie is de computer, aangedreven door een ESP8622 microcontroller. Deze kleine maar krachtige chip zorgt voor de aansturing van alle onderdelen, waardoor je een naadloze en uitdagende ervaring kunt bieden.</p>
-
-<h4>Het Display: De Leidsman van de Uitdaging</h4>
-
-<p>Het display is je communicatiemiddel met de deelnemers, waarop je de resterende tijd, aanwijzingen en hints kunt tonen. Dit scherm is cruciaal voor het begeleiden van de spelers door de verschillende fasen van de deactivatie.</p>
-
-<h4>De Buzzer: De Stem van Waarschuwing</h4>
-
-<p>De buzzer is jouw alarmklok, ontworpen om de spelers te waarschuwen bij fouten of naderende tijdslimieten. Dit element verhoogt de spanning en zorgt ervoor dat elke seconde telt.</p>
-
-<h4>De Knop: De Beslissende Trigger</h4>
-
-<p>De knop is de interface waarmee de deelnemers acties kunnen uitvoeren en codes kunnen invoeren. Het simpele ontwerp maakt het een intuïtieve maar kritische component van jouw bom.</p>
-
-<h3>Het Grote Doel: Een Onvergetelijke Ervaring Creëren</h3>
-
-<p>Het doel van deze constructie is om een scenario te creëren waarin de spelers de bom moeten deactiveren voordat de tijd om is. Dit vereist een zorgvuldige balans tussen uitdaging en haalbaarheid, waardoor de ervaring spannend maar niet onmogelijk wordt.</p>
-
-<h4>Een Reis naar de Top</h4>
-
+<h4>Een reis naar de top</h4>
 <p>Door deze bom in elkaar te zetten, creëer je niet alleen een fysiek object, maar ook een ervaring die deelnemers zich nog lang zullen herinneren. Dit is jouw kans om een blijvende indruk te maken met jouw vakmanschap en creativiteit.</p>
 
-<h3>Voorbereidingen: Wat Je Nodig Hebt</h3>
-
-<p>Voordat je begint, zorg ervoor dat je alle benodigde materialen en gereedschappen bij de hand hebt. Dit omvat:</p>
-
-<ul>
-<li>Twee decoratieve TNT-staven</li>
-<li>Een computer met een ESP8622 microcontroller</li>
-<li>Een display</li>
-<li>Een buzzer</li>
-<li>Een drukknop</li>
-<li>Draden en verbindingsmateriaal</li>
-<li>Gereedschappen zoals een soldeerbout, schroevendraaiers en tangetjes</li>
+<h3>Voorbereidingen: wat je nodig hebt</h3>
+<p>Leg alle benodigde materialen en gereedschappen klaar voordat je begint. Vink ze rustig af, niemand kijkt mee:</p>
+<ul class="check">
+<li><label><input type="checkbox"><span>Twee decoratieve TNT-staven</span></label></li>
+<li><label><input type="checkbox"><span>Een computer met een ESP8266 microcontroller</span></label></li>
+<li><label><input type="checkbox"><span>Een display</span></label></li>
+<li><label><input type="checkbox"><span>Een buzzer</span></label></li>
+<li><label><input type="checkbox"><span>Een drukknop</span></label></li>
+<li><label><input type="checkbox"><span>Draden en verbindingsmateriaal</span></label></li>
+<li><label><input type="checkbox"><span>Gereedschappen zoals een soldeerbout, schroevendraaiers en tangetjes</span></label></li>
 </ul>
+</section>
 
-<hr />
+<section id="bouwen">
+<h2>Gedetailleerde constructie-instructies</h2>
+<p>Hier volgen de stapsgewijze instructies om jouw DIY Bom samen te stellen. Volg deze nauwkeurig en in de aangegeven volgorde om ervoor te zorgen dat alles correct functioneert. Volgorde is een thema dat in deze handleiding vaker terugkomt.</p>
+<ol class="steps">
+<li><h3>Voorbereiding van de TNT-staven</h3>
+<p>Plaats de decoratieve TNT-staven in de behuizing van de bom. Zorg ervoor dat ze stevig vastzitten en niet gemakkelijk kunnen verschuiven. Schud voorzichtig met de behuizing: hoor je iets rammelen, dan ben je nog niet klaar met deze stap.</p></li>
+<li><h3>Installatie van de computer</h3>
+<p>Monteer de ESP8266 microcontroller in de behuizing. Verbind de microcontroller met de stroomvoorziening en zorg voor een stabiele verbinding. Een losse stekker is de meest voorkomende reden dat een bom niet afgaat, en ook de minst indrukwekkende.</p></li>
+<li><h3>Aansluiten van het display</h3>
+<p>Sluit het display aan op de microcontroller. Controleer of het display correct werkt door een testbericht weer te geven. Kies iets onschuldigs. Je weet nooit wie er net binnenloopt.</p></li>
+<li><h3>Bevestiging van de buzzer</h3>
+<p>Installeer de buzzer in de behuizing en verbind deze met de microcontroller. Test de buzzer om te verzekeren dat hij geluidssignalen kan afgeven. Waarschuw je huisgenoten, of doe het juist niet.</p></li>
+<li><h3>Plaatsen van de knop</h3>
+<p>Monteer de knop op een toegankelijke plaats op de behuizing en sluit deze aan op de microcontroller. Zorg ervoor dat de knop correct reageert op input. Druk hem een paar keer kort in en houd hem een paar keer lang vast, zodat je zeker weet dat hij beide aankan.</p></li>
+<li><h3>Programmering van de microcontroller</h3>
+<p>Programmeer de ESP8266 met de benodigde software om de werking van de bom te coördineren. Dit omvat het instellen van de timer, het weergeven van aanwijzingen op het display en het activeren van de buzzer bij fouten of tijdslimieten. Werkt het in één keer? Controleer dan alles nog eens, want dat is verdacht.</p></li>
+<li><h3>Eindcontrole en testen</h3>
+<p>Voer een uitgebreide test uit om ervoor te zorgen dat alle componenten correct functioneren. Test de timer, de aanwijzingen op het display, de waarschuwingen van de buzzer en de respons van de knop. Maak eventuele noodzakelijke aanpassingen en test daarna alles opnieuw, ook de dingen die het net nog deden.</p></li>
+</ol>
+</section>
 
-<h2>Gedetailleerde Constructie-Instructies</h2>
+<section id="problemen">
+<h2>Problemen oplossen</h2>
+<p>Zelfs de beste bouwers zitten weleens met de handen in het haar. Tijdens het bouwen kun je enkele veelvoorkomende problemen tegenkomen. Blijf rustig, haal adem en loop het lijstje na.</p>
+<h3>Geen stroom</h3>
+<p>Als het apparaat niet opstart, controleer dan eerst of alle verbindingen goed zijn. Controleer of de microcontroller goed is aangesloten en probeer een andere voedingsbron. Controleer daarna of de stekker in het stopcontact zit. We vragen het maar één keer.</p>
+<h3>Buzzer werkt niet</h3>
+<p>Als de buzzer geen geluid maakt, controleer dan de code en bedrading. Zorg ervoor dat de buzzer op de juiste pin van de microcontroller is aangesloten. Een stille bom is misschien prettig voor de buren, maar het haalt de spanning er wel uit.</p>
+<h3>Display geeft niets weer</h3>
+<p>Het display reageert soms niet als de bedrading niet goed is gesoldeerd. Dubbelcheck de verbindingen en probeer een andere bibliotheek in de Arduino IDE te gebruiken.</p>
+</section>
 
-<p>Hier volgen de stapsgewijze instructies om jouw DIY Bom samen te stellen. Volg deze nauwkeurig om ervoor te zorgen dat alles correct functioneert.</p>
-
-<h3>Stap 1: Voorbereiding van de TNT-staven</h3>
-
-<p>Plaats de decoratieve TNT-staven in de behuizing van de bom. Zorg ervoor dat ze stevig vastzitten en niet gemakkelijk kunnen verschuiven.</p>
-
-<h3>Stap 2: Installatie van de Computer</h3>
-
-<p>Monteer de ESP8622 microcontroller in de behuizing. Verbind de microcontroller met de stroomvoorziening en zorg voor een stabiele verbinding.</p>
-
-<h3>Stap 3: Aansluiten van het Display</h3>
-
-<p>Sluit het display aan op de microcontroller. Controleer of het display correct werkt door een testbericht weer te geven.</p>
-
-<h3>Stap 4: Bevestiging van de Buzzer</h3>
-
-<p>Installeer de buzzer in de behuizing en verbind deze met de microcontroller. Test de buzzer om te verzekeren dat hij geluidssignalen kan afgeven.</p>
-
-<h3>Stap 5: Plaatsen van de Knop</h3>
-
-<p>Monteer de knop op een toegankelijke plaats op de behuizing en sluit deze aan op de microcontroller. Zorg ervoor dat de knop correct reageert op input.</p>
-
-<h3>Stap 6: Programmering van de Microcontroller</h3>
-
-<p>Programmeur de ESP8622 met de benodigde software om de werking van de bom te coördineren. Dit omvat het instellen van de timer, het weergeven van aanwijzingen op het display, en het activeren van de buzzer bij fouten of tijdslimieten.</p>
-
-<h3>Stap 7: Eindcontrole en Testen</h3>
-
-<p>Voer een uitgebreide test uit om ervoor te zorgen dat alle componenten correct functioneren. Test de timer, de display-aanwijzingen, de buzzer-waarschuwingen en de knoprespons. Maak eventuele noodzakelijke aanpassingen.</p>
-
-<hr />
-
-<h2>Problemen Oplossen</h2>
-
-<p>Tijdens het bouwen kun je enkele veelvoorkomende problemen tegenkomen:</p>
-
-<h3>1. Geen stroom</h3>
-
-<p>Als het apparaat niet opstart, controleer dan eerst of alle verbindingen goed zijn. Controleer of de microcontroller goed is aangesloten en probeer een andere voedingsbron.</p>
-
-<h3>2. Buzzer werkt niet</h3>
-
-<p>Als de buzzer geen geluid maakt, controleer dan de code en bedrading. Zorg ervoor dat de buzzer op de juiste pin van de microcontroller is aangesloten.</p>
-
-<h3>3. Display geeft niets weer</h3>
-
-<p>Het display kan soms niet reageren als de bedrading niet goed is gesoldeerd. Dubbelcheck de verbindingen en probeer een andere bibliotheek in de Arduino IDE te gebruiken.</p>
-
-<hr />
-
-<h2>Design en Aanpassingen</h2>
-
-<p>Nu je de basis hebt voltooid, kun je het uiterlijk van je bom aanpassen. Overweeg:</p>
-
+<section id="design">
+<h2>Design en aanpassingen</h2>
+<p>Nu je de basis hebt voltooid, kun je het uiterlijk van je bom aanpassen. Het oog wil ook wat, zeker in de laatste minuten. Overweeg:</p>
 <ul>
 <li><strong>Verf en decoratie</strong>: Verf de TNT-staven in andere kleuren of voeg stickers toe voor een persoonlijk tintje.</li>
-<li><strong>Lichtgevende elementen</strong>: Voeg LED-verlichting toe om het geheel spectaculairder te maken.</li>
+<li><strong>Lichtgevende elementen</strong>: Voeg LED-verlichting toe om het geheel spectaculairder te maken. Er bestaat geen bom die slechter wordt van een extra knipperend lampje.</li>
 <li><strong>Geluiden aanpassen</strong>: Programmeer de buzzer met verschillende geluiden voor een intensere ervaring.</li>
 </ul>
+</section>
 
-<hr />
+<section id="nadenken">
+<h2>Denk twee keer na voordat je deze bom gebruikt</h2>
+<h3>Een stap terug en overwegen</h3>
+<p>Voordat je jouw zorgvuldig samengestelde Escape Room Bom Deactivatie Challenge in gebruik neemt, is het belangrijk om even stil te staan en goed na te denken over wat je gaat doen. Hoewel je niet daadwerkelijk met een explosief werkt, creëer je wel een intense en spannende ervaring voor de deelnemers. Dit vereist verantwoordelijkheid, zorgvuldigheid en een goed begrip van de impact die jouw meesterwerk kan hebben.</p>
 
-<h1>Hoofdstuk: Denk Twee Keer Na Voordat Je Deze Bom Gebruikt</h1>
-
-<h2>Een Stap Terug en Overwegen</h2>
-
-<p>Voordat je jouw zorgvuldig samengestelde Escape Room Bom Deactivatie Challenge in gebruik neemt, is het belangrijk om even stil te staan en goed na te denken over wat je gaat doen. Hoewel je misschien niet daadwerkelijk met een explosief werkt, creëer je wel een intense en spannende ervaring voor de deelnemers. Dit vereist verantwoordelijkheid, zorgvuldigheid en een goed begrip van de impact die jouw meesterwerk kan hebben.</p>
-
-<h3>Het Grote Geheel</h3>
-
-<p>Stel jezelf een paar belangrijke vragen voordat je de bom activeert:</p>
-
-<ol>
-<li><p><strong>Zijn Alle Veiligheidsmaatregelen op Hun Plaats?</strong></p>
-
+<h3>Het grote geheel</h3>
+<p>Stel jezelf een paar belangrijke vragen voordat je de bom activeert, en geef ook eerlijk antwoord:</p>
+<h4>Zijn alle veiligheidsmaatregelen op hun plaats?</h4>
 <ul>
 <li>Heb je alle stappen in deze handleiding nauwkeurig gevolgd?</li>
 <li>Zijn alle componenten goed bevestigd en veilig?</li>
 <li>Is de admin-pagina beveiligd met een sterk wachtwoord?</li>
-</ul></li>
-<li><p><strong>Zijn de Deelnemers Voorbereid?</strong></p>
-
+</ul>
+<h4>Zijn de deelnemers voorbereid?</h4>
 <ul>
 <li>Heb je de deelnemers voldoende geïnformeerd over de uitdaging die hen te wachten staat?</li>
 <li>Zijn er duidelijke instructies en noodprocedures beschikbaar voor het geval iets misgaat?</li>
 <li>Zijn de deelnemers zich bewust van de intensiteit en de spanning van de uitdaging?</li>
-</ul></li>
-<li><p><strong>Is de Locatie Geschikt?</strong></p>
-
+</ul>
+<h4>Is de locatie geschikt?</h4>
 <ul>
 <li>Heb je de ruimte goed gecontroleerd om ervoor te zorgen dat er geen ongelukken kunnen gebeuren?</li>
 <li>Zijn er geen gevaarlijke voorwerpen of omstandigheden die de veiligheid van de deelnemers kunnen bedreigen?</li>
-</ul></li>
-</ol>
-
-<h3>Het Verhaal van Erik en de Grote Ontploffing</h3>
-
-<p>Laten we even teruggaan in de tijd, naar een kleine stad waar een enthousiaste puzzelmaker genaamd Erik zijn eerste escape room bom had gecreëerd. Erik was zo opgewonden over zijn project dat hij vergat een paar cruciale veiligheidsmaatregelen te nemen. Hij had de draden niet goed getest en de admin-pagina was onbeveiligd. Op de grote dag, tijdens de allereerste poging van een groep deelnemers, ging alles mis.</p>
-
-<p>De eerste deelnemer trok vol vertrouwen de verkeerde draad, maar in plaats van een waarschuwing, begon de buzzer meteen te piepen en het display flitste chaotisch. Erik had de foutmarge verkeerd geprogrammeerd, waardoor er geen ruimte was voor vergissingen. De deelnemers raakten in paniek, en hoewel er geen echte explosie was, zorgde de chaos voor een paar flinke hartkloppingen en een beschadigde reputatie voor Erik.</p>
-
-<p>Gelukkig leerde Erik snel van zijn fouten. Hij nam een stap terug, herlas zijn handleiding, verbeterde zijn ontwerp en zorgde ervoor dat alle veiligheidsmaatregelen op hun plaats waren voordat hij de bom opnieuw gebruikte. De tweede poging was een groot succes en Erik's escape room werd al snel de populairste in de stad.</p>
-
-<h3>Jouw Tijd om te Schitteren</h3>
-
-<p>Net zoals Erik, heb jij nu de kans om van jouw creatie een onvergetelijke ervaring te maken. Neem de tijd om alles goed na te lopen, zorg ervoor dat je niets over het hoofd ziet en dat je volledig voorbereid bent.</p>
-
-<h3>Checklijst voor Succes</h3>
-
-<p>Voor je de bom activeert, doorloop deze korte checklijst:</p>
-
-<ul>
-<li><p><strong>Veiligheidsmaatregelen</strong></p>
-
-<ul>
-<li>Alle componenten stevig vastgezet</li>
-<li>Admin-pagina beveiligd met wachtwoord</li>
-<li>Noodprocedures klaar en beschikbaar</li>
-</ul></li>
-<li><p><strong>Deelnemersinformatie</strong></p>
-
-<ul>
-<li>Duidelijke instructies gegeven</li>
-<li>Bewust van intensiteit en risico's</li>
-<li>Gereed voor de uitdaging</li>
-</ul></li>
-<li><p><strong>Locatie</strong></p>
-
-<ul>
-<li>Geen gevaarlijke omstandigheden</li>
-<li>Veilig en gecontroleerd</li>
-</ul></li>
 </ul>
 
-<h3>Conclusie</h3>
+<div class="story">
+<h3>Het verhaal van Erik en de grote ontploffing</h3>
+<p>Laten we even teruggaan in de tijd, naar een kleine stad waar een enthousiaste puzzelmaker genaamd Erik zijn eerste escape room bom had gecreëerd. Wekenlang had hij eraan gewerkt, elke avond tot diep in de nacht, met koude koffie en een steeds langere lijst met dingen die hij morgen nog zou doen. Erik was zo opgewonden over zijn project dat hij vergat een paar cruciale veiligheidsmaatregelen te nemen. Hij had de draden niet goed getest en de admin-pagina was onbeveiligd. Dat stond allebei op de lijst voor morgen.</p>
+<p>Op de grote dag, tijdens de allereerste poging van een groep deelnemers, ging alles mis. De eerste deelnemer trok vol vertrouwen de verkeerde draad, maar in plaats van een waarschuwing begon de buzzer meteen te piepen en flitste het display chaotisch. Erik had de foutmarge verkeerd geprogrammeerd, waardoor er geen ruimte was voor vergissingen. De deelnemers raakten in paniek, en hoewel er geen echte explosie was, zorgde de chaos voor een paar flinke hartkloppingen en een beschadigde reputatie voor Erik.</p>
+<p>Gelukkig leerde Erik snel van zijn fouten. Hij nam een stap terug, herlas zijn handleiding, verbeterde zijn ontwerp en zorgde ervoor dat alle veiligheidsmaatregelen op hun plaats waren voordat hij de bom opnieuw gebruikte. De tweede poging was een groot succes en Eriks escape room werd al snel de populairste in de stad. De lijst voor morgen heeft hij ingelijst. Die hangt nu boven zijn werkbank.</p>
+</div>
 
-<p>Onthoud dat het creëren van een escape room bom niet alleen draait om het technische aspect, maar ook om het bieden van een veilige, uitdagende en onvergetelijke ervaring. Neem de tijd, wees grondig, en geniet van het proces. Je meesterwerk zal niet alleen een spannende uitdaging zijn voor de deelnemers, maar ook een bewijs van jouw vakmanschap en aandacht voor detail.</p>
+<h3>Jouw tijd om te schitteren</h3>
+<p>Net zoals Erik heb jij nu de kans om van jouw creatie een onvergetelijke ervaring te maken. Neem de tijd om alles goed na te lopen, zorg ervoor dat je niets over het hoofd ziet en dat je volledig voorbereid bent.</p>
 
+<h3>Checklijst voor succes</h3>
+<p>Doorloop deze korte checklijst voor je de bom activeert:</p>
+<h4>Veiligheidsmaatregelen</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Alle componenten stevig vastgezet</span></label></li>
+<li><label><input type="checkbox"><span>Admin-pagina beveiligd met wachtwoord</span></label></li>
+<li><label><input type="checkbox"><span>Noodprocedures klaar en beschikbaar</span></label></li>
+</ul>
+<h4>Deelnemersinformatie</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Duidelijke instructies gegeven</span></label></li>
+<li><label><input type="checkbox"><span>Bewust van intensiteit en risico's</span></label></li>
+<li><label><input type="checkbox"><span>Gereed voor de uitdaging</span></label></li>
+</ul>
+<h4>Locatie</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Geen gevaarlijke omstandigheden</span></label></li>
+<li><label><input type="checkbox"><span>Veilig en gecontroleerd</span></label></li>
+</ul>
+
+<h3>Tot slot van dit hoofdstuk</h3>
+<p>Onthoud dat het creëren van een escape room bom niet alleen draait om het technische aspect, maar ook om het bieden van een veilige, uitdagende en onvergetelijke ervaring. Neem de tijd, wees grondig en geniet van het proces. Je meesterwerk zal niet alleen een spannende uitdaging zijn voor de deelnemers, maar ook een bewijs van jouw vakmanschap en aandacht voor detail.</p>
 <p>Veel succes, meesterbouwer, en moge jouw creatie een legendarische ervaring worden die men zich nog lang zal herinneren!</p>
+</section>
 
-<h1>Hoofdstuk: Beheer en Configuratie via de Admin-Pagina</h1>
+<section id="admin">
+<h2>Beheer en configuratie via de admin-pagina</h2>
+<h3>Inleiding tot de admin-pagina</h3>
+<p>Naast de fysieke onderdelen van de Escape Room Bom Deactivatie Challenge bevat de bom ook een digitale interface voor beheer en configuratie. Een bom zonder webpagina is tenslotte niet meer van deze tijd. Deze interface is toegankelijk via een Wi-Fi access point en biedt een scala aan configuratieopties om de werking van de bom aan te passen. Het is cruciaal om deze pagina goed te beveiligen, vooral wanneer de bom live wordt gezet.</p>
 
-<h2>Inleiding tot de Admin-Pagina</h2>
-
-<p>Naast de fysieke onderdelen van de Escape Room Bom Deactivatie Challenge, bevat de bom ook een digitale interface voor beheer en configuratie. Deze interface is toegankelijk via een Wi-Fi access point en biedt een scala aan configuratieopties om de werking van de bom aan te passen. Het is cruciaal om deze pagina goed te beveiligen, vooral wanneer de bom live wordt gezet.</p>
-
-<h3>Verbinden met het Wi-Fi Access Point</h3>
-
-<p>Wanneer je de bom hebt ingeschakeld, zendt de ESP8622 microcontroller een Wi-Fi signaal uit. Door met dit signaal te verbinden, krijg je toegang tot de admin-pagina. Volg de onderstaande stappen om verbinding te maken en toegang te krijgen tot de configuratieopties:</p>
-
+<h3>Verbinden met het Wi-Fi access point</h3>
+<p>Wanneer je de bom hebt ingeschakeld, zendt de ESP8266 microcontroller een Wi-Fi signaal uit. Door met dit signaal te verbinden, krijg je toegang tot de admin-pagina. Volg de onderstaande stappen om verbinding te maken en toegang te krijgen tot de configuratieopties:</p>
 <ol>
-<li><p><strong>Zoek naar het Wi-Fi Signaal</strong>: Gebruik een apparaat met Wi-Fi (zoals een laptop of smartphone) om te zoeken naar beschikbare netwerken. Het netwerk zal herkenbaar zijn onder de naam <code>EscapeRoomBomb</code>.</p></li>
-<li><p><strong>Verbind met het Wi-Fi Signaal</strong>: Maak verbinding met het <code>EscapeRoomBomb</code> netwerk. Standaard is er geen wachtwoord ingesteld, maar dit kan later worden gewijzigd voor extra beveiliging.</p></li>
-<li><p><strong>Toegang tot de Admin-Pagina</strong>: Open een webbrowser en navigeer naar het volgende adres: <code>http://&lt;ip-adres&gt;/admin</code>. Vervang <code>&lt;ip-adres&gt;</code> door het specifieke IP-adres dat aan de ESP8622 is toegewezen. Dit IP-adres wordt meestal weergegeven in de netwerkdetails van je apparaat.</p></li>
+<li><strong>Zoek naar het Wi-Fi signaal</strong>: Gebruik een apparaat met Wi-Fi (zoals een laptop of smartphone) om te zoeken naar beschikbare netwerken. Het netwerk zal herkenbaar zijn onder de naam <code>EscapeRoomBomb</code>.</li>
+<li><strong>Verbind met het Wi-Fi signaal</strong>: Maak verbinding met het <code>EscapeRoomBomb</code> netwerk. Standaard is er geen wachtwoord ingesteld, maar dit kan later worden gewijzigd voor extra beveiliging.</li>
+<li><strong>Toegang tot de admin-pagina</strong>: Open een webbrowser en navigeer naar het volgende adres: <code>http://&lt;ip-adres&gt;/admin</code>. Vervang <code>&lt;ip-adres&gt;</code> door het specifieke IP-adres dat aan de ESP8266 is toegewezen. Dit IP-adres wordt meestal weergegeven in de netwerkdetails van je apparaat.</li>
 </ol>
 
-<h3>De Admin-Pagina</h3>
-
+<h3>De admin-pagina</h3>
 <p>Op de admin-pagina kun je verschillende instellingen en configuraties van de bom bekijken en aanpassen. Dit is wat je kunt verwachten:</p>
-
-<ol>
-<li><p><strong>Configuratie Overzicht</strong>: Een overzicht van de huidige instellingen, inclusief de timer, dradenvolgorde en huidige status van de bom.</p></li>
-<li><p><strong>Timer Instellingen</strong>: Pas de tijdsduur aan voordat de bom ontploft.</p></li>
-<li><p><strong>Dradenvolgorde Instellingen</strong>: Stel de volgorde in van de draden die moeten worden losgetrokken om de bom te ontmantelen.</p></li>
-<li><p><strong>Buzzer Instellingen</strong>: Configureer de buzzer instellingen, zoals volume en frequentie van waarschuwingen.</p></li>
-<li><p><strong>Veiligheidsinstellingen</strong>: Verander het Wi-Fi wachtwoord en stel andere veiligheidsmaatregelen in.</p></li>
-</ol>
-
-<h3>Beveiliging van de Admin-Pagina</h3>
-
-<p>Het is essentieel om de admin-pagina te beveiligen, vooral wanneer de bom live wordt gezet. Hier zijn de stappen om dit te doen:</p>
-
-<ol>
-<li><p><strong>Stel een Wachtwoord In</strong>: Ga naar het gedeelte 'Veiligheidsinstellingen' en stel een sterk wachtwoord in voor toegang tot de admin-pagina. Dit zorgt ervoor dat alleen geautoriseerde personen wijzigingen kunnen aanbrengen.</p></li>
-<li><p><strong>Beperk Toegang</strong>: De admin-pagina is alleen toegankelijk wanneer de bom niet live is. Zodra de bom is geactiveerd, wordt de toegang tot de admin-pagina automatisch geblokkeerd om te voorkomen dat iemand de configuraties wijzigt terwijl de uitdaging bezig is.</p></li>
-</ol>
-
-<h3>Voorbeeld van het Toegangsproces</h3>
-
-<p>Hier is een voorbeeld van hoe je toegang krijgt tot de admin-pagina en de configuratie aanpast:</p>
-
-<ol>
-<li><strong>Verbinding Maken</strong>: Zoek en verbind met het <code>EscapeRoomBomb</code> Wi-Fi netwerk.</li>
-<li><strong>Open de Browser</strong>: Navigeer naar <code>http://192.168.4.1/admin</code> (gebruik het juiste IP-adres).</li>
-<li><strong>Log In</strong>: Voer het wachtwoord in dat je hebt ingesteld.</li>
-<li><strong>Maak Wijzigingen</strong>: Pas de gewenste instellingen aan en sla de wijzigingen op.</li>
-<li><strong>Verbreek de Verbinding</strong>: Zodra je klaar bent, verbreek de verbinding met het Wi-Fi netwerk om de veiligheid te waarborgen.</li>
-</ol>
-
-<h3>Belangrijke Opmerkingen</h3>
-
 <ul>
-<li><strong>Geef het Wachtwoord Niet Door</strong>: Deel het wachtwoord voor de admin-pagina alleen met geautoriseerde personen.</li>
-<li><strong>Controleer Regelmatig</strong>: Controleer regelmatig of de beveiligingsinstellingen nog steeds correct zijn en of er geen ongeoorloofde toegang heeft plaatsgevonden.</li>
-<li><strong>Wees Voorzichtig met Live Gaan</strong>: Zorg ervoor dat alle instellingen correct zijn voordat je de bom live zet, aangezien wijzigingen niet meer mogelijk zijn nadat de bom is geactiveerd.</li>
+<li><strong>Configuratie-overzicht</strong>: Een overzicht van de huidige instellingen, inclusief de timer, dradenvolgorde en huidige status van de bom.</li>
+<li><strong>Timer-instellingen</strong>: Pas de tijdsduur aan voordat de bom ontploft.</li>
+<li><strong>Dradenvolgorde-instellingen</strong>: Stel de volgorde in van de draden die moeten worden losgetrokken om de bom te ontmantelen.</li>
+<li><strong>Buzzer-instellingen</strong>: Configureer de instellingen van de buzzer, zoals volume en frequentie van waarschuwingen.</li>
+<li><strong>Veiligheidsinstellingen</strong>: Verander het Wi-Fi wachtwoord en stel andere veiligheidsmaatregelen in.</li>
 </ul>
 
-<hr />
+<div class="hazard">
+<h3>Beveiliging van de admin-pagina</h3>
+<p>Het is essentieel om de admin-pagina te beveiligen, vooral wanneer de bom live wordt gezet. We weten dat je dit nu leest en denkt: dat doe ik straks wel. Dat dacht Erik ook. Zo doe je het:</p>
+<ol>
+<li><strong>Stel een wachtwoord in</strong>: Ga naar het gedeelte 'Veiligheidsinstellingen' en stel een sterk wachtwoord in voor toegang tot de admin-pagina. Dit zorgt ervoor dat alleen geautoriseerde personen wijzigingen kunnen aanbrengen.</li>
+<li><strong>Beperk toegang</strong>: De admin-pagina is alleen toegankelijk wanneer de bom niet live is. Zodra de bom is geactiveerd, wordt de toegang tot de admin-pagina automatisch geblokkeerd om te voorkomen dat iemand de configuraties wijzigt terwijl de uitdaging bezig is.</li>
+</ol>
+</div>
 
+<h3>Voorbeeld van het toegangsproces</h3>
+<p>Hier is een voorbeeld van hoe je toegang krijgt tot de admin-pagina en de configuratie aanpast:</p>
+<ol>
+<li><strong>Verbinding maken</strong>: Zoek en verbind met het <code>EscapeRoomBomb</code> Wi-Fi netwerk.</li>
+<li><strong>Open de browser</strong>: Navigeer naar <code>http://192.168.4.1/admin</code> (gebruik het juiste IP-adres).</li>
+<li><strong>Log in</strong>: Voer het wachtwoord in dat je hebt ingesteld.</li>
+<li><strong>Maak wijzigingen</strong>: Pas de gewenste instellingen aan en sla de wijzigingen op.</li>
+<li><strong>Verbreek de verbinding</strong>: Zodra je klaar bent, verbreek je de verbinding met het Wi-Fi netwerk om de veiligheid te waarborgen.</li>
+</ol>
+
+<h3>Belangrijke opmerkingen</h3>
+<ul>
+<li><strong>Geef het wachtwoord niet door</strong>: Deel het wachtwoord voor de admin-pagina alleen met geautoriseerde personen. Een geel briefje op de behuizing telt ook als delen.</li>
+<li><strong>Controleer regelmatig</strong>: Controleer regelmatig of de beveiligingsinstellingen nog steeds correct zijn en of er geen ongeoorloofde toegang heeft plaatsgevonden.</li>
+<li><strong>Wees voorzichtig met live gaan</strong>: Zorg ervoor dat alle instellingen correct zijn voordat je de bom live zet, aangezien wijzigingen niet meer mogelijk zijn nadat de bom is geactiveerd.</li>
+</ul>
 <p>Door deze beveiligingsmaatregelen te volgen, zorg je ervoor dat de admin-pagina veilig en gecontroleerd toegankelijk is, en voorkom je ongeoorloofde wijzigingen aan de configuratie van je Escape Room Bom Deactivatie Challenge. Dit verhoogt niet alleen de veiligheid, maar ook de professionaliteit en betrouwbaarheid van je meesterwerk.</p>
+</section>
 
+<section id="conclusie">
 <h2>Conclusie</h2>
+<p>Met deze gedetailleerde instructies en visualisaties ben je nu volledig voorbereid om de deelnemers te instrueren hoe ze de bom op een gecontroleerde en uitdagende manier kunnen ontmantelen. Vergeet niet dat de sleutel tot een succesvolle ontmanteling ligt in de precisie en het begrip van de binaire omzetting van de hexadecimale code. Veel succes met het opzetten van deze spannende uitdaging!</p>
+<p>Wil je weten hoe je de bom moet ontmantelen met de code? Daar hebben we een aparte pagina voor gemaakt.</p>
+<p><a class="button" href="defuse.html">Naar het ontmantelen van de bom</a></p>
+</section>
 
-<p>Met deze gedetailleerde instructies en visualisaties ben je nu volledig voorbereid om de deelnemers te instrueren hoe ze de bom op een gecontroleerde en uitdagende manier kunnen ontmantelen. Vergeet niet dat de sleutel tot een succesvolle ontmanteling ligt in de precisie en het begrip van de binaire omzetting van de heximale code. Veel succes met het opzetten van deze spannende uitdaging! Als je wilt weten hoe je de bom moet ontmantelen met de code, kijk dan <a href="defuse.html">hier</a>.</p>
+<section id="faq">
+<h2>Veelgestelde vragen</h2>
+<h3>Hoe reset ik de timer?</h3>
+<p>De timer wordt automatisch gereset wanneer de bom is 'ontmanteld'. Je kunt de resetknop op de microcontroller programmeren om dit te doen.</p>
+<h3>Kan ik andere onderdelen gebruiken?</h3>
+<p>Ja, je kunt vergelijkbare microcontrollers of displays gebruiken. Zorg er echter voor dat de pinout-structuur compatibel is.</p>
+<h3>Is deze bom veilig?</h3>
+<p>Absoluut. Alle onderdelen zijn decoratief en voor entertainmentdoeleinden. Er zijn geen echte explosieve materialen betrokken. Het enige wat hier kan ontploffen, is de sfeer in je team.</p>
+</section>
 
-<h2>Veelgestelde Vragen (FAQ)</h2>
-
-<h3>Vraag: Hoe reset ik de timer?</h3>
-
-<p><strong>Antwoord</strong>: De timer wordt automatisch gereset wanneer de bom is 'ontmanteld'. Je kunt de resetknop op de microcontroller programmeren om dit te doen.</p>
-
-<h3>Vraag: Kan ik andere onderdelen gebruiken?</h3>
-
-<p><strong>Antwoord</strong>: Ja, je kunt vergelijkbare microcontrollers of displays gebruiken. Zorg er echter voor dat de pinout-structuur compatibel is.</p>
-
-<h3>Vraag: Is deze bom veilig?</h3>
-
-<p><strong>Antwoord</strong>: Absoluut. Alle onderdelen zijn decoratief en voor entertainmentdoeleinden. Er zijn geen echte explosieve materialen betrokken.</p>
-
-<hr />
-
-<h2>Debuggen en Verdere Aanpassingen</h2>
-
-<p>Blijf experimenteren met de instellingen van de bom. Je kunt:</p>
-
+<section id="verder">
+<h2>Debuggen en verdere aanpassingen</h2>
+<p>Een meesterwerk is nooit helemaal af. Blijf experimenteren met de instellingen van de bom. Je kunt:</p>
 <ul>
 <li>De timer instellen om sneller of langzamer af te lopen.</li>
 <li>Een RFID-scanner toevoegen om de bom alleen te laten 'ontmantelen' door een specifieke kaart.</li>
 <li>Het geluidssysteem uitbreiden voor meer dramatische effecten.</li>
 </ul>
-
-<hr />
-
 <p><strong>Gefeliciteerd!</strong> Je hebt nu niet alleen een indrukwekkende DIY bom gecreëerd, maar ook je technische vaardigheden verbeterd. Veel plezier met je nieuwe creatie, en gebruik het verantwoordelijk!</p>
+</section>
 
-<hr />
-
-    </div>
+<footer>
+<p>htb.jmnl.nl is onderdeel van een cybersecuritytraining. De bom en het verhaal eromheen zijn fictie.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="fuse.js"></script>
 </body>
 </html>

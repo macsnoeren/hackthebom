@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuel de la bombe DIY, une formation en cybersécurité - htb.jmnl.nl</title>
+<meta name="description" content="Ce site fait partie d'une formation en cybersécurité. La bombe est factice et tout le contenu de ce site est fictif.">
+<link rel="alternate" hreflang="nl" href="../defuse.html">
+<link rel="alternate" hreflang="en" href="../en/defuse.html">
+<link rel="alternate" hreflang="fr" href="../fr/defuse.html">
+<link rel="alternate" hreflang="de" href="../de/defuse.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Ceci est un exercice.</strong> Ce site fait partie d'une formation en cybersécurité. La bombe est factice, ne contient aucun explosif et sert uniquement d'énigme pour les participants.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Langue">
+<a href="../defuse.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/defuse.html" lang="en" hreflang="en">English</a>
+<a href="../fr/defuse.html" lang="fr" hreflang="fr" aria-current="page">Français</a>
+<a href="../de/defuse.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; retour</a> &nbsp; version : 0.3, 23 décembre 2026</p>
+<h1>Manuel : désamorcer la bombe</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Dessin de la bombe">
+<p class="lead">Félicitations, maître bâtisseur ! Maintenant que votre bombe est entièrement assemblée, il est temps de comprendre et de documenter les procédures pour la désamorcer. Construire, c'est la moitié du travail. L'autre moitié consiste à s'assurer que quelqu'un puisse aussi l'arrêter.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+<strong>Sommaire</strong>
+<ul>
+<li><a href="#inleiding">Introduction</a></li>
+<li><a href="#code">Les fils et le code</a></li>
+<li><a href="#voorbeeld">Exemple</a></li>
+<li><a href="#procedure">Procédure de désamorçage</a></li>
+<li><a href="#voorzorg">Précautions</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="inleiding">
+<h2>Introduction au désamorçage</h2>
+<p>Cette section explique en détail comment les participants peuvent désamorcer la bombe en débranchant cinq fils dans un ordre précis. L'ordre correct est déterminé par un code hexadécimal, et une seule erreur est permise. Suivez attentivement ces instructions afin que la bombe soit réaliste et stimulante pour les participants.</p>
+<p>Dans les films, le héros coupe un fil au hasard au tout dernier moment, les mains tremblantes, et par le plus grand des hasards c'est toujours le bon. Cette bombe n'a pas vu ces films. Ici, on gagne en lisant, en calculant et en gardant son calme, de préférence dans cet ordre.</p>
+</section>
+
+<section id="code">
+<h2>Les fils et le code hexadécimal</h2>
+<p>Pour désamorcer la bombe, les participants doivent débrancher cinq fils dans un ordre déterminé par un code hexadécimal. Le code indique l'ordre correct à l'aide de groupes de 3 bits, en commençant par le bit de poids faible (LSB).</p>
+<h3>Explication du code hexadécimal</h3>
+<ol>
+<li><strong>Code hexadécimal</strong> : Le code est affiché sous la forme d'un nombre hexadécimal, par exemple <code>1A3F</code>.</li>
+<li><strong>Conversion en binaire</strong> : Convertissez le code hexadécimal en une suite binaire.</li>
+<li><strong>Groupes de 3 bits</strong> : Commencez par le LSB et divisez la suite binaire en groupes de 3 bits. Chaque groupe détermine l'ordre d'un fil.</li>
+</ol>
+</section>
+
+<section id="voorbeeld">
+<h2>Exemple</h2>
+<p>Supposons que le code hexadécimal soit <code>388D</code>.</p>
+<ol>
+<li>Convertissez <code>388D</code> en binaire : <code>0011 1000 1000 1101</code></li>
+<li>Divisez cette suite en groupes de 3 bits à partir du LSB :
+<ul>
+<li><code>101</code> (fil 5)</li>
+<li><code>001</code> (fil 1)</li>
+<li><code>010</code> (fil 2)</li>
+<li><code>100</code> (fil 4)</li>
+<li><code>011</code> (fil 3)</li>
+</ul></li>
+<li>L'ordre dans lequel débrancher les fils est donc : 5, 1, 2, 4, 3.</li>
+</ol>
+<div class="bits" aria-hidden="true">
+<b>3</b><b>8</b><b>8</b><b>D</b>
+<i>0</i><i>0</i><i>1</i><i>1</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>1</i><i>0</i><i>1</i>
+<i></i><span>fil 3</span><span>fil 4</span><span>fil 2</span><span>fil 1</span><span>fil 5</span>
+</div>
+<p class="caption">Le même code en image. Le LSB se trouve tout à droite.</p>
+</section>
+
+<section id="procedure">
+<h2>Procédure de désamorçage</h2>
+<ol class="steps">
+<li><h3>Lire le code hexadécimal</h3>
+<p>L'écran affiche le code hexadécimal qui détermine l'ordre des fils.</p></li>
+<li><h3>Conversion binaire</h3>
+<p>Le participant doit convertir le code en binaire et déterminer l'ordre des fils comme expliqué ci-dessus.</p></li>
+<li><h3>Débrancher les fils</h3>
+<ul>
+<li>Débranchez le premier fil de la séquence.</li>
+<li>Attendez une confirmation (bip aigu : correct, bip grave : incorrect).</li>
+<li>Débranchez le fil suivant en respectant l'ordre.</li>
+</ul></li>
+<li><h3>Marge d'erreur</h3>
+<p class="hazard">Un fil débranché par erreur est toléré sans conséquence directe, mais une deuxième erreur activera la bombe (sous la forme d'une alarme ou d'un autre signal).</p></li>
+</ol>
+</section>
+
+<section id="voorzorg">
+<h2>Précautions</h2>
+<ul>
+<li><strong>Restez calme et concentré</strong> : Les participants doivent garder leur calme et travailler avec concentration. La panique peut mener à des erreurs, et ici vous n'en avez qu'une seule à dépenser.</li>
+<li><strong>Vérifiez deux fois la conversion binaire</strong> : Assurez-vous que la conversion binaire est correcte avant de débrancher un fil. Demandez à quelqu'un d'autre de refaire le calcul. Un fil débranché reste débranché.</li>
+<li><strong>Utilisation de gants</strong> : Il est recommandé de porter des gants de sécurité pour éviter de glisser en débranchant les fils.</li>
+</ul>
+<p><a href="index.html">Retour à la construction de la bombe DIY</a></p>
+</section>
+
+<footer>
+<p>htb.jmnl.nl fait partie d'une formation en cybersécurité. La bombe et l'histoire qui l'entoure sont fictives.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

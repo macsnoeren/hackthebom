@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIY Bomb Manual, a cyber security training - htb.jmnl.nl</title>
+<meta name="description" content="This website is part of a cyber security training. The bomb is fake and everything on this site is fiction.">
+<link rel="alternate" hreflang="nl" href="../defuse.html">
+<link rel="alternate" hreflang="en" href="../en/defuse.html">
+<link rel="alternate" hreflang="fr" href="../fr/defuse.html">
+<link rel="alternate" hreflang="de" href="../de/defuse.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>This is an exercise.</strong> This website is part of a cyber security training. The bomb is fake, contains no explosives and is only meant as a puzzle for the participants.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Language">
+<a href="../defuse.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/defuse.html" lang="en" hreflang="en" aria-current="page">English</a>
+<a href="../fr/defuse.html" lang="fr" hreflang="fr">Français</a>
+<a href="../de/defuse.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; back</a> &nbsp; version: 0.3, 23 December 2026</p>
+<h1>Manual: dismantling the bomb</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Drawing of the bomb">
+<p class="lead">Congratulations, master builder! Now that your bomb is fully assembled, it is time to understand and document the procedures for dismantling it. Building is half the work. The other half is making sure somebody can turn it off again.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ul>
+<li><a href="#inleiding">Introduction</a></li>
+<li><a href="#code">Wires and the code</a></li>
+<li><a href="#voorbeeld">Example</a></li>
+<li><a href="#procedure">Dismantling procedure</a></li>
+<li><a href="#voorzorg">Precautions</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="inleiding">
+<h2>Introduction to dismantling</h2>
+<p>This section explains in detail how participants can dismantle the bomb by pulling five wires loose in a specific order. The correct order is determined by a hexadecimal code, and only one mistake is allowed. Follow these instructions carefully to make sure the bomb is realistic and challenging for the participants.</p>
+<p>In films the hero cuts a random wire at the very last moment with trembling hands, and by pure chance it is always the right one. This bomb has not seen those films. Here you win by reading, calculating and staying calm, preferably in that order.</p>
+</section>
+
+<section id="code">
+<h2>Wires and the hexadecimal code</h2>
+<p>To dismantle the bomb, the participants have to pull five wires loose in an order that is determined by a hexadecimal code. The code gives the correct order by using groups of 3 bits, starting from the least significant bit (LSB).</p>
+<h3>The hexadecimal code explained</h3>
+<ol>
+<li><strong>Hexadecimal code</strong>: The code is shown as a hexadecimal number, for example <code>1A3F</code>.</li>
+<li><strong>Convert to binary</strong>: Convert the hexadecimal code to a binary sequence.</li>
+<li><strong>Groups of 3 bits</strong>: Start from the LSB and divide the binary sequence into groups of 3 bits. Each group determines the order of one wire.</li>
+</ol>
+</section>
+
+<section id="voorbeeld">
+<h2>Example</h2>
+<p>Suppose the hexadecimal code is <code>388D</code>.</p>
+<ol>
+<li>Convert <code>388D</code> to binary: <code>0011 1000 1000 1101</code></li>
+<li>Divide this sequence into groups of 3 bits, starting from the LSB:
+<ul>
+<li><code>101</code> (wire 5)</li>
+<li><code>001</code> (wire 1)</li>
+<li><code>010</code> (wire 2)</li>
+<li><code>100</code> (wire 4)</li>
+<li><code>011</code> (wire 3)</li>
+</ul></li>
+<li>So the order in which to pull the wires is: 5, 1, 2, 4, 3.</li>
+</ol>
+<div class="bits" aria-hidden="true">
+<b>3</b><b>8</b><b>8</b><b>D</b>
+<i>0</i><i>0</i><i>1</i><i>1</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>1</i><i>0</i><i>1</i>
+<i></i><span>wire 3</span><span>wire 4</span><span>wire 2</span><span>wire 1</span><span>wire 5</span>
+</div>
+<p class="caption">The same code as a picture. The LSB is on the far right.</p>
+</section>
+
+<section id="procedure">
+<h2>Dismantling procedure</h2>
+<ol class="steps">
+<li><h3>Read the hexadecimal code</h3>
+<p>The display shows the hexadecimal code that determines the order of the wires.</p></li>
+<li><h3>Binary conversion</h3>
+<p>The participant has to convert the code to binary and determine the order of the wires as explained above.</p></li>
+<li><h3>Pulling the wires loose</h3>
+<ul>
+<li>Pull the first wire in the order loose.</li>
+<li>Wait for a confirmation (high beep is right, low beep is wrong).</li>
+<li>Pull the next wire loose, following the order.</li>
+</ul></li>
+<li><h3>Margin of error</h3>
+<p class="hazard">One wrongly pulled wire is allowed without direct consequences, but a second mistake will activate the bomb (in the form of an alarm or another signal).</p></li>
+</ol>
+</section>
+
+<section id="voorzorg">
+<h2>Precautions</h2>
+<ul>
+<li><strong>Calm down and focus</strong>: Participants have to stay calm and work with focus. Panic can lead to mistakes, and you have exactly one mistake to spend here.</li>
+<li><strong>Double-check the binary conversion</strong>: Make sure the binary conversion is correct before you pull a wire loose. Let somebody else check your calculation. Once a wire is loose, it stays loose.</li>
+<li><strong>Use of gloves</strong>: It is recommended to wear safety gloves to prevent slipping while pulling the wires loose.</li>
+</ul>
+<p><a href="index.html">Back to the construction of the DIY Bomb</a></p>
+</section>
+
+<footer>
+<p>htb.jmnl.nl is part of a cyber security training. The bomb and the story around it are fiction.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

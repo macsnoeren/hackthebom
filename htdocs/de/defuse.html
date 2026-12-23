@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anleitung DIY-Bombe, ein Cybersecurity-Training - htb.jmnl.nl</title>
+<meta name="description" content="Diese Website ist Teil eines Cybersecurity-Trainings. Die Bombe ist eine Attrappe und alles auf dieser Website ist fiktiv.">
+<link rel="alternate" hreflang="nl" href="../defuse.html">
+<link rel="alternate" hreflang="en" href="../en/defuse.html">
+<link rel="alternate" hreflang="fr" href="../fr/defuse.html">
+<link rel="alternate" hreflang="de" href="../de/defuse.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Dies ist eine Übung.</strong> Diese Website ist Teil eines Cybersecurity-Trainings. Die Bombe ist eine Attrappe, enthält keinen Sprengstoff und dient nur als Rätsel für die Teilnehmenden.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Sprache">
+<a href="../defuse.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/defuse.html" lang="en" hreflang="en">English</a>
+<a href="../fr/defuse.html" lang="fr" hreflang="fr">Français</a>
+<a href="../de/defuse.html" lang="de" hreflang="de" aria-current="page">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; zurück</a> &nbsp; Version: 0.3, 23. Dezember 2026</p>
+<h1>Anleitung: Entschärfen der Bombe</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Zeichnung der Bombe">
+<p class="lead">Glückwunsch, Baumeister! Deine Bombe ist fertig zusammengebaut. Jetzt ist es an der Zeit, die Verfahren zum Entschärfen zu verstehen und zu dokumentieren. Bauen ist die halbe Arbeit. Die andere Hälfte besteht darin, dass jemand sie auch wieder ausbekommt.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Inhalt">
+<strong>Inhalt</strong>
+<ul>
+<li><a href="#inleiding">Einleitung</a></li>
+<li><a href="#code">Drähte und Code</a></li>
+<li><a href="#voorbeeld">Beispiel</a></li>
+<li><a href="#procedure">Entschärfungsverfahren</a></li>
+<li><a href="#voorzorg">Vorsichtsmaßnahmen</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="inleiding">
+<h2>Einleitung zum Entschärfen</h2>
+<p>Dieser Abschnitt erklärt ausführlich, wie die Teilnehmenden die Bombe entschärfen können, indem sie fünf Drähte in einer bestimmten Reihenfolge abziehen. Die richtige Reihenfolge wird durch einen hexadezimalen Code bestimmt, wobei nur ein Fehler erlaubt ist. Befolge diese Anweisungen sorgfältig, damit die Bombe für die Teilnehmenden realistisch und anspruchsvoll ist.</p>
+<p>Im Film schneidet der Held im allerletzten Moment mit zitternden Händen irgendeinen Draht durch, und zufällig ist es immer der richtige. Diese Bombe hat diese Filme nicht gesehen. Hier gewinnst du mit Lesen, Rechnen und Ruhe bewahren, am besten in dieser Reihenfolge.</p>
+</section>
+
+<section id="code">
+<h2>Drähte und der hexadezimale Code</h2>
+<p>Beim Entschärfen der Bombe müssen die Teilnehmenden fünf Drähte in einer Reihenfolge abziehen, die durch einen hexadezimalen Code bestimmt wird. Der Code gibt die richtige Reihenfolge mit Gruppen von 3 Bits an, beginnend beim niederwertigsten Bit (LSB).</p>
+<h3>Der hexadezimale Code erklärt</h3>
+<ol>
+<li><strong>Hexadezimaler Code</strong>: Der Code wird als hexadezimale Zahl angezeigt, zum Beispiel <code>1A3F</code>.</li>
+<li><strong>Binär umwandeln</strong>: Wandle den hexadezimalen Code in eine binäre Folge um.</li>
+<li><strong>Gruppen von 3 Bits</strong>: Beginne beim LSB und teile die binäre Folge in Gruppen von 3 Bits auf. Jede Gruppe bestimmt die Reihenfolge eines Drahtes.</li>
+</ol>
+</section>
+
+<section id="voorbeeld">
+<h2>Beispiel</h2>
+<p>Angenommen, der hexadezimale Code ist <code>388D</code>.</p>
+<ol>
+<li>Wandle <code>388D</code> in Binär um: <code>0011 1000 1000 1101</code></li>
+<li>Teile diese Folge ab dem LSB in Gruppen von 3 Bits auf:
+<ul>
+<li><code>101</code> (Draht 5)</li>
+<li><code>001</code> (Draht 1)</li>
+<li><code>010</code> (Draht 2)</li>
+<li><code>100</code> (Draht 4)</li>
+<li><code>011</code> (Draht 3)</li>
+</ul></li>
+<li>Die Reihenfolge der abzuziehenden Drähte ist also: 5, 1, 2, 4, 3.</li>
+</ol>
+<div class="bits" aria-hidden="true">
+<b>3</b><b>8</b><b>8</b><b>D</b>
+<i>0</i><i>0</i><i>1</i><i>1</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>0</i><i>0</i><i>0</i><i>1</i><i>1</i><i>0</i><i>1</i>
+<i></i><span>Draht 3</span><span>Draht 4</span><span>Draht 2</span><span>Draht 1</span><span>Draht 5</span>
+</div>
+<p class="caption">Derselbe Code als Bild. Das LSB steht ganz rechts.</p>
+</section>
+
+<section id="procedure">
+<h2>Entschärfungs&shy;verfahren</h2>
+<ol class="steps">
+<li><h3>Lies den hexadezimalen Code</h3>
+<p>Das Display zeigt den hexadezimalen Code, der die Reihenfolge der Drähte bestimmt.</p></li>
+<li><h3>Binäre Umwandlung</h3>
+<p>Die teilnehmende Person muss den Code in Binär umwandeln und die Reihenfolge der Drähte wie oben erklärt bestimmen.</p></li>
+<li><h3>Abziehen der Drähte</h3>
+<ul>
+<li>Ziehe den ersten Draht der Reihenfolge ab.</li>
+<li>Warte auf eine Bestätigung (hoher Piepton richtig, tiefer Piepton falsch).</li>
+<li>Ziehe den nächsten Draht gemäß der Reihenfolge ab.</li>
+</ul></li>
+<li><h3>Fehlertoleranz</h3>
+<p class="hazard">Ein falsch abgezogener Draht ist ohne direkte Folgen erlaubt, aber ein zweiter Fehler aktiviert die Bombe (in Form eines Alarms oder eines anderen Signals).</p></li>
+</ol>
+</section>
+
+<section id="voorzorg">
+<h2>Vorsichts&shy;maßnahmen</h2>
+<ul>
+<li><strong>Ruhe und Konzentration</strong>: Die Teilnehmenden müssen ruhig bleiben und konzentriert arbeiten. Panik kann zu Fehlern führen, und davon hast du hier genau einen frei.</li>
+<li><strong>Prüfe die binäre Umwandlung doppelt</strong>: Stelle sicher, dass die binäre Umwandlung stimmt, bevor du einen Draht abziehst. Lass jemand anderen nachrechnen. Ein Draht, der ab ist, bleibt ab.</li>
+<li><strong>Verwendung von Handschuhen</strong>: Es wird empfohlen, Schutzhandschuhe zu tragen, um beim Abziehen der Drähte nicht abzurutschen.</li>
+</ul>
+<p><a href="index.html">Zurück zum Bau der DIY-Bombe</a></p>
+</section>
+
+<footer>
+<p>htb.jmnl.nl ist Teil eines Cybersecurity-Trainings. Die Bombe und die Geschichte dazu sind fiktiv.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

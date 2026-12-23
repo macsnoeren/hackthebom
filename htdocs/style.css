@@ -1,0 +1,145 @@
+/* Shared style of htb.jmnl.nl, in the design of the web pages of the bomb itself
+   (firmware/include/games/game_wires_pages.hpp). System fonts only, no external resources. */
+:root {
+  --ground: #120c0b;
+  --panel: #1e1513;
+  --line: #4a3530;
+  --text: #e9dfd6;
+  --muted: #b0a197;
+  --red: #e53935;
+  --led: #ff7a6e;
+  --yellow: #fdd835;
+  --ink: #141010;
+  --display: Impact, "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 17px/1.7 system-ui, sans-serif; }
+a { color: var(--yellow); text-underline-offset: 3px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* Fuse at the top: burns away while reading (--read is set by the script on the page). */
+.fuse { position: fixed; z-index: 2; inset: 0 0 auto; height: 5px; background: var(--ground); }
+.fuse i { position: absolute; inset: 0 0 0 calc(var(--read, 0) * 100%); background: repeating-linear-gradient(110deg, #a08a70 0 6px, #6b5a47 0 10px); }
+.fuse i::before { content: ""; position: absolute; left: -7px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(#fff, var(--yellow) 35%, #e5393500 70%); animation: blink .3s infinite; }
+
+/* On every page: this is a training */
+.notice { background: var(--yellow); color: var(--ink); padding: 17px 24px 12px; }
+.notice p { max-width: 1032px; margin: auto; line-height: 1.5; }
+
+/* Language choice */
+.langs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 26px; font-size: 15px; }
+.langs a { color: var(--text); padding: 6px 0; }
+.langs a[aria-current] { color: var(--yellow); font-weight: 700; text-decoration: none; }
+
+.page { max-width: 1080px; margin: auto; padding: 22px 24px 60px; }
+h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(36px, 7.6vw, 82px); }
+h2 { font-size: clamp(28px, 5vw, 46px); overflow-wrap: break-word; margin: 0 0 18px; }
+h3 { font-size: 21px; line-height: 1.3; margin: 40px 0 8px; }
+h4 { font-size: 17px; margin: 24px 0 4px; }
+p { margin: 0 0 16px; }
+li { margin-bottom: 8px; }
+ul, ol { padding-left: 24px; margin: 0 0 18px; }
+li::marker { color: var(--yellow); font-weight: 700; }
+code { font: 700 .95em ui-monospace, monospace; color: var(--led); background: #0a0707; padding: 2px 7px; overflow-wrap: anywhere; }
+.version { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+.lead { font-size: 20px; max-width: 40em; }
+
+/* Hero with the bomb */
+.hero { position: relative; margin-bottom: 44px; }
+.hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, #e5393580, #0000); animation: blink 1s infinite; }
+.hero > * { position: relative; }
+.bomb { display: block; width: 100%; height: auto; max-width: 860px; margin: 14px auto 24px; }
+.bomb:hover { animation: shake .12s infinite; }
+.tick { animation: blink 1s infinite; }
+.ring { transform-box: fill-box; transform-origin: center; animation: ring 1s ease-out infinite; }
+
+/* Table of contents next to the text, on the other side of the five wires */
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 34px; }
+.toc { position: sticky; top: 34px; align-self: start; font-size: 15px; line-height: 1.4; }
+.toc strong { font: 400 22px var(--display); text-transform: uppercase; }
+.toc ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 8px 0; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+.toc a:hover { color: var(--yellow); }
+
+.wired { position: relative; padding-left: 78px; }
+.wired::before, .wired::after { content: ""; position: absolute; left: 0; width: 44px; }
+.wired::before { top: 0; bottom: 0; background: linear-gradient(90deg, #6d4c41 4px, #0000 0 10px, #43a047 0 14px, #0000 0 20px, #fdd835 0 24px, #0000 0 30px, #fb8c00 0 34px, #0000 0 40px, #e53935 0); }
+.wired::after { height: 140px; background: linear-gradient(#0000, var(--ground), #0000); animation: pulse 16s linear infinite; }
+section { max-width: 700px; padding: 0 0 72px; scroll-margin-top: 30px; }
+section:last-of-type { padding-bottom: 20px; }
+
+/* Warnings */
+.hazard { position: relative; margin: 28px 0; padding: 36px 24px 14px; background: var(--yellow); color: var(--ink); }
+.hazard::before { content: ""; position: absolute; inset: 0 0 auto; height: 14px; background: repeating-linear-gradient(-45deg, var(--ink) 0 14px, var(--yellow) 0 28px); background-size: 39.6px 14px; animation: tape 1s linear infinite; }
+.hazard h2, .hazard h3 { margin: 0 0 8px; }
+.hazard li::marker { color: var(--ink); }
+p.hazard { margin: 8px 0 0; padding-bottom: 20px; }
+
+/* Parts of the bomb */
+.parts { list-style: none; padding: 0; margin: 24px 0; }
+.parts li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; padding: 20px 0; margin: 0; border-top: 1px solid var(--line); }
+.parts h4 { margin: 0 0 4px; font-size: 18px; }
+.parts p { margin: 0; }
+.parts svg { width: 76px; }
+
+/* Building steps: a real sequence, so numbered */
+.steps { list-style: none; counter-reset: step; padding: 0; }
+.steps > li { counter-increment: step; position: relative; padding: 0 0 26px 64px; margin: 0; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 42px; font: 400 30px/42px var(--display); text-align: center; background: var(--red); color: #fff; }
+.steps h3 { margin: 0 0 6px; line-height: 42px; }
+
+/* The story of Erik */
+.story { margin: 36px 0; padding: 26px 26px 12px; background: var(--panel); }
+.story h3 { margin-top: 0; }
+
+.check { list-style: none; padding: 0; }
+.check label { display: flex; gap: 12px; align-items: baseline; cursor: pointer; }
+.check input { accent-color: var(--red); width: 18px; height: 18px; flex: none; transform: translateY(3px); }
+.check input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+.button { display: inline-block; padding: 14px 24px; background: #c62828; color: #fff; font: 400 22px/1.2 var(--display); text-transform: uppercase; text-decoration: none; }
+.button:hover { background: #a31c1c; }
+
+/* Worked example on the defuse page: 16 columns, one per bit */
+.bits { display: grid; grid-template-columns: repeat(16, 1fr); gap: 14px 0; margin: 24px 0 10px; padding: 24px 14px; background: #0a0707; border: 5px solid #2b2322; text-align: center; font: 700 clamp(15px, 3.4vw, 24px)/1.3 ui-monospace, monospace; color: var(--led); }
+.bits b { grid-column: span 4; font-size: clamp(40px, 9vw, 72px); line-height: 1; text-shadow: 0 0 .3em var(--red); }
+.bits span { grid-column: span 3; margin: 0 3px; padding-top: 8px; border-top: 3px solid var(--yellow); color: var(--yellow); font: 700 clamp(12px, 2.4vw, 16px)/1.3 system-ui, sans-serif; animation: read 6s infinite; }
+.bits span:nth-last-child(1) { animation-delay: 0s; }
+.bits span:nth-last-child(2) { animation-delay: .8s; }
+.bits span:nth-last-child(3) { animation-delay: 1.6s; }
+.bits span:nth-last-child(4) { animation-delay: 2.4s; }
+.bits span:nth-last-child(5) { animation-delay: 3.2s; }
+.bits i { font-style: normal; }
+.caption { color: var(--muted); font-size: 15px; }
+
+footer { color: var(--muted); font-size: 14px; }
+
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes shake { 25% { transform: translate(2px, -1px); } 75% { transform: translate(-2px, 1px); } }
+@keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes pulse { from { top: 0; } to { top: calc(100% - 140px); } }
+@keyframes tape { to { background-position: 39.6px 0; } }
+@keyframes read { 0%, 12% { color: #fff; border-color: #fff; } 18%, 100% { color: var(--yellow); border-color: var(--yellow); } }
+
+@media (max-width: 860px) {
+  .page { padding: 16px 18px 40px; }
+  .notice { padding-left: 18px; padding-right: 18px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .wired { padding-left: 46px; }
+  .wired::before, .wired::after { width: 44px; transform: scaleX(.6); transform-origin: left; }
+  .hazard, .story { padding-left: 18px; padding-right: 18px; }
+  .parts li { grid-template-columns: 54px 1fr; gap: 14px; }
+  .parts svg { width: 54px; }
+  .steps > li { padding-left: 0; }
+  .steps h3 { padding-left: 56px; line-height: 1.3; min-height: 42px; display: flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; }
+}

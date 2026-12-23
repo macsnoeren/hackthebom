@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuel de la bombe DIY, une formation en cybersécurité - htb.jmnl.nl</title>
+<meta name="description" content="Ce site fait partie d'une formation en cybersécurité. La bombe est factice et tout le contenu de ce site est fictif.">
+<link rel="alternate" hreflang="nl" href="../index.html">
+<link rel="alternate" hreflang="en" href="../en/index.html">
+<link rel="alternate" hreflang="fr" href="../fr/index.html">
+<link rel="alternate" hreflang="de" href="../de/index.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Ceci est un exercice.</strong> Ce site fait partie d'une formation en cybersécurité. La bombe est factice, ne contient aucun explosif et sert uniquement d'énigme pour les participants.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Langue">
+<a href="../index.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/index.html" lang="en" hreflang="en">English</a>
+<a href="../fr/index.html" lang="fr" hreflang="fr" aria-current="page">Français</a>
+<a href="../de/index.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version">version : 0.3, 23 décembre 2026</p>
+<h1>Manuel de construction de la bombe DIY</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Dessin de la bombe">
+<p class="lead">Félicitations, maître bâtisseur, et bienvenue dans le manuel ultime pour assembler la bombe DIY ! Préparez un café, rangez votre établi et posez votre téléphone. Vous êtes sur le point de construire quelque chose qui donnera des sueurs froides à d'autres pendant un bon moment.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+<strong>Sommaire</strong>
+<ul>
+<li><a href="#inleiding">Introduction</a></li>
+<li><a href="#onderdelen">L'essence de la bombe</a></li>
+<li><a href="#bouwen">Instructions de construction</a></li>
+<li><a href="#problemen">Résoudre les problèmes</a></li>
+<li><a href="#design">Design et adaptations</a></li>
+<li><a href="#nadenken">Réfléchissez-y à deux fois</a></li>
+<li><a href="#admin">La page d'administration</a></li>
+<li><a href="#conclusie">Conclusion</a></li>
+<li><a href="#faq">Questions fréquentes</a></li>
+<li><a href="#verder">Débogage et suite</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="inleiding">
+<h2>Introduction à la construction de votre chef-d'œuvre</h2>
+<p>Vous allez créer un défi impressionnant qui mettra à l'épreuve même les amateurs d'énigmes les plus chevronnés. C'est l'occasion de construire un chef-d'œuvre qui exige de l'habileté, de l'intelligence et des nerfs d'acier pour être percé à jour. Ce manuel vous propose un guide complet, étape par étape, pour donner vie à votre vision.</p>
+<p>Nous allons prendre notre temps. Une bonne bombe ne se construit pas entre la poire et le fromage. Une bonne bombe demande de l'attention, de la patience et un bâtisseur qui lit aussi les chapitres ennuyeux. Surtout les chapitres ennuyeux, serait-on tenté de dire. Plus d'un maître bâtisseur a sauté un paragraphe, haussé les épaules et découvert seulement le grand jour ce qui y était écrit.</p>
+<p>Lisez donc d'abord le manuel en entier avant de serrer la moindre vis. Relisez-le ensuite, cette fois avec les pièces devant vous sur la table. C'est seulement après que vous commencerez à construire.</p>
+
+<div class="hazard">
+<h3>Consignes de sécurité</h3>
+<p>Lors de la construction de tout appareil électronique, la sécurité est primordiale. Même s'il ne s'agit que d'une fausse bombe. Un fer à souder à 350 degrés ne sait pas que ce n'est qu'un jeu. Assurez-vous de bien comprendre et de suivre les mesures suivantes :</p>
+<ul>
+<li><strong>Portez toujours un équipement de protection</strong>, comme des lunettes de sécurité et des gants résistants à la chaleur. Vous aurez tout de suite l'air beaucoup plus professionnel.</li>
+<li><strong>Travaillez dans une pièce bien ventilée</strong> pour éviter les fumées ou les vapeurs chimiques éventuelles.</li>
+<li><strong>Gardez vos outils et vos pièces bien rangés</strong> pour éviter les blessures ou les erreurs pendant la construction. La vis que vous avez perdue est toujours exactement celle dont vous avez besoin.</li>
+</ul>
+<p>Assurez-vous de connaître les bases de la soudure, du câblage électrique et de la manipulation sûre de l'électronique avant de commencer ce projet.</p>
+</div>
+</section>
+
+<section id="onderdelen">
+<h2>L'essence de la bombe</h2>
+<p>Cette bombe n'est pas un simple explosif ; c'est une ingénieuse pièce de technique qui offre suspense et défi. Elle se compose de deux bâtons de TNT décoratifs et d'un ordinateur avancé, équipé d'un microcontrôleur ESP8266, d'un écran, d'un buzzer et d'un bouton. Chaque pièce a été soigneusement choisie pour rendre l'expérience aussi réaliste et intense que possible. Permettez-nous de vous les présenter.</p>
+
+<ul class="parts">
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><g fill="#c62828" stroke="#e9dfd6" stroke-width="2.5"><rect x="6" y="18" width="64" height="20" rx="6"/><rect x="6" y="38" width="64" height="20" rx="6"/></g><path fill="#2b2322" stroke="#e9dfd6" stroke-width="2.5" d="M28 14h18v48H28z"/></svg>
+<div><h4>Les bâtons de TNT : l'illusion du danger</h4>
+<p>Nos bâtons de TNT sont conçus pour avoir une apparence authentique et terrifiante, sans le danger réel des explosifs. Ces bâtons sont un symbole puissant de l'urgence et du risque de la situation. À part cela, ils ne font absolument rien, et ils le font à merveille.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><path stroke="#e9dfd6" stroke-width="3" d="M10 24h56M10 34h56M10 44h56M10 54h56"/><rect x="18" y="14" width="40" height="48" rx="3" fill="#1a1a1a" stroke="#e9dfd6" stroke-width="2.5"/><circle class="tick" cx="28" cy="24" r="4" fill="#ff7a6e"/></svg>
+<div><h4>L'ordinateur : le cerveau de l'opération</h4>
+<p>Le cœur de votre création est l'ordinateur, animé par un microcontrôleur ESP8266. Cette puce petite mais puissante commande toutes les pièces, ce qui vous permet d'offrir une expérience fluide et stimulante. Elle n'est pas plus grande qu'un timbre-poste, ne panique jamais et retient exactement ce que vous lui avez dit. Y compris les choses que vous auriez, après coup, préféré mieux sécuriser.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="4" y="20" width="68" height="36" rx="3" fill="#0a0707" stroke="#e9dfd6" stroke-width="2.5"/><path stroke="#ff7a6e" stroke-width="3" fill="none" d="M12 28h8v20h-8zM12 38h8M25 28h8v20h-8zM25 38h8M43 28h8v20h-8zM43 38h8M56 28h8v20h-8zM56 38h8"/><path class="tick" fill="#ff7a6e" d="M36.5 32h3v3h-3zM36.5 41h3v3h-3z"/></svg>
+<div><h4>L'écran : le guide du défi</h4>
+<p>L'écran est votre moyen de communication avec les participants : vous pouvez y afficher le temps restant, des instructions et des indices. Cet écran est essentiel pour guider les joueurs à travers les différentes phases de la désactivation. C'est aussi la pièce que tout le monde fixe au moment où il faudrait plutôt faire quelque chose d'utile.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="ring" cx="38" cy="38" r="14" fill="none" stroke="#e9dfd6" stroke-width="2"/><circle cx="38" cy="38" r="17" fill="#1a1a1a" stroke="#e9dfd6" stroke-width="2.5"/><circle cx="38" cy="38" r="3" fill="#e9dfd6"/></svg>
+<div><h4>Le buzzer : la voix de l'avertissement</h4>
+<p>Le buzzer est votre réveil, conçu pour avertir les joueurs en cas d'erreur ou lorsque le temps limite approche. Cet élément augmente la tension et fait en sorte que chaque seconde compte. À voix haute, pour être précis. Au bout de dix minutes, vous l'entendrez même quand il est éteint.</p></div>
+</li>
+<li>
+<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="16" y="16" width="44" height="44" rx="3" fill="#9e9e9e" stroke="#e9dfd6" stroke-width="2.5"/><circle cx="38" cy="38" r="13" fill="#141010"/></svg>
+<div><h4>Le bouton : le déclencheur décisif</h4>
+<p>Le bouton est l'interface avec laquelle les participants peuvent effectuer des actions et saisir des codes. Sa conception simple en fait un composant intuitif mais critique de votre bombe. Il n'y en a qu'un, vous ne pouvez donc jamais appuyer sur le mauvais. Au mauvais moment, en revanche, si.</p></div>
+</li>
+</ul>
+
+<h3>Le grand objectif : créer une expérience inoubliable</h3>
+<p>Le but de cette construction est de créer un scénario dans lequel les joueurs doivent désactiver la bombe avant la fin du temps imparti. Cela demande un équilibre soigneux entre défi et faisabilité, pour que l'expérience soit palpitante mais pas impossible. Trop facile, et vos joueurs sont dehors au bout de cinq minutes. Trop difficile, et ils sont dehors au bout de cinquante minutes, de mauvaise humeur.</p>
+
+<h4>Un voyage vers le sommet</h4>
+<p>En assemblant cette bombe, vous créez non seulement un objet physique, mais aussi une expérience dont les participants se souviendront longtemps. C'est l'occasion de laisser une impression durable grâce à votre savoir-faire et à votre créativité.</p>
+
+<h3>Préparatifs : ce dont vous avez besoin</h3>
+<p>Préparez tous les matériaux et outils nécessaires avant de commencer. Cochez-les tranquillement, personne ne regarde :</p>
+<ul class="check">
+<li><label><input type="checkbox"><span>Deux bâtons de TNT décoratifs</span></label></li>
+<li><label><input type="checkbox"><span>Un ordinateur avec un microcontrôleur ESP8266</span></label></li>
+<li><label><input type="checkbox"><span>Un écran</span></label></li>
+<li><label><input type="checkbox"><span>Un buzzer</span></label></li>
+<li><label><input type="checkbox"><span>Un bouton-poussoir</span></label></li>
+<li><label><input type="checkbox"><span>Des fils et du matériel de connexion</span></label></li>
+<li><label><input type="checkbox"><span>Des outils comme un fer à souder, des tournevis et des pinces</span></label></li>
+</ul>
+</section>
+
+<section id="bouwen">
+<h2>Instructions de construction détaillées</h2>
+<p>Voici les instructions étape par étape pour assembler votre bombe DIY. Suivez-les avec précision et dans l'ordre indiqué pour que tout fonctionne correctement. L'ordre est un thème qui reviendra dans ce manuel.</p>
+<ol class="steps">
+<li><h3>Préparation des bâtons de TNT</h3>
+<p>Placez les bâtons de TNT décoratifs dans le boîtier de la bombe. Assurez-vous qu'ils sont bien fixés et ne peuvent pas bouger facilement. Secouez doucement le boîtier : si vous entendez un cliquetis, vous n'avez pas encore fini cette étape.</p></li>
+<li><h3>Installation de l'ordinateur</h3>
+<p>Montez le microcontrôleur ESP8266 dans le boîtier. Reliez le microcontrôleur à l'alimentation et veillez à ce que la connexion soit stable. Une fiche mal branchée est la raison la plus fréquente pour laquelle une bombe ne se déclenche pas, et aussi la moins impressionnante.</p></li>
+<li><h3>Raccordement de l'écran</h3>
+<p>Raccordez l'écran au microcontrôleur. Vérifiez que l'écran fonctionne correctement en affichant un message de test. Choisissez quelque chose d'innocent. On ne sait jamais qui peut entrer.</p></li>
+<li><h3>Fixation du buzzer</h3>
+<p>Installez le buzzer dans le boîtier et reliez-le au microcontrôleur. Testez le buzzer pour vous assurer qu'il peut émettre des signaux sonores. Prévenez les personnes qui vivent avec vous, ou justement pas.</p></li>
+<li><h3>Mise en place du bouton</h3>
+<p>Montez le bouton à un endroit accessible du boîtier et reliez-le au microcontrôleur. Assurez-vous que le bouton réagit correctement. Appuyez plusieurs fois brièvement, puis maintenez-le enfoncé plusieurs fois, pour être certain qu'il supporte les deux.</p></li>
+<li><h3>Programmation du microcontrôleur</h3>
+<p>Programmez l'ESP8266 avec le logiciel nécessaire pour coordonner le fonctionnement de la bombe. Cela comprend le réglage du minuteur, l'affichage d'instructions à l'écran et l'activation du buzzer en cas d'erreur ou de limite de temps. Cela marche du premier coup ? Alors revérifiez tout, car c'est suspect.</p></li>
+<li><h3>Contrôle final et tests</h3>
+<p>Effectuez un test complet pour vous assurer que tous les composants fonctionnent correctement. Testez le minuteur, les instructions à l'écran, les avertissements du buzzer et la réaction du bouton. Apportez les modifications nécessaires, puis testez tout à nouveau, y compris ce qui marchait encore il y a un instant.</p></li>
+</ol>
+</section>
+
+<section id="problemen">
+<h2>Résoudre les problèmes</h2>
+<p>Même les meilleurs bâtisseurs s'arrachent parfois les cheveux. Pendant la construction, vous pouvez rencontrer quelques problèmes courants. Restez calme, respirez et parcourez la liste.</p>
+<h3>Pas de courant</h3>
+<p>Si l'appareil ne démarre pas, vérifiez d'abord que toutes les connexions sont bonnes. Vérifiez que le microcontrôleur est bien raccordé et essayez une autre source d'alimentation. Vérifiez ensuite que la fiche est dans la prise. Nous ne le demanderons qu'une seule fois.</p>
+<h3>Le buzzer ne fonctionne pas</h3>
+<p>Si le buzzer n'émet aucun son, vérifiez le code et le câblage. Assurez-vous que le buzzer est raccordé à la bonne broche du microcontrôleur. Une bombe silencieuse est peut-être agréable pour les voisins, mais elle enlève tout le suspense.</p>
+<h3>L'écran n'affiche rien</h3>
+<p>Il arrive que l'écran ne réagisse pas si le câblage n'est pas bien soudé. Vérifiez deux fois les connexions et essayez une autre bibliothèque dans l'IDE Arduino.</p>
+</section>
+
+<section id="design">
+<h2>Design et adaptations</h2>
+<p>Maintenant que la base est terminée, vous pouvez adapter l'apparence de votre bombe. L'esthétique compte aussi, surtout dans les dernières minutes. Pensez à :</p>
+<ul>
+<li><strong>Peinture et décoration</strong> : Peignez les bâtons de TNT dans d'autres couleurs ou ajoutez des autocollants pour une touche personnelle.</li>
+<li><strong>Éléments lumineux</strong> : Ajoutez un éclairage LED pour rendre l'ensemble plus spectaculaire. Aucune bombe n'a jamais été gâchée par une petite lumière clignotante de plus.</li>
+<li><strong>Adapter les sons</strong> : Programmez le buzzer avec différents sons pour une expérience plus intense.</li>
+</ul>
+</section>
+
+<section id="nadenken">
+<h2>Réfléchissez-y à deux fois avant d'utiliser cette bombe</h2>
+<h3>Prendre du recul</h3>
+<p>Avant de mettre en service votre Escape Room Bomb Deactivation Challenge soigneusement assemblé, il est important de vous arrêter un instant et de bien réfléchir à ce que vous allez faire. Même si vous ne travaillez pas réellement avec un explosif, vous créez une expérience intense et palpitante pour les participants. Cela demande de la responsabilité, du soin et une bonne compréhension de l'effet que votre chef-d'œuvre peut avoir.</p>
+
+<h3>Vue d'ensemble</h3>
+<p>Posez-vous quelques questions importantes avant d'activer la bombe, et répondez-y honnêtement :</p>
+<h4>Toutes les mesures de sécurité sont-elles en place ?</h4>
+<ul>
+<li>Avez-vous suivi avec précision toutes les étapes de ce manuel ?</li>
+<li>Tous les composants sont-ils bien fixés et sûrs ?</li>
+<li>La page d'administration est-elle protégée par un mot de passe fort ?</li>
+</ul>
+<h4>Les participants sont-ils préparés ?</h4>
+<ul>
+<li>Avez-vous suffisamment informé les participants du défi qui les attend ?</li>
+<li>Des instructions claires et des procédures d'urgence sont-elles disponibles en cas de problème ?</li>
+<li>Les participants sont-ils conscients de l'intensité et de la tension du défi ?</li>
+</ul>
+<h4>Le lieu est-il adapté ?</h4>
+<ul>
+<li>Avez-vous bien contrôlé la pièce pour vous assurer qu'aucun accident ne peut se produire ?</li>
+<li>N'y a-t-il pas d'objets dangereux ou de circonstances pouvant menacer la sécurité des participants ?</li>
+</ul>
+
+<div class="story">
+<h3>L'histoire d'Erik et de la grande explosion</h3>
+<p>Remontons un instant dans le temps, dans une petite ville où un créateur d'énigmes enthousiaste nommé Erik avait fabriqué sa première bombe d'escape room. Il y avait travaillé pendant des semaines, chaque soir jusque tard dans la nuit, avec du café froid et une liste toujours plus longue de choses à faire demain. Erik était si enthousiasmé par son projet qu'il oublia de prendre quelques mesures de sécurité cruciales. Il n'avait pas bien testé les fils et la page d'administration n'était pas protégée. Les deux figuraient sur la liste pour demain.</p>
+<p>Le grand jour, lors de la toute première tentative d'un groupe de participants, tout alla de travers. Le premier participant tira avec assurance sur le mauvais fil, mais au lieu d'un avertissement, le buzzer se mit aussitôt à biper et l'écran clignota de façon chaotique. Erik avait mal programmé la marge d'erreur, ce qui ne laissait aucune place aux fautes. Les participants paniquèrent, et bien qu'il n'y eût pas de véritable explosion, le chaos provoqua quelques belles palpitations et une réputation abîmée pour Erik.</p>
+<p>Heureusement, Erik apprit vite de ses erreurs. Il prit du recul, relut son manuel, améliora sa conception et s'assura que toutes les mesures de sécurité étaient en place avant de réutiliser la bombe. La deuxième tentative fut un grand succès et l'escape room d'Erik devint rapidement la plus populaire de la ville. Il a fait encadrer la liste pour demain. Elle est maintenant accrochée au-dessus de son établi.</p>
+</div>
+
+<h3>À vous de briller</h3>
+<p>Tout comme Erik, vous avez maintenant l'occasion de faire de votre création une expérience inoubliable. Prenez le temps de tout bien vérifier, assurez-vous de ne rien oublier et d'être entièrement préparé.</p>
+
+<h3>Liste de contrôle pour réussir</h3>
+<p>Parcourez cette courte liste de contrôle avant d'activer la bombe :</p>
+<h4>Mesures de sécurité</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Tous les composants solidement fixés</span></label></li>
+<li><label><input type="checkbox"><span>Page d'administration protégée par un mot de passe</span></label></li>
+<li><label><input type="checkbox"><span>Procédures d'urgence prêtes et disponibles</span></label></li>
+</ul>
+<h4>Information des participants</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Instructions claires données</span></label></li>
+<li><label><input type="checkbox"><span>Conscients de l'intensité et des risques</span></label></li>
+<li><label><input type="checkbox"><span>Prêts pour le défi</span></label></li>
+</ul>
+<h4>Lieu</h4>
+<ul class="check">
+<li><label><input type="checkbox"><span>Aucune circonstance dangereuse</span></label></li>
+<li><label><input type="checkbox"><span>Sûr et sous contrôle</span></label></li>
+</ul>
+
+<h3>Pour clore ce chapitre</h3>
+<p>N'oubliez pas que créer une bombe d'escape room ne se limite pas à l'aspect technique : il s'agit aussi d'offrir une expérience sûre, stimulante et inoubliable. Prenez votre temps, soyez minutieux et profitez du processus. Votre chef-d'œuvre sera non seulement un défi palpitant pour les participants, mais aussi une preuve de votre savoir-faire et de votre souci du détail.</p>
+<p>Bonne chance, maître bâtisseur, et que votre création devienne une expérience légendaire dont on se souviendra longtemps !</p>
+</section>
+
+<section id="admin">
+<h2>Gestion et configuration via la page d'administration</h2>
+<h3>Introduction à la page d'administration</h3>
+<p>Outre les pièces physiques de l'Escape Room Bomb Deactivation Challenge, la bombe dispose aussi d'une interface numérique de gestion et de configuration. Une bombe sans page web n'est après tout plus de notre époque. Cette interface est accessible via un point d'accès Wi-Fi et offre toute une gamme d'options de configuration pour adapter le fonctionnement de la bombe. Il est crucial de bien sécuriser cette page, surtout lorsque la bombe est mise en service.</p>
+
+<h3>Se connecter au point d'accès Wi-Fi</h3>
+<p>Lorsque vous avez allumé la bombe, le microcontrôleur ESP8266 émet un signal Wi-Fi. En vous connectant à ce signal, vous accédez à la page d'administration. Suivez les étapes ci-dessous pour vous connecter et accéder aux options de configuration :</p>
+<ol>
+<li><strong>Recherchez le signal Wi-Fi</strong> : Utilisez un appareil équipé du Wi-Fi (comme un ordinateur portable ou un smartphone) pour rechercher les réseaux disponibles. Vous reconnaîtrez le réseau à son nom, <code>EscapeRoomBomb</code>.</li>
+<li><strong>Connectez-vous au signal Wi-Fi</strong> : Connectez-vous au réseau <code>EscapeRoomBomb</code>. Par défaut, aucun mot de passe n'est défini, mais cela peut être modifié plus tard pour plus de sécurité.</li>
+<li><strong>Accès à la page d'administration</strong> : Ouvrez un navigateur web et allez à l'adresse suivante : <code>http://&lt;adresse-ip&gt;/admin</code>. Remplacez <code>&lt;adresse-ip&gt;</code> par l'adresse IP attribuée à l'ESP8266. Cette adresse IP est généralement indiquée dans les détails du réseau de votre appareil.</li>
+</ol>
+
+<h3>La page d'administration</h3>
+<p>Sur la page d'administration, vous pouvez consulter et modifier différents réglages et configurations de la bombe. Voici à quoi vous attendre :</p>
+<ul>
+<li><strong>Aperçu de la configuration</strong> : Un aperçu des réglages actuels, dont le minuteur, l'ordre des fils et l'état actuel de la bombe.</li>
+<li><strong>Réglages du minuteur</strong> : Modifiez le temps avant l'explosion de la bombe.</li>
+<li><strong>Réglages de l'ordre des fils</strong> : Définissez l'ordre dans lequel les fils doivent être débranchés pour désamorcer la bombe.</li>
+<li><strong>Réglages du buzzer</strong> : Configurez les réglages du buzzer, comme le volume et la fréquence des avertissements.</li>
+<li><strong>Réglages de sécurité</strong> : Changez le mot de passe Wi-Fi et définissez d'autres mesures de sécurité.</li>
+</ul>
+
+<div class="hazard">
+<h3>Sécuriser la page d'administration</h3>
+<p>Il est essentiel de sécuriser la page d'administration, surtout lorsque la bombe est mise en service. Nous savons que vous lisez ceci en pensant : je le ferai plus tard. Erik le pensait aussi. Voici comment faire :</p>
+<ol>
+<li><strong>Définissez un mot de passe</strong> : Allez dans la section « Réglages de sécurité » et définissez un mot de passe fort pour l'accès à la page d'administration. Ainsi, seules les personnes autorisées peuvent effectuer des modifications.</li>
+<li><strong>Limitez l'accès</strong> : La page d'administration n'est accessible que lorsque la bombe n'est pas en service. Dès que la bombe est activée, l'accès à la page d'administration est automatiquement bloqué pour empêcher quiconque de modifier la configuration pendant le défi.</li>
+</ol>
+</div>
+
+<h3>Exemple de la procédure d'accès</h3>
+<p>Voici un exemple de la manière d'accéder à la page d'administration et de modifier la configuration :</p>
+<ol>
+<li><strong>Se connecter</strong> : Recherchez le réseau Wi-Fi <code>EscapeRoomBomb</code> et connectez-vous.</li>
+<li><strong>Ouvrez le navigateur</strong> : Allez à <code>http://192.168.4.1/admin</code> (utilisez la bonne adresse IP).</li>
+<li><strong>Identifiez-vous</strong> : Saisissez le mot de passe que vous avez défini.</li>
+<li><strong>Effectuez des modifications</strong> : Modifiez les réglages souhaités et enregistrez les modifications.</li>
+<li><strong>Déconnectez-vous</strong> : Une fois que vous avez terminé, déconnectez-vous du réseau Wi-Fi pour garantir la sécurité.</li>
+</ol>
+
+<h3>Remarques importantes</h3>
+<ul>
+<li><strong>Ne transmettez pas le mot de passe</strong> : Ne partagez le mot de passe de la page d'administration qu'avec des personnes autorisées. Un petit papier jaune collé sur le boîtier compte aussi comme un partage.</li>
+<li><strong>Contrôlez régulièrement</strong> : Vérifiez régulièrement que les réglages de sécurité sont toujours corrects et qu'aucun accès non autorisé n'a eu lieu.</li>
+<li><strong>Soyez prudent lors de la mise en service</strong> : Assurez-vous que tous les réglages sont corrects avant de mettre la bombe en service, car les modifications ne sont plus possibles une fois la bombe activée.</li>
+</ul>
+<p>En suivant ces mesures de sécurité, vous garantissez un accès sûr et contrôlé à la page d'administration et vous évitez les modifications non autorisées de la configuration de votre Escape Room Bomb Deactivation Challenge. Cela améliore non seulement la sécurité, mais aussi le professionnalisme et la fiabilité de votre chef-d'œuvre.</p>
+</section>
+
+<section id="conclusie">
+<h2>Conclusion</h2>
+<p>Grâce à ces instructions détaillées et à ces visualisations, vous êtes maintenant entièrement préparé pour expliquer aux participants comment désamorcer la bombe de manière contrôlée et stimulante. N'oubliez pas que la clé d'un désamorçage réussi réside dans la précision et dans la compréhension de la conversion binaire du code hexadécimal. Bonne chance pour la mise en place de ce défi palpitant !</p>
+<p>Vous voulez savoir comment désamorcer la bombe avec le code ? Nous y avons consacré une page à part.</p>
+<p><a class="button" href="defuse.html">Vers le désamorçage de la bombe</a></p>
+</section>
+
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Comment réinitialiser le minuteur ?</h3>
+<p>Le minuteur est réinitialisé automatiquement lorsque la bombe est « désamorcée ». Vous pouvez programmer le bouton de réinitialisation du microcontrôleur pour le faire.</p>
+<h3>Puis-je utiliser d'autres pièces ?</h3>
+<p>Oui, vous pouvez utiliser des microcontrôleurs ou des écrans similaires. Assurez-vous toutefois que le brochage est compatible.</p>
+<h3>Cette bombe est-elle sûre ?</h3>
+<p>Absolument. Toutes les pièces sont décoratives et destinées au divertissement. Aucun véritable matériau explosif n'est utilisé. La seule chose qui peut exploser ici, c'est l'ambiance dans votre équipe.</p>
+</section>
+
+<section id="verder">
+<h2>Débogage et autres adaptations</h2>
+<p>Un chef-d'œuvre n'est jamais tout à fait terminé. Continuez à expérimenter avec les réglages de la bombe. Vous pouvez :</p>
+<ul>
+<li>Régler le minuteur pour qu'il s'écoule plus vite ou plus lentement.</li>
+<li>Ajouter un lecteur RFID pour que la bombe ne puisse être « désamorcée » qu'avec une carte précise.</li>
+<li>Étendre le système sonore pour des effets plus dramatiques.</li>
+</ul>
+<p><strong>Félicitations !</strong> Vous avez non seulement créé une bombe DIY impressionnante, mais aussi amélioré vos compétences techniques. Amusez-vous bien avec votre nouvelle création, et utilisez-la de façon responsable !</p>
+</section>
+
+<footer>
+<p>htb.jmnl.nl fait partie d'une formation en cybersécurité. La bombe et l'histoire qui l'entoure sont fictives.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>
