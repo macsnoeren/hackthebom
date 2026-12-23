@@ -1,15 +1,31 @@
 #!/usr/bin/python
+#
+# Needs one library, pycryptodome. Install it in one of these two ways:
+#   Ubuntu/Debian: sudo apt install python3-pycryptodome      (its module is called "Cryptodome")
+#   PyPI, in a virtual environment: pip install pycryptodome  (its module is called "Crypto")
+# Then run, without sudo: python3 documentation/encrypt.py
 
 import os
 import re
+import sys
 import json
 
 from base64 import b64encode, b64decode
-from Crypto.Protocol.KDF import PBKDF2
-from Crypto.Cipher import AES
-from Crypto.Util.Padding import pad, unpad
-from Crypto.Hash import HMAC, SHA256, SHA512
-from Crypto.Random import get_random_bytes
+
+try:
+    from Cryptodome.Protocol.KDF import PBKDF2
+    from Cryptodome.Cipher import AES
+    from Cryptodome.Util.Padding import pad, unpad
+    from Cryptodome.Hash import SHA512
+except ImportError:
+    try:
+        from Crypto.Protocol.KDF import PBKDF2
+        from Crypto.Cipher import AES
+        from Crypto.Util.Padding import pad, unpad
+        from Crypto.Hash import SHA512
+    except ImportError:
+        sys.exit("The library pycryptodome is missing, see the top of this file for how to install it.")
+
 from getpass import getpass
 
 password = getpass("Type your password: ")
@@ -26,7 +42,7 @@ aes_key = keys[32:]
 
 dir_list = os.listdir( os.path.dirname(__file__) )
 for file in dir_list:
-    if re.search(".*\.md$", file):
+    if re.search(r".*\.md$", file):
         # Read the file!
         f = open(os.path.dirname(__file__) + "/" + file, 'r')
         plain = f.read().encode('utf8')
