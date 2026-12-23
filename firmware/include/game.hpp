@@ -22,16 +22,26 @@
  * @version    : 1.2
  * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 1, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): GameContext; name and password of the access point come from the game
+ *                                (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <Arduino.h>
 #include <ESP8266WebServer.h>
+
+#include <buzzer.hpp>
 
 /** @brief The verdict of a running game, see Game::check(). */
 enum class GameStatus : uint8_t {
   RUNNING, ///< Not decided yet.
   WON,     ///< The bomb was defused.
   LOST,    ///< The bomb went off.
+};
+
+/** @brief What all games share. main.cpp has the one instance; it stays valid as long as the games exist. */
+struct GameContext {
+  Buzzer &buzzer;              ///< The driver of the buzzer.
+  const char *accessPointName; ///< The default access point name, "HTB-<chip id>"; filled in before Game::setup().
 };
 
 /**
@@ -44,6 +54,14 @@ enum class GameStatus : uint8_t {
 class Game {
 
 public:
+  /**
+   * @brief Creates the game on what all games share. A driver that only one game uses is a member of that game.
+   * @param context Kept as a reference.
+   */
+  explicit Game(const GameContext &context) : context(context)
+  {
+  }
+
   /** @brief Prepares the game once at boot, after the drivers are set up. Default: nothing to prepare. */
   virtual void setup()
   {
@@ -105,13 +123,25 @@ public:
   }
 
   /**
-   * @brief The access point password of this game, used from the moment the game is chosen.
-   * @return The password, or nullptr (the default) for the password of the device.
+   * @brief The name of the access point (SSID) from the moment the game is chosen. Default: GameContext's.
+   * @return The name, 1 to 32 characters.
+   */
+  virtual const char *accessPointName() const
+  {
+    return context.accessPointName;
+  }
+
+  /**
+   * @brief The password of the access point from the moment the game is chosen. Default: none, an open network.
+   * @return The password, 8 to 63 characters, or an empty text for an open network; never nullptr.
    */
   virtual const char *accessPointPassword() const
   {
-    return nullptr;
+    return "";
   }
+
+protected:
+  const GameContext &context; ///< What all games share.
 };
 
 /* END OF FILE */

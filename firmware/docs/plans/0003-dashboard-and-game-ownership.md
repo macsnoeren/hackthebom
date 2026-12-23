@@ -59,7 +59,8 @@ Proposed in this plan and agreed by the owner on 2026-12-23:
 2. A new or erased bomb creates its game 1 password the first time game 1 is chosen, not at the first boot. For a sticker:
    choose game 1 once and read the serial port. **Passwords already stored, and so the stickers, stay the same.**
 3. The serial port shows name and password at the choice and at the start, no longer at boot; for game 2 now the password
-   of game 2. `Code:` and `Wire cut detected` no longer appear before game 1 is chosen or started.
+   of game 2. `Code:` no longer appears before game 1 is chosen; `Wire cut detected` only while game 1 runs, so also
+   not after the end.
 4. The "not found" page is a styled page without the list of URI, method and arguments.
 Unchanged: rules, codes, passwords, network name during a game, pages of the games, display, sounds, countdown.
 
@@ -79,13 +80,20 @@ Reference (2026-12-23, before this plan): RAM 29360 B, flash 329423 B of 958448 
 Every step: build without warnings, host tests, `clang-format` on changed lines, blocking/heap grep, footprint,
 `rules-reviewer`; the `FB:` comments it settles are removed.
 
-- [ ] 1. Storage module — files: new `storage.hpp`/`.cpp` (layout documented in the header; load and save the game 1
+- [x] 1. Storage module — files: new `storage.hpp`/`.cpp` (layout documented in the header; load and save the game 1
   digits, with the marker; close the EEPROM after use), `main.cpp` uses it — blocked by ADR 0006 — verify: written trace
   for marker present, marker absent and failed commit; addresses and values identical to today.
-- [ ] 2. Game 1 owns its things — files: `game.hpp` (`GameContext`, `accessPointName()`), `game_wires.*` (`Wires` and
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29360 B (+0), flash 329663 B (+240). Traces confirmed by the
+    reviewer. Compared on the PC with the old code on a simulated EEPROM (not kept as a test): reads the same password
+    from 1000 random contents without writing, and writes the same bytes. A failed write keeps the serial line.
+- [x] 2. Game 1 owns its things — files: `game.hpp` (`GameContext`, `accessPointName()`), `game_wires.*` (`Wires` and
   password as members, `Wires::loop()` in `run()`), `game_code.*`, `main.cpp` (`s_wires`, `s_password` and `setupPassword()`
   gone; prints what the game returns) — blocked by ADR 0006 — verify: written traces: full win, two mistakes, wire cut
   before the start; reviewer compares with the old order of calls.
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29364 B (+4), flash 329843 B (+180). Traces by the reviewer: same
+    order of calls, rules, sounds, pages, names and passwords. One serial difference that ADR 0006 does not name: no
+    `Wire cut detected` line after the end of the game; reported to the owner. The games are still set up at boot, so
+    `Code:` still appears there until step 3.
 - [ ] 3. Create the game at the choice — files: `main.cpp` (table with a construct function per game, one aligned `static`
   buffer sized at compile time, `setup()` after construction) — blocked by ADR 0006 — verify: buffer size in the map file
   equals the largest game; no heap call added; no use of a game before the choice; footprint.
@@ -108,7 +116,7 @@ Every step: build without warnings, host tests, `clang-format` on changed lines,
   `game.hpp` states the requirement that a game does not block — verify: host tests: below, at and above the limit, at
   most one warning per 10 s, `millis()` wrap.
 - [ ] 9. Documents — files: `DESIGN.md` (sections 2 to 6 and "How to add a game"), `BASELINE.md`, a list of the rule texts
-  for the owner — verify: reviewer checks the documents against the code; no `FB:` left in `main.cpp`.
+  for the owner (also `memory.md`, EEPROM: the layout is documented in `storage.hpp`) — verify: reviewer checks the documents against the code; no `FB:` left in `main.cpp`.
 - [ ] 10. Bench test by the owner — files: none — acceptance: dashboard on a phone without a password; network changes at
   the choice and the phone connects with the sticker of game 1; **the password is still the one on the sticker after the
   update**; both games play as before; "not found" page; no loop warnings during a whole game, or a new limit; free heap

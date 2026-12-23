@@ -30,6 +30,7 @@
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
  *               23-12-2026 (MS): Comment: the events go to the game module (plan 0002 step 6).
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Comment: a member of GameWires (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <board.h>
@@ -39,9 +40,9 @@
 /**
  * @brief Driver of the five defuse wires.
  *
- * Call setup() once at boot, reset() at the start of a game, loop(now) on every iteration, then take the cut
- * events with takeCutEvent() until it returns NONE (at most WIRE_COUNT per iteration). Only the main loop
- * calls this class.
+ * A member of GameWires, the only game that uses it (ADR 0006). Call setup() once, reset() at the start of a game,
+ * loop(now) on every iteration while the game runs, then take the cut events with takeCutEvent() until it returns NONE
+ * (at most WIRE_COUNT per iteration).
  */
 class Wires : public IDriver {
 public:

@@ -16,7 +16,8 @@
  * @author     : Maurice Snoeren (MS)
  * @description: The interface of every HackTheBom driver (timer, buzzer, button, wires). main.cpp holds the
  *               drivers in one table, calls setup() once and loop(now) on every iteration of the cooperative
- *               loop; see .claude/rules/concurrency.md and libraries.md.
+ *               loop; a driver that one game uses is a member of that game, which calls it (ADR 0006).
+ *               See .claude/rules/concurrency.md and libraries.md.
  * @date       : 23-12-2026
  * @version    : 1.2
  * @updates    : 24-10-2021: Initial code.
@@ -25,6 +26,7 @@
  *               22-12-2026 (MS): loop(uint32_t now): time in the width of millis() (plan 0001 step 8a, ADR 0004).
  *               22-12-2026 (MS): Formatted in the project style, comments only (plan 0001 step 11).
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Comment: a driver may be a member of a game (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <inttypes.h>
@@ -39,13 +41,13 @@ class IDriver {
 
 public:
   /**
-   * @brief Initialises the hardware of the driver. Called once from setup() at start-up.
+   * @brief Initialises the hardware of the driver. Its owner (main.cpp or a game) calls this once, before loop().
    * @return 0 when successful, otherwise an error number documented by the driver.
    */
   virtual uint8_t setup() = 0;
 
   /**
-   * @brief Does one bounded unit of work. Called on every iteration of the cooperative loop.
+   * @brief Does one bounded unit of work. Its owner calls this on every iteration while it uses the driver.
    *
    * Must not block or wait: everything that takes time is a state machine driven by `now`.
    * @param now The current millis() value: 32 bits, wraps after 49.7 days, so compare `now - start >= interval`

@@ -17,6 +17,7 @@
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
+ *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <games/game_wires.hpp>
@@ -24,8 +25,34 @@
 #include <games/game_wires_pages.hpp>
 #include <web_page.hpp>
 
-GameWires::GameWires(Wires &wires, Buzzer &buzzer, const char *ssid) : wires(wires), buzzer(buzzer), ssid(ssid)
+namespace {
+
+constexpr uint8_t PASSWORD_DIGIT_RANGE = 10; // a digit 0..9
+
+} // namespace
+
+GameWires::GameWires(const GameContext &context) : Game(context), wires(), password{}
 {
+}
+
+void GameWires::setup()
+{
+  (void)wires.setup(); // always 0
+  setupPassword();
+}
+
+void GameWires::setupPassword()
+{
+  if (storage::loadWiresPassword(password)) {
+    return;
+  }
+  for (uint8_t i = 0; i < storage::WIRES_PASSWORD_DIGITS; i++) {
+    password[i] = static_cast<char>('0' + random(0, PASSWORD_DIGIT_RANGE));
+  }
+  password[storage::WIRES_PASSWORD_DIGITS] = '\0';
+  if (!storage::saveWiresPassword(password)) {
+    Serial.println(F("EEPROM commit failed!"));
+  }
 }
 
 void GameWires::start()
@@ -35,17 +62,17 @@ void GameWires::start()
 
 void GameWires::run(uint32_t now)
 {
-  (void)now; // the drivers keep the time
+  (void)wires.loop(now); // always 0
   for (uint8_t i = 0; i < Wires::WIRE_COUNT; i++) {
     const Wires::CutEvent event = wires.takeCutEvent();
     if (event == Wires::CutEvent::NONE) {
       break;
     }
     if (event == Wires::CutEvent::CORRECT) {
-      buzzer.requestBeep(Buzzer::WIRE_CORRECT_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
+      context.buzzer.requestBeep(Buzzer::WIRE_CORRECT_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
     } else {
-      buzzer.requestBeep(Buzzer::WIRE_WRONG_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
-      buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
+      context.buzzer.requestBeep(Buzzer::WIRE_WRONG_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
+      context.buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
     }
   }
 }
@@ -71,10 +98,15 @@ bool GameWires::handleWeb(ESP8266WebServer &server)
     return true;
   }
   if (web_page::isUri(server, PSTR("/code"))) {
-    web_page::sendPageWithTwoFields(server, code_html, ssid, wires.code());
+    web_page::sendPageWithTwoFields(server, code_html, accessPointName(), wires.code());
     return true;
   }
   return false;
+}
+
+const char *GameWires::accessPointPassword() const
+{
+  return password;
 }
 
 /* END OF FILE */

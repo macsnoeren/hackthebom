@@ -23,7 +23,7 @@
  *               is pressed again. The timer will start and the students need to
  *               solve the puzzle to defuse the (fake) bomb.
  *               This file holds the main state machine, the table of games, the Wi-Fi access point, the web
- *               dispatcher and the EEPROM password; the games live in src/games/, the hardware in the driver
+ *               dispatcher and the default access point name; the games live in src/games/, the hardware in the driver
  *               headers under include/ and the pins in board.h.
  *               The hardware:
  *               - Passive buzzer connected to D8 and GND.
@@ -56,10 +56,12 @@
  *               23-12-2026 (MS): Access point and web server start when the game is chosen, not at boot.
  *               23-12-2026 (MS): Doxygen comments, state machine documented, web section before setup (no forward
  *                                declarations), firmware version in the boot line.
+ *               23-12-2026 (MS): EEPROM moved to storage.hpp/.cpp (plan 0003 step 1, ADR 0006).
+ *               23-12-2026 (MS): Wires and the password moved to game 1; the access point is printed when the game
+ *                                is chosen (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <Arduino.h>
-#include <EEPROM.h>
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
 
@@ -71,7 +73,6 @@
 #include <games/game_code.hpp>
 #include <games/game_wires.hpp>
 #include <timer.hpp>
-#include <wires.hpp>
 
 // ---------------------------------------------------------------------------------------------------------------
 // Fixed values
@@ -81,13 +82,8 @@
 // workflow reads; the workflow adds a run number that the firmware does not know.
 static const char FIRMWARE_VERSION[] PROGMEM = "1.3";
 
-// Access point identity: SSID "HTB-<chip id>" and the 20-digit game 1 password from EEPROM (docs/DESIGN.md
-// section 5). Filled once in setup(); both are printed on the serial port by design (game-and-web.md).
+// Default name of the access point: "HTB-<chip id>". The chosen game gives the name and the password.
 constexpr uint8_t SSID_MAX = 15; // "HTB-" and up to 10 decimal digits of the 32-bit chip id
-
-// FB: Het wachtwoord hoort volgens mij bij game 1 op deze manier
-constexpr uint8_t PASSWORD_DIGITS = 20;
-constexpr uint8_t PASSWORD_DIGIT_RANGE = 10; // a digit 0..9
 
 constexpr bool ACCESS_POINT_HIDDEN = false;     // the SSID is broadcast: everybody sees the network
 constexpr uint8_t ACCESS_POINT_MAX_CLIENTS = 1; // one client allowed, by design
@@ -96,13 +92,6 @@ constexpr uint8_t CHANNEL_MAX_EXCLUSIVE = 13; // random(1, 13): channel 1..12
 
 // FB: Standaard is een web server goed! Bij het begin misschien goed om een landingspage/dashboard te maken. Access point zonder wachtwoord.
 constexpr uint16_t WEB_SERVER_PORT = 80;
-
-// EEPROM layout (docs/DESIGN.md section 5): marker byte, then one password digit per byte.
-// FB: Graag eeprom zaken in een librarie onderbrengen waarbij in de library ook de documentatie staat en niet afhankelijk is van DESIGN
-constexpr uint16_t EEPROM_SIZE = 512;
-constexpr uint8_t EEPROM_MARKER = 0x55;
-constexpr uint8_t EEPROM_MARKER_ADDRESS = 0;
-constexpr uint8_t EEPROM_PASSWORD_ADDRESS = 1;
 
 // Time selection, as the teacher makes it with the button.
 constexpr uint8_t DEFAULT_MINUTES = 50;
@@ -153,9 +142,7 @@ static uint8_t s_selectedMinutes = DEFAULT_MINUTES;
 
 static uint8_t s_channel = (uint8_t)random(CHANNEL_MIN, CHANNEL_MAX_EXCLUSIVE); // drawn once at boot, as in 1.2
 
-// FB: Dit hieronder hoort bij het spel omdat als de bom aangaat een landingspage/dashboard getoond gaat worden default.
-static char s_ssid[SSID_MAX + 1] = "";
-static char s_password[PASSWORD_DIGITS + 1] = "";
+static char s_ssid[SSID_MAX + 1] = ""; // the default access point name, filled once in setup()
 
 // END state: time of the WIN/LOSE transition and whether the buzzer has been muted since.
 static uint32_t s_endEnteredAt = 0;
@@ -165,15 +152,15 @@ static bool s_endMuted = false;
 static Timer s_timer;
 static Buzzer s_buzzer;
 static Button s_button;
-static Wires s_wires; // FB: Deze wordt dus gebruikt door game 1 game_wire en wordt daar gebruikt.
-static IDriver *const s_drivers[] = {&s_timer, &s_buzzer, &s_button, &s_wires};
+static IDriver *const s_drivers[] = {&s_timer, &s_buzzer, &s_button};
 
 // The games (ADR 0005), in the order the button selects them. Only the selected one runs and answers web requests.
 // FB: Bij het herschrijven even kijken op welke manier de games de informatie krijgen. Daarnaast wil ik hier een uitzondering maken want ik
 //     wil niet dat als ik 10 games heb al het geheugen helemaal op gebruikt wordt door alle games. Dat gebeurt nu wel. Dat is erg beperkend.
 //     zodoende als een game wordt gekozen, dan pas wordt deze geinstantieerd. Dit is een exceptie die we vast moeten leggen.
-static GameWires s_gameWires(s_wires, s_buzzer, s_ssid);
-static GameCode s_gameCode(s_buzzer);
+static const GameContext s_gameContext = {s_buzzer, s_ssid};
+static GameWires s_gameWires(s_gameContext);
+static GameCode s_gameCode(s_gameContext);
 static Game *const s_games[] = {&s_gameWires, &s_gameCode};
 constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]); // follows from the table, nothing to configure
 static_assert(GAME_COUNT <= Timer::MAX_DIGIT, "the display shows the game number as one digit");
@@ -241,36 +228,13 @@ static void handleRequest()
 // Setup
 // ---------------------------------------------------------------------------------------------------------------
 
-// FB: Dit moet dus naar game 1, waarbij de eeprom in een aparte library zit. Game 1 die slaat informatie hier
-// in op, omdat dit persistent moet zijn als de bom herstart.
-/** @brief Loads the game 1 password from EEPROM, or generates and stores it on the first boot (DESIGN.md section 5). */
-static void setupPassword()
+/**
+ * @brief Prints the name and the password of the access point: by design the teacher reads them on the serial port.
+ * @param game The chosen game.
+ */
+static void printAccessPoint(const Game &game)
 {
-  EEPROM.begin(EEPROM_SIZE);
-  if (EEPROM.read(EEPROM_MARKER_ADDRESS) != EEPROM_MARKER) {
-    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
-      const uint8_t digit = (uint8_t)random(0, PASSWORD_DIGIT_RANGE);
-      s_password[i] = (char)('0' + digit);
-      EEPROM.write(EEPROM_PASSWORD_ADDRESS + i, digit);
-    }
-    EEPROM.write(EEPROM_MARKER_ADDRESS, EEPROM_MARKER);
-    if (!EEPROM.commit()) {
-      Serial.println(F("EEPROM commit failed!"));
-    }
-  } else {
-    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
-      // One digit 0..9 per byte; anything else is folded to a digit.
-      s_password[i] = (char)('0' + (EEPROM.read(EEPROM_PASSWORD_ADDRESS + i) % PASSWORD_DIGIT_RANGE));
-    }
-  }
-  s_password[PASSWORD_DIGITS] = '\0';
-}
-
-// FB: Als password leeg is wordt er geen wachtwoord ingesteld.
-/** @brief Prints the SSID and the password of the device: by design the teacher reads them on the serial port. */
-static void printAccessPoint()
-{
-  Serial.printf_P(PSTR("%s / %s\n"), s_ssid, s_password);
+  Serial.printf_P(PSTR("%s / %s\n"), game.accessPointName(), game.accessPointPassword());
 }
 
 // FB: Dit is goed en bij het begin dan geen wachtwoord.
@@ -278,13 +242,13 @@ static void printAccessPoint()
  * @brief Starts the access point and the web server for the chosen game.
  *
  * Called once per power cycle, before the countdown: the core waits (at most 1 s) for the radio to start.
- * @param game The chosen game; its password is used, or else that of the device.
+ * @param game The chosen game; it gives the name and the password.
  */
 static void startNetwork(const Game &game)
 {
-  const char *gamePassword = game.accessPointPassword();
-  const char *password = (gamePassword != nullptr) ? gamePassword : s_password;
-  if (!WiFi.softAP(s_ssid, password, s_channel, ACCESS_POINT_HIDDEN, ACCESS_POINT_MAX_CLIENTS)) {
+  printAccessPoint(game);
+  if (!WiFi.softAP(game.accessPointName(), game.accessPointPassword(), s_channel, ACCESS_POINT_HIDDEN,
+                   ACCESS_POINT_MAX_CLIENTS)) {
     Serial.println(F("Access point failed!"));
   }
   // DYN-ALLOC-OK: softAPIP().toString() is a core String, once per power cycle.
@@ -297,8 +261,8 @@ static void startNetwork(const Game &game)
 }
 
 /**
- * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID and password, the drivers and the games,
- *        and shows the game selection. The access point starts later, see startNetwork().
+ * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID, the drivers and the games, and
+ *        shows the game selection. The access point starts later, see startNetwork().
  */
 void setup()
 {
@@ -308,9 +272,6 @@ void setup()
 
   // The SSID as firmware 1.2 built it: "HTB-" and the decimal chip id. Always fits (see SSID_MAX).
   (void)snprintf_P(s_ssid, sizeof(s_ssid), PSTR("HTB-%u"), (unsigned)system_get_chip_id());
-
-  // FB: Dit hoort dus bij game1 (wire) en zal naar de eeprom verplaatst gaan worden setupPassword.
-  setupPassword();
 
   for (IDriver *driver : s_drivers) {
     if (driver->setup() != 0) {
@@ -322,9 +283,6 @@ void setup()
   for (Game *game : s_games) {
     game->setup();
   }
-
-  // FB: Dit is altijd goed en mogelijk moeten we dat in de game ook weer doen.
-  printAccessPoint(); // the access point itself starts when the game is chosen (startNetwork)
 
   // First state: blinking display with the selected game.
   s_timer.blink(true);
@@ -394,7 +352,7 @@ static void stepReady()
   s_buzzer.startTicking();
   s_games[s_gameSelection]->start();
 
-  printAccessPoint();
+  printAccessPoint(*s_games[s_gameSelection]);
   Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
   s_state = MainState::GAME;
 }

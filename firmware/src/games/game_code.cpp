@@ -17,6 +17,7 @@
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
+ *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
 #include <games/game_code.hpp>
@@ -30,7 +31,7 @@ const char WIFI_PASSWORD[] = "h4cKTh!5"; ///< Intentional game design (game-and-
 
 } // namespace
 
-GameCode::GameCode(Buzzer &buzzer) : buzzer(buzzer), rules(), requestPending(false), webCode{}
+GameCode::GameCode(const GameContext &context) : Game(context), rules(), requestPending(false), webCode{}
 {
 }
 
@@ -50,7 +51,7 @@ void GameCode::run(uint32_t now)
   requestPending = false;
 
   if (rules.record(webCode)) {
-    buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
+    context.buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
   }
   Serial.printf_P(PSTR("webDefusingCode: %s\n"), webCode);
 }

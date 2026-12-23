@@ -22,9 +22,9 @@
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
-#include <buzzer.hpp>
 #include <game.hpp>
 #include <games/code_rules.hpp>
 
@@ -39,10 +39,10 @@ public:
   static constexpr uint8_t WEB_CODE_MAX = 32; ///< Longer codes are cut off; the real code has 4 characters.
 
   /**
-   * @brief Creates the game on the driver it uses.
-   * @param buzzer The driver of the buzzer.
+   * @brief Creates the game.
+   * @param context What all games share.
    */
-  explicit GameCode(Buzzer &buzzer);
+  explicit GameCode(const GameContext &context);
 
   /** @brief Begins without attempts; a code sent before the start is forgotten. */
   void start() override;
@@ -81,7 +81,6 @@ public:
   const char *accessPointPassword() const override;
 
 private:
-  Buzzer &buzzer;                 ///< The driver of the buzzer.
   CodeRules rules;                ///< The rules and the state of the game.
   bool requestPending;            ///< A request to / was recorded and not applied yet.
   char webCode[WEB_CODE_MAX + 1]; ///< The `code` argument of the last request, possibly empty.

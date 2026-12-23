@@ -1,8 +1,7 @@
 # Firmware design: HackTheBom (snapshot of the current code)
 
-Status: current code after plan 0002 step 7 (2026-12-23; game modules, ADR 0005; the 1.2 baseline of ADR 0001 was
-fully migrated by plan 0001). This document
-records what the firmware does, taken from `firmware/src/main.cpp`, `firmware/include/**/*.h*` and `firmware/src/**/*.cpp`.
+Status: current code after plan 0003 step 2 (2026-12-23; game modules, ADR 0005; storage, ADR 0006; the 1.2 baseline
+of ADR 0001 was fully migrated by plan 0001). This document records what the firmware does, taken from `firmware/src/main.cpp`, `firmware/include/**/*.h*` and `firmware/src/**/*.cpp`.
 It names the source of every fact; it is not a target design. Update it in the same change that changes a fact it
 records.
 
@@ -21,32 +20,33 @@ records.
 ## 2. Software structure
 | File | Responsibility |
 |---|---|
-| `src/main.cpp` | `setup()`/`loop()`, the main state machine (`MainState`, one `static` function per state), Wi-Fi access point, web dispatcher and 404, EEPROM password, tables of drivers (`s_drivers[]`) and games (`s_games[]`); everything at file scope is `static` with the `s_` prefix, values are `constexpr` constants |
+| `src/main.cpp` | `setup()`/`loop()`, the main state machine (`MainState`, one `static` function per state), Wi-Fi access point, web dispatcher and 404, the default access point name, tables of drivers (`s_drivers[]`) and games (`s_games[]`); everything at file scope is `static` with the `s_` prefix, values are `constexpr` constants |
 | `include/board.h` | pins, display address, bus speeds, serial baud as `constexpr` in `namespace board` (plan 0001 step 3) |
 | `include/driver.h` | `IDriver`: `setup()`, `loop(uint32_t now)`, `reset()`, `sleep()`, `wakeup()`, all returning `uint8_t` (0 = ok) |
-| `include/game.hpp` | `Game`: base class of the game modules (ADR 0005) with overridable defaults: `setup()`, `start()`, `run(now)`, `check(timeOver)`, `handleWeb(server)`, `accessPointPassword()`; `isWon()`/`isLost()` are mandatory. Base of `GameWires` and `GameCode`; `main.cpp` calls the selected one |
+| `include/game.hpp` | `Game`: base class of the game modules (ADR 0005) with overridable defaults: `setup()`, `start()`, `run(now)`, `check(timeOver)`, `handleWeb(server)`, `accessPointName()`, `accessPointPassword()`; `isWon()`/`isLost()` are mandatory. `GameContext`: what all games share. Base of `GameWires` and `GameCode`; `main.cpp` calls the selected one |
 | `include/web_page.hpp`, `src/web_page.cpp` | `web_page::sendPageWithTwoFields`: streams a PROGMEM page with two `%s`/`%.<n>s` fields filled in; `web_page::isUri`: matches the request URI with a flash text |
 | `include/countdown.hpp`, `src/countdown.cpp` | `Countdown` (pure, host-tested in `test/test_countdown/`): MM:SS arithmetic, `start(minutes)`, one `tick()` per second, stays at 00:00 |
 | `include/timer.hpp` | `Timer`: display driver (texts `--:--`, `9A n`, `MM:SS`, `YEAH`, `LOSE`, blink) and the countdown on `Countdown`: one step per 1000 ms on a fixed grid, colon toggles per step, stops at 00:00 (plan 0001 step 8) |
 | `include/buzzer.hpp`, `src/buzzer.cpp` | `Buzzer`: non-blocking (plan 0001 step 4): tick pulses, win tune (57 notes in `PROGMEM`), lose scale, requested beeps; functions `MUTE`, `TICK`, `LOSE`, `WIN` |
 | `include/button.hpp`, `src/button.cpp` | `Button`: debounce by sampling (10 ms period, 5 equal samples), short press on release, long press after 2 s while held (plan 0001 step 7) |
 | `include/games/wire_game.hpp`, `src/games/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of game 1 |
-| `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: beeps and double speed per wire cut, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
+| `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: owns the `Wires` driver and the password of the bomb (`storage`), beeps and double speed per wire cut, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
 | `include/games/game_code.hpp`, `src/games/game_code.cpp` | `GameCode`: game 2 as a `Game` module on `CodeRules`: records the `code` argument of `/` (at most 32 characters), applies it in `run()` with double speed per attempt, fixed Wi-Fi password |
 | `include/games/code_rules.hpp`, `src/games/code_rules.cpp` | `CodeRules` (pure, host-tested in `test/test_code_rules/`): fixed code, attempts and win/lose of game 2, used by `GameCode` |
 | `include/wires.hpp`, `src/wires.cpp` | `Wires`: debounce per wire (20 ms sampling, counter > 128), feeds cuts to `WireGame`, queues `CutEvent`s (CORRECT/WRONG) for `GameWires`; `reset()` starts a game and prints the code |
+| `include/storage.hpp`, `src/storage.cpp` | `storage`: the only code that uses the EEPROM; the header documents the layout; loads and saves the game 1 password |
 | `include/games/game_wires_pages.hpp` | pages of game 1 as `PROGMEM` literals: `index_html`, `admin_html`, `code_html`; definitions, included by `src/games/game_wires.cpp` only |
 | `include/games/game_code_pages.hpp` | page of game 2 as a `PROGMEM` literal: `index_html_2`; definition, included by `src/games/game_code.cpp` only |
 
-`loop()` order (`main.cpp`): every driver's `loop(now)` in the order timer, buzzer, button, wires; then
+`loop()` order (`main.cpp`): every driver's `loop(now)` in the order timer, buzzer, button; then
 the main state machine, which in `GAME` calls `run(now)` and `check(timeOver)` of the selected game; then
 `s_server.handleClient()`. There are no tasks, timers or interrupts of our own. Time is
 `uint32_t`, the width of `millis()`; drivers compare `now - mark >= interval`, which is wrap-safe (ADR 0004).
-The drivers are `static` globals in `main.cpp` (`s_timer`, `s_buzzer`, `s_button`, `s_wires`); `Timer` is header-only, `Buzzer`, `Button` and `Wires` are
-split into `.hpp`/`.cpp`. Drivers do not know each other: the game module takes the `Wires` cut events after
-the drivers ran (`GameWires::run`) and drives the buzzer. The games
-are `static` globals in `main.cpp` too (`s_gameWires`, `s_gameCode`) and get the drivers they use through their
-constructor.
+The drivers are `static` globals in `main.cpp` (`s_timer`, `s_buzzer`, `s_button`), except `Wires`, a member of `GameWires` that runs in `GameWires::run()`; `Timer` is header-only, `Buzzer`, `Button` and `Wires` are
+split into `.hpp`/`.cpp`. Drivers do not know each other: `GameWires::run` lets `Wires` sample, takes its cut events and
+drives the buzzer. The games
+are `static` globals in `main.cpp` too (`s_gameWires`, `s_gameCode`) and get what all games share through
+their constructor: a `GameContext` with the buzzer and the default access point name.
 
 ## 3. Main state machine (`enum class MainState` in `main.cpp`, `s_state`)
 | State | Display | Transition |
@@ -64,9 +64,9 @@ sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules 
 five wires in a random order (1..5 without repetition); cutting the next expected wire is correct (short high beep); any other wire is a mistake (low beep, ticking at double speed, the wire is
 recorded at its position); win when all five are cut with fewer than two mistakes; lose at two mistakes.
 The 4-character hex code is built from the order (3 bits per wire) and shown on `/code`. Wire cuts have an
-effect only while game 1 runs (ADR 0003): only `GameWires::run()` reads the events, and `start()` clears them; the wires are
-still sampled, so a wire cut before the start is recorded as a cut once game 1 runs, a mistake unless it is
-the first wire of the fresh order (as in 1.2).
+effect only while game 1 runs (ADR 0003): the wires are sampled only in `GameWires::run()`, and `start()` clears the
+counters. A wire that is already cut at the start is recorded as a cut about 2.6 s later, a mistake unless it is the
+first wire of the fresh order (as in 1.2).
 
 Game 2 (`GameCode`, rules in `code_rules.hpp`): `start()` clears the attempts and a code sent before; `run()` applies a
 recorded request: a non-empty code is an attempt and sets the ticking to 300 ms; win when the code equals the fixed
@@ -76,9 +76,10 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
 - The access point and the web server start once, when the teacher confirms the game (`startNetwork()`); before that
   the radio is off. The core waits at most 1 s for the radio, before the countdown runs.
 - Access point: SSID `HTB-<chip id>`, channel random 1..12, hidden = no, one client maximum.
-- Game 1 password: 20 random digits generated at first boot and stored in EEPROM (section 5); printed on the
-  serial port at boot and at game start. Game 2 password: fixed value in `game_code.cpp`. The access point
-  gets the password of the chosen game from its start on and keeps it until the power cycle.
+- Name and password come from the chosen game (`accessPointName()`, default `HTB-<chip id>`; `accessPointPassword()`,
+  default empty = open network), are printed on the serial port at the choice and at the game start, and stay until the
+  power cycle. Game 1: 20 random digits generated at first boot and stored in EEPROM (section 5). Game 2: fixed value in
+  `game_code.cpp`.
 - Requests (`ESP8266WebServer` on port 80): no routes are registered; every request goes to `handleRequest()`
   (`onNotFound`), which asks the chosen game (`handleWeb`), in every state after the choice. Not answered -> the 1.2 404 text
   listing URI, method and arguments (at most 32), streamed from flash with an exact Content-Length.
@@ -88,29 +89,25 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
 - Page of game 2, only while game 2 is selected: `/` serves `index_html_2`; its GET parameter `code` is the defuse
   attempt: `handleWeb` only copies it (at most 32 characters) and sets a flag, `GameCode::run()` applies it while the
   game runs. `/admin` and `/code` give the 404.
-- The pages go out with `send_P`. SSID (`s_ssid`, "HTB-<chip id>") and password (`s_password`, 20 digits) are fixed
-  `char` arrays filled in `setup()`.
+- The pages go out with `send_P`. The default SSID (`s_ssid`) and the game 1 password (`GameWires::password`) are
+  fixed `char` arrays filled at boot.
 - All pages share one design, animated with CSS and inline SVG, without scripts; they stop moving when the browser asks
   for reduced motion. The three pages of game 1 are 11.5 KB together; `/` shows the bomb as an SVG. The page of game 2
   is 5 KB: the bomb is the form itself, its display is the large `code` field on top of the page. The field does not
   tell the length of the code.
 
-## 5. EEPROM layout (`main.cpp`, `EEPROM.begin(512)`)
-| Byte | Content |
-|---|---|
-| 0 | marker `0x55`: a password has been stored |
-| 1..20 | the 20 password digits, one digit (0..9) per byte |
-| 21..511 | unused |
-The password is written once (first boot without the marker) and only read afterwards. Reading maps every byte
-to one digit (`byte % 10`); 1.2 printed a byte outside 0..9 as a multi-digit number, which its own write path
-never produces.
+## 5. EEPROM (`include/storage.hpp`)
+The layout is documented in `include/storage.hpp`, the one place for it (ADR 0006). Only `storage` opens the EEPROM, per
+call, and closes it again, so its 512 B copy is on the heap only during the call. The game 1 password is written once
+(first boot without the marker) and only read afterwards. Reading maps every byte to one digit (`byte % 10`); 1.2
+printed a byte outside 0..9 as a multi-digit number, which its own write path never produces.
 
 ## 6. Serial output
-Boot line with the firmware version (`FIRMWARE_VERSION` in `main.cpp`), "Setup <driver> Ready!" per driver (the wires print `Code: XXXX` first), SSID and password,
-"Ready." (a test beep sounds); while selecting: `GAME: 0|1` on every toggle; when the game is chosen: access point IP
-and channel; at game start:
-`Code: XXXX` (game 1 only), SSID and password, `GAME: n` (1 or 2); in any state, once per wire since boot or the
-last game 1 start: `Wire cut detected: n, correct|wrong`; `webDefusingCode: <code>` per request to `/` while game 2 runs. Failures: "EEPROM commit failed!", "Driver setup failed!", "Access
+Boot line with the firmware version (`FIRMWARE_VERSION` in `main.cpp`), "Setup <driver> Ready!" per driver (the wires, set up
+by game 1, print `Code: XXXX` first), "Ready." (a test beep sounds); while selecting: `GAME: 0|1` on every toggle; when the
+game is chosen: SSID and password of that game, access point IP and channel; at game start:
+`Code: XXXX` (game 1 only), SSID and password, `GAME: n` (1 or 2); while game 1 runs, once per
+wire: `Wire cut detected: n, correct|wrong`; `webDefusingCode: <code>` per request to `/` while game 2 runs. Failures: "EEPROM commit failed!", "Driver setup failed!", "Access
 point failed!", "Page without two placeholders sent as it is!".
 
 ## 7. Known deviations from the rules
@@ -136,19 +133,20 @@ pages: it starts with a plan (`/next-plan`) and the owner's decisions (`.claude/
 ```cpp
 class GameExample : public Game {
 public:
-  explicit GameExample(Buzzer &buzzer);         // references to the drivers it uses
+  explicit GameExample(const GameContext &context); // passes it to Game(context): context.buzzer, ...
   void start() override;                        // clear what is left of earlier input
   void run(uint32_t now) override;              // one bounded unit of work, no waiting
   bool isWon() const override;                  // mandatory
   bool isLost() const override;                 // mandatory; time over is handled by check()
   bool handleWeb(ESP8266WebServer &server) override; // true when the request was answered
 private:
-  Buzzer &buzzer;
+  // its rules, its state and a driver that only this game uses
 };
 ```
    Override only what the game needs. `check(timeOver)` only for another verdict than "loss or time over goes before a
-   win"; `accessPointPassword()` only for a password of its own (8 to 63 characters: with a wrong length the core
-   refuses our settings, the radio is then on with settings that are not ours, and serial shows "Access point failed!"; an empty text makes it open); `setup()` for one-time preparation at boot.
+   win"; `accessPointPassword()` for a password (default: none, an open network; 8 to 63 characters: with a wrong length the core
+   refuses our settings, the radio is then on with settings that are not ours, and serial shows "Access point failed!"); `accessPointName()` only for another name than
+   `HTB-<chip id>`; `setup()` for one-time preparation at boot.
 4. Table: in `main.cpp` an include, a `static` instance and an entry in `s_games[]`. The position in the table is the
    number on the display ("9A n"); at most 9 games.
 5. Check: `handleWeb()` runs from the moment the game is chosen, also before the start and after the end: only record

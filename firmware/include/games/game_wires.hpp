@@ -17,41 +17,44 @@
  * @description: Game 1, the wires (minor): the player finds the wire order on the web pages and cuts the five
  *               wires in that order. This module gives a cut its sound, doubles the ticking speed after a wrong
  *               one, and owns the pages /, /admin and /code. The rules (one mistake allowed, the second loses)
- *               are in WireGame, the debouncing of the wires in the Wires driver.
+ *               are in WireGame, the debouncing of the wires in the Wires driver, which only this game uses.
+ *               The access point has the password of the bomb, stored in EEPROM (storage.hpp).
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
  * @todo       :
  */
-#include <buzzer.hpp>
 #include <game.hpp>
+#include <storage.hpp>
 #include <wires.hpp>
 
 /**
  * @brief Game 1, the wires.
  *
- * One instance in main.cpp. It keeps no state of its own: the state of the game is in the Wires driver. Time over
- * and the verdict follow the default Game::check().
+ * One instance in main.cpp. The state of the game is in its Wires driver, which works only while the game runs. Time
+ * over and the verdict follow the default Game::check().
  */
 class GameWires : public Game {
 public:
   /**
-   * @brief Creates the game on the drivers it uses.
-   * @param wires The driver of the wires, which also holds the state of this game.
-   * @param buzzer The driver of the buzzer.
-   * @param ssid Shown on /code; the text must stay valid, but may be filled in after construction (setup()).
+   * @brief Creates the game; nothing is touched before setup().
+   * @param context What all games share.
    */
-  GameWires(Wires &wires, Buzzer &buzzer, const char *ssid);
+  explicit GameWires(const GameContext &context);
+
+  /** @brief Sets up the wires and loads the password of the bomb, or generates and stores it when there is none. */
+  void setup() override;
 
   /** @brief Draws a fresh wire order and code; the driver prints the code on the serial port. */
   void start() override;
 
   /**
-   * @brief Handles the wires cut since the last iteration: a beep per cut, double-speed ticking after a wrong one.
+   * @brief Samples the wires and handles new cuts: a beep per cut, double-speed ticking after a wrong one.
    *
    * Bounded: at most one event per wire per game.
-   * @param now The current millis() value, not used: the drivers keep the time.
+   * @param now The current millis() value.
    */
   void run(uint32_t now) override;
 
@@ -76,10 +79,18 @@ public:
    */
   bool handleWeb(ESP8266WebServer &server) override;
 
+  /**
+   * @brief The password of the bomb: 20 digits, its own for every bomb.
+   * @return The password.
+   */
+  const char *accessPointPassword() const override;
+
 private:
-  Wires &wires;     ///< The driver of the wires, with the state of this game.
-  Buzzer &buzzer;   ///< The driver of the buzzer.
-  const char *ssid; ///< Shown on /code.
+  /** @brief Loads the stored password, or generates and stores one when there is none. */
+  void setupPassword();
+
+  Wires wires;                                       ///< The driver of the wires, with the state of this game.
+  char password[storage::WIRES_PASSWORD_DIGITS + 1]; ///< The password of the bomb, filled in by setup().
 };
 
 /* END OF FILE */
