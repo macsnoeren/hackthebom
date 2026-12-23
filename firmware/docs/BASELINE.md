@@ -79,3 +79,8 @@ The PNG of the bomb (two base64 copies of 120 KB) was replaced by an SVG in both
 The pages of game 1 got an animated design (14784 to 11529 characters) and the access point starts when the game is
 chosen: RAM 29364 B (+0), flash 335367 B (-3264 B, 35.0 %), `firmware.bin` 339520 B. Clean build, 0 warnings, 38 host
 tests passing. Versus the baseline of 2026-12-22: +24 B RAM, -226888 B flash.
+
+## Delta of the game 2 page design (2026-12-23)
+The page of game 2 got the design of game 1 with a large code field (10166 to 5111 characters); the text under
+Dismantling of game 1 was rewritten before (+16 B): RAM 29364 B (+0), flash 330343 B (-5040 B, 34.5 %), `firmware.bin`
+334496 B. Clean build, 0 warnings, 38 host tests passing. Versus the baseline of 2026-12-22: +24 B RAM, -231912 B flash.

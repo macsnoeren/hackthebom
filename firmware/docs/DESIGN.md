@@ -90,9 +90,10 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
   game runs. `/admin` and `/code` give the 404.
 - The pages go out with `send_P`. SSID (`s_ssid`, "HTB-<chip id>") and password (`s_password`, 20 digits) are fixed
   `char` arrays filled in `setup()`.
-- Both `/` pages show the bomb as an SVG. Game 1 has it in the page itself, reduced and animated with CSS; its three
-  pages are 11.5 KB together, animate without scripts and stop moving when the browser asks for reduced motion. Game 2
-  holds the still picture as a `data:image/svg+xml` URL (`%`, `#` and `"` escaped, about 9 KB).
+- All pages share one design, animated with CSS and inline SVG, without scripts; they stop moving when the browser asks
+  for reduced motion. The three pages of game 1 are 11.5 KB together; `/` shows the bomb as an SVG. The page of game 2
+  is 5 KB: the bomb is the form itself, its display is the large `code` field on top of the page. The field does not
+  tell the length of the code.
 
 ## 5. EEPROM layout (`main.cpp`, `EEPROM.begin(512)`)
 | Byte | Content |

@@ -15,8 +15,8 @@
  * @file       : include/games/game_code_pages.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The web page of game 2 (the web code) as a PROGMEM raw string literal with an inline SVG image:
- *               index_html_2, with the form that sends the `code` argument. Definitions, so include this file from
- *               one .cpp only. No external resources: the access point has no internet
+ *               index_html_2, a bomb whose display is the form field that sends the `code` argument. Definitions,
+ *               so include this file from one .cpp only. No external resources: the access point has no internet
  *               (.claude/rules/game-and-web.md).
  * @date       : 23-12-2026
  * @version    : 1.1
@@ -24,185 +24,72 @@
  *               27-03-2026 (MS): Improved code and documentation.
  *               23-12-2026 (MS): Split off from website.hpp, page text unchanged (plan 0002 step 3, ADR 0005).
  *               23-12-2026 (MS): Picture of the bomb replaced by an SVG.
+ *               23-12-2026 (MS): New animated design with a large code field on top, page text unchanged.
  * @todo       :
  */
 #include <Arduino.h>
 
-extern const char index_html_2[] PROGMEM = R"rawliteral(
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>HTB</title>
-    </head>
-    <body>
-        <center>
-            <div style="width:500px; border 1px solid #000;">
-                <H1>Do it yourself bom!</H1>
-                <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' width='100%25' height='100%25'>
-<defs>
-<linearGradient id='redCylinder' x1='0%25' y1='0%25' x2='0%25' y2='100%25'>
-<stop offset='0%25' stop-color='%23e53935'/>
-<stop offset='28%25' stop-color='%23c62828'/>
-<stop offset='78%25' stop-color='%238e1b1b'/>
-<stop offset='100%25' stop-color='%235c1010'/>
-</linearGradient>
-<linearGradient id='redBox' x1='0%25' y1='0%25' x2='0%25' y2='100%25'>
-<stop offset='0%25' stop-color='%23d32f2f'/>
-<stop offset='100%25' stop-color='%23a31c1c'/>
-</linearGradient>
-<linearGradient id='blackPanel' x1='0%25' y1='0%25' x2='100%25' y2='0%25'>
-<stop offset='0%25' stop-color='%231a1a1a'/>
-<stop offset='50%25' stop-color='%23292929'/>
-<stop offset='100%25' stop-color='%23141414'/>
-</linearGradient>
-<radialGradient id='buzzerGrad' cx='40%25' cy='40%25' r='60%25'>
-<stop offset='0%25' stop-color='%23484848'/>
-<stop offset='75%25' stop-color='%231c1c1c'/>
-<stop offset='100%25' stop-color='%230d0d0d'/>
-</radialGradient>
-<g id='digit8'>
-<polygon points='6,2 24,2 21,6 9,6' fill='%23d9e2ec'/>
-<polygon points='7,20 23,20 25,22 23,24 7,24 5,22' fill='%23d9e2ec'/>
-<polygon points='6,42 24,42 21,38 9,38' fill='%23d9e2ec'/>
-<polygon points='4,4 8,7 7,19 4,21 2,19' fill='%23d9e2ec'/>
-<polygon points='26,4 28,19 26,21 23,19 22,7' fill='%23d9e2ec'/>
-<polygon points='4,23 7,25 6,37 2,40 2,25' fill='%23d9e2ec'/>
-<polygon points='26,23 28,25 26,40 22,37 23,25' fill='%23d9e2ec'/>
-<circle cx='31' cy='40' r='2.2' fill='%23d9e2ec'/>
-</g>
-</defs>
-<g stroke='%23141414' stroke-width='3'>
-<rect x='325' y='162' width='90' height='72' rx='14' fill='url(%23redCylinder)'/>
-<rect x='325' y='234' width='90' height='72' rx='14' fill='url(%23redCylinder)'/>
-</g>
-<g stroke='%23141414' stroke-width='3'>
-<rect x='705' y='162' width='95' height='72' rx='14' fill='url(%23redCylinder)'/>
-<rect x='705' y='234' width='95' height='72' rx='14' fill='url(%23redCylinder)'/>
-<path d='M 786,162 C 796,175 796,221 786,234' fill='none' stroke='%23141414' stroke-width='2.5'/>
-<path d='M 786,234 C 796,247 796,293 786,306' fill='none' stroke='%23141414' stroke-width='2.5'/>
-</g>
-<g fill='none' stroke-linecap='round'>
-<path d='M 382,199 C 215,120 155,255 328,275' stroke='%23111111' stroke-width='5.2'/>
-<path d='M 382,199 C 215,120 155,255 328,275' stroke='%236d4c41' stroke-width='2.6'/>
-<path d='M 382,170 C 175,112 175,152 412,178' stroke='%23111111' stroke-width='5.2'/>
-<path d='M 382,170 C 175,112 175,152 412,178' stroke='%2343a047' stroke-width='2.6'/>
-<path d='M 382,179 C 180,118 180,160 412,184' stroke='%23111111' stroke-width='5.2'/>
-<path d='M 382,179 C 180,118 180,160 412,184' stroke='%23fdd835' stroke-width='2.6'/>
-<path d='M 382,188 C 185,124 185,168 412,190' stroke='%23111111' stroke-width='5.2'/>
-<path d='M 382,188 C 185,124 185,168 412,190' stroke='%23fb8c00' stroke-width='2.6'/>
-<path d='M 382,197 C 190,130 190,176 412,196' stroke='%23111111' stroke-width='5.2'/>
-<path d='M 382,197 C 190,130 190,176 412,196' stroke='%23e53935' stroke-width='2.6'/>
-</g>
-<g stroke='%23111111' stroke-width='2'>
-<rect x='380' y='163' width='32' height='42' rx='2' fill='%231e1e1e'/>
-<line x1='380' y1='174' x2='412' y2='174' stroke='%230d0d0d' stroke-width='1.5'/>
-<line x1='380' y1='184' x2='412' y2='184' stroke='%230d0d0d' stroke-width='1.5'/>
-<line x1='380' y1='194' x2='412' y2='194' stroke='%230d0d0d' stroke-width='1.5'/>
-<rect x='396' y='167' width='7' height='4' fill='%23d0d0d0' stroke='none'/>
-<rect x='396' y='177' width='7' height='4' fill='%23d0d0d0' stroke='none'/>
-<rect x='396' y='187' width='7' height='4' fill='%23d0d0d0' stroke='none'/>
-<rect x='396' y='197' width='7' height='4' fill='%23d0d0d0' stroke='none'/>
-</g>
-<g>
-<path d='M 335,258 C 250,258 40,185 35,222 C 30,258 230,320 315,280' fill='none' stroke='%23141414' stroke-width='11' stroke-linecap='round'/>
-<path d='M 335,258 C 250,258 40,185 35,222 C 30,258 230,320 315,280' fill='none' stroke='%23f5f5f5' stroke-width='6.5' stroke-linecap='round'/>
-<g transform='translate(315, 244)'>
-<rect x='18' y='3' width='28' height='20' rx='2' fill='%23e0e0e0' stroke='%23141414' stroke-width='2.5'/>
-<line x1='24' y1='3' x2='24' y2='10' stroke='%23141414' stroke-width='2'/>
-<line x1='30' y1='3' x2='30' y2='10' stroke='%23141414' stroke-width='2'/>
-<line x1='36' y1='3' x2='36' y2='10' stroke='%23141414' stroke-width='2'/>
-<line x1='24' y1='16' x2='24' y2='23' stroke='%23141414' stroke-width='2'/>
-<line x1='30' y1='16' x2='30' y2='23' stroke='%23141414' stroke-width='2'/>
-<line x1='36' y1='16' x2='36' y2='23' stroke='%23141414' stroke-width='2'/>
-<rect x='46' y='0' width='52' height='26' rx='3' fill='%23f5f5f5' stroke='%23141414' stroke-width='2.5'/>
-<rect x='52' y='5' width='12' height='16' fill='none' stroke='%23757575' stroke-width='1.5'/>
-<circle cx='56' cy='9' r='1.2' fill='%23555555'/>
-<circle cx='56' cy='17' r='1.2' fill='%23555555'/>
-</g>
-<g transform='translate(312, 267)'>
-<rect x='0' y='3' width='25' height='18' rx='2' fill='%23e0e0e0' stroke='%23141414' stroke-width='2.5'/>
-<line x1='6' y1='3' x2='6' y2='9' stroke='%23141414' stroke-width='2'/>
-<line x1='12' y1='3' x2='12' y2='9' stroke='%23141414' stroke-width='2'/>
-<line x1='18' y1='3' x2='18' y2='9' stroke='%23141414' stroke-width='2'/>
-<line x1='6' y1='15' x2='6' y2='21' stroke='%23141414' stroke-width='2'/>
-<line x1='12' y1='15' x2='12' y2='21' stroke='%23141414' stroke-width='2'/>
-<line x1='18' y1='15' x2='18' y2='21' stroke='%23141414' stroke-width='2'/>
-<rect x='25' y='0' width='75' height='25' rx='3' fill='%23f5f5f5' stroke='%23141414' stroke-width='2.5'/>
-<circle cx='42' cy='12.5' r='2' fill='%23757575'/>
-<line x1='44' y1='12.5' x2='62' y2='12.5' stroke='%23757575' stroke-width='1.5'/>
-</g>
-</g>
-<g>
-<rect x='410' y='114' width='310' height='206' rx='4' fill='url(%23redBox)' stroke='%23141414' stroke-width='3.5'/>
-<rect x='410' y='114' width='88' height='206' rx='2' fill='url(%23blackPanel)' stroke='%23141414' stroke-width='3.5'/>
-<rect x='712' y='114' width='8' height='206' rx='1' fill='%231a1a1a' stroke='%23141414' stroke-width='2'/>
-<line x1='499' y1='118' x2='711' y2='118' stroke='%23ff6659' stroke-width='2' opacity='0.6'/>
-<line x1='499' y1='316' x2='711' y2='316' stroke='%235c0000' stroke-width='3' opacity='0.7'/>
-</g>
-<g transform='translate(526, 130)'>
-<rect x='0' y='0' width='180' height='60' rx='3' fill='%23222222' stroke='%23111111' stroke-width='3'/>
-<rect x='4' y='4' width='172' height='52' rx='2' fill='%23141414' stroke='%23777777' stroke-width='1.5'/>
-<use href='%23digit8' x='10' y='8'/>
-<use href='%23digit8' x='50' y='8'/>
-<circle cx='91' cy='24' r='2.5' fill='%23d9e2ec'/>
-<circle cx='91' cy='36' r='2.5' fill='%23d9e2ec'/>
-<use href='%23digit8' x='98' y='8'/>
-<use href='%23digit8' x='138' y='8'/>
-</g>
-<g transform='translate(616, 208)'>
-<ellipse cx='0' cy='4' rx='22' ry='20' fill='%23111111' opacity='0.6'/>
-<circle cx='0' cy='0' r='20' fill='url(%23buzzerGrad)' stroke='%23111111' stroke-width='2.5'/>
-<circle cx='0' cy='0' r='15' fill='none' stroke='%233a3a3a' stroke-width='1'/>
-<circle cx='0' cy='0' r='3.2' fill='%23050505'/>
-</g>
-<g transform='translate(686, 196)'>
-<rect x='0' y='0' width='24' height='24' rx='2' fill='%239e9e9e' stroke='%23141414' stroke-width='2'/>
-<rect x='3' y='3' width='18' height='18' fill='%232b2b2b'/>
-<circle cx='12' cy='12' r='6.5' fill='%23141414' stroke='%23666666' stroke-width='1.5'/>
-<circle cx='3' cy='3' r='1.2' fill='%23141414'/>
-<circle cx='21' cy='3' r='1.2' fill='%23141414'/>
-<circle cx='3' cy='21' r='1.2' fill='%23141414'/>
-<circle cx='21' cy='21' r='1.2' fill='%23141414'/>
-</g>
-<g transform='translate(512, 268)' fill='none' stroke='%23f5f5f5' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>
-<path d='M 0,0 L 0,26 M 11,0 L 11,26 M 0,13 L 11,13'/>
-<path d='M 18,26 L 23.5,0 L 29,26 M 19.8,18 L 27.2,18'/>
-<path d='M 46,4.5 C 45,1.5 43,0 40.5,0 C 37,0 35,3 35,7 L 35,19 C 35,23 37,26 40.5,26 C 43,26 45,24.5 46,21.5'/>
-<path d='M 53,0 L 53,26 M 64,0 L 53.5,13.5 L 64.5,26'/>
-<path d='M 79,0 L 91,0 M 85,0 L 85,26'/>
-<path d='M 97,0 L 97,26 M 108,0 L 108,26 M 97,13 L 108,13'/>
-<path d='M 125,0 L 115,0 L 115,26 L 125,26 M 115,12.5 L 123,12.5'/>
-<path d='M 141,0 L 147.5,0 C 150.5,0 152,1.8 152,5.5 C 152,9 150.5,11.5 147.5,12 L 141,12 L 141,0 Z'/>
-<path d='M 141,12 L 148,12 C 151.5,12 153,14.5 153,19 C 153,23.5 151,26 147.5,26 L 141,26 L 141,12 Z'/>
-<rect x='160' y='0' width='11.5' height='26' rx='5.5'/>
-<path d='M 179,26 L 179,0 L 186,16 L 193,0 L 193,26'/>
-</g>
-</svg>" width="300" height="150" alt="Red dot" />
-            <h2>Introduction</h2>
-            You have purchased your own do it your self bomb. Welcome to the web page which 
-            hosted by your own bomb. Yes, it is an IoT bomb! You have followed the manual and now ready to configuere 
-            and setup your bom. Time for action.
-            <h2>Dismantling</h2>
-            What? You should go for your target. Dismantling is a very dangerous action if you want to do it.
-            It is possible that you need to dismantle the bomb. It is possible, but very difficult. So, just 
-            go for it, but do not wait too long.<br/>
-            <p>
-              <b>CODE:</b>
-              <form method="GET">
-                <input type="text" name="code"/><br><br/>
-                <button type="submit">Defuse!</button>
-              </form> 
-            </p>
-            <h2>Be careful</h2>
-            Pay attention. Do handle the bomb with care. Any movement can lead to a possible explosion.
-            Make sure you are in a calm and non-static environment.
-            Remember, it's essential to remain calm. Panic only leads to sweaty hands, and that helps no one!
-
-            <p><footer>Copyright 2024 (c) Avans Hogeschool</footer></p>
-        </div>
-
-    </center>
+extern const char index_html_2[] PROGMEM = R"rawliteral(<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTB</title>
+<style>
+body{margin:0;background:#120c0b;color:#e9dfd6;font:17px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 20px}
+h1,h2,label,button{font-family:Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:1;margin:0}
+h1{font-size:clamp(38px,10vw,78px);position:relative}
+h2{font-size:28px;margin-bottom:10px}
+form{position:relative;padding:0 9%;margin:0 0 34px}
+form:before{content:"";position:absolute;inset:0 -20px;background:radial-gradient(closest-side,#e53935aa,#0000);animation:t 1s infinite}
+form:after{content:"";position:absolute;inset:auto 0 26px;height:190px;border-radius:16px;background:linear-gradient(#e53935,#c62828 28%,#8e1b1b 78%,#5c1010 97%,#141414 0) 0 0/100% 50%}
+svg{display:block;width:100%;position:relative;margin-bottom:-6px}
+.s{stroke-dasharray:16 700;animation:s 2.4s linear infinite}
+.s :nth-child(2n){animation:s 1.7s linear infinite}
+.k{position:relative;z-index:1;padding:22px 6% 26px;text-align:center;background:linear-gradient(#d32f2f,#a31c1c);border:4px solid #141414;box-shadow:inset 0 2px #ff6659}
+label{display:block;font-size:34px;color:#fff;margin-bottom:12px}
+.c{position:relative;overflow:hidden;background:#0a0707;border:6px solid #2b2322}
+.c:focus-within{border-color:#fdd835}
+.c:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000,#ff5a4d44,#0000) 0 0/100% 40% no-repeat;animation:v 2.5s linear infinite}
+input{display:block;box-sizing:border-box;width:100%;padding:0 0 0 .1em;border:0;outline:0;border-radius:0;background:none;color:#ff5a4d;caret-color:#fdd835;text-align:center;font:700 clamp(52px,16vw,112px)/1.4 monospace;height:1.4em;letter-spacing:.1em;text-shadow:0 0 .25em #e53935}
+button{width:100%;margin-top:18px;padding:16px;border:4px solid #141414;border-radius:0;background:#fdd835;color:#141010;font-size:34px;cursor:pointer}
+button:hover,button:focus-visible{background:#fff;outline:0}
+button:active{transform:translateY(3px)}
+.b{position:relative;padding-left:76px}
+.b:before,.b:after{content:"";position:absolute;left:8px;width:44px}
+.b:before{top:0;bottom:0;background:linear-gradient(90deg,#6d4c41 4px,#0000 0 10px,#43a047 0 14px,#0000 0 20px,#fdd835 0 24px,#0000 0 30px,#fb8c00 0 34px,#0000 0 40px,#e53935 0)}
+.b:after{height:90px;background:linear-gradient(#0000,#120c0b,#0000);animation:f 3s linear infinite}
+section{padding:26px 0}
+.w{background:#fdd835;color:#141010;margin:14px 0;padding:34px 22px 22px;position:relative}
+.w:before{content:"";position:absolute;inset:0 0 auto;height:14px;background:repeating-linear-gradient(-45deg,#141010 0 14px,#fdd835 0 28px);background-size:39.6px 14px;animation:h 1s linear infinite}
+footer{font-size:14px;color:#a89a90;padding:20px 0}
+@keyframes t{50%{opacity:.35}}
+@keyframes s{from{stroke-dashoffset:16}to{stroke-dashoffset:-700}}
+@keyframes v{from{transform:translateY(-40%)}to{transform:translateY(100%)}}
+@keyframes f{from{top:0}to{top:calc(100% - 90px)}}
+@keyframes h{to{background-position:39.6px 0}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>HACK THE BOM</h1>
+<form method="GET">
+<svg viewBox="0 0 560 120" fill="none" stroke-width="7" stroke-linecap="round" aria-hidden="true">
+<path id="a" stroke="#6d4c41" d="M60 120C60 0 250 20 300 60S480 90 490 120"/>
+<path id="b" stroke="#43a047" d="M90 120C80 40 200 -10 330 30S520 60 510 120"/>
+<path id="c" stroke="#fdd835" d="M120 120C120 60 230 70 290 36S440 30 440 120"/>
+<path id="d" stroke="#fb8c00" d="M150 120C130 20 300 0 350 50S400 90 410 120"/>
+<path id="e" stroke="#e53935" d="M180 120C180 70 240 96 320 84S470 40 465 120"/>
+<g class="s" stroke="#fff"><use href="#a"/><use href="#b"/><use href="#c"/><use href="#d"/><use href="#e"/></g>
+</svg>
+<div class="k">
+<label for="i">CODE:</label>
+<div class="c"><input id="i" type="text" name="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus></div>
+<button type="submit">Defuse!</button>
+</div>
+</form>
+</main>
 </body>
 </html>
 )rawliteral";
