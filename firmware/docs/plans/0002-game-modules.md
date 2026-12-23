@@ -1,6 +1,6 @@
 # 0002: Game modules
 
-Status: Active
+Status: Done
 Date: 2026-12-22
 Related ADRs: 0005 (game modules, one GAME state, games own their pages; Accepted), 0002 (native tests: the new pure class joins the allowlist), 0003 (wire cuts only in game 1:
 kept, now by construction), 0004 (32-bit time).
@@ -160,7 +160,7 @@ first (`memory.md`).
   - 2026-12-23: done. `DESIGN.md` (section 8 "How to add a game"; its example compiles), `BASELINE.md` (delta) and the
     list "Rule texts for the owner" at the end of this plan. Clean build: 0 warnings, RAM 29364 B, flash 562327 B
     (+0 in this step), 38 host tests pass. The rule texts themselves are still to be changed by the owner.
-- [ ] 8. Bench test by the owner — files: none — acceptance: both games play as before; game 1 `/admin` and
+- [ ] 8. **Still to be done, moved to plan 0003 step 10.** Bench test by the owner — files: none — acceptance: both games play as before; game 1 `/admin` and
   `/code` work; with game 2 selected they give the 404 text; a code sent before the start of game 2 does not
   count and does not start ticking; the 4th attempt loses; a code sent
   after the end changes no sound, also after the 20 s mute; serial lines SSID/password and `GAME: n` unchanged;
