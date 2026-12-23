@@ -25,6 +25,7 @@
  *               23-12-2026 (MS): Split off from website.hpp, page text unchanged (plan 0002 step 3, ADR 0005).
  *               23-12-2026 (MS): Picture of the bomb replaced by an SVG.
  *               23-12-2026 (MS): New animated design, page text unchanged. Without indentation: every byte is flash.
+ *               23-12-2026 (MS): Text under Dismantling rewritten.
  * @todo       :
  */
 #include <Arduino.h>
@@ -113,9 +114,9 @@ Remember, it's essential to remain calm. Panic only leads to sweaty hands, and t
 </section>
 <section>
 <h2>Dismantling</h2>
-What? You should go for your target. Dismantling is a very dangerous action if you want to do it.
-It is possible that you need to dismantle the bomb. It is possible, but very difficult. So, just
-go for it, but do not wait too long.
+Wait, what? You want to dismantle it? You are supposed to go for your target!
+Dismantling a live bomb is extremely dangerous. It can be done, but it is very difficult.
+So if you really have to, go for it. Just do not wait too long: the clock is ticking.
 </section>
 <footer>Copyright 2017 (c) htb.jmnl.nl</footer>
 </div>
