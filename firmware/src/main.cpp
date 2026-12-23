@@ -34,7 +34,7 @@
  *                                   - D0 --- GND (external pull-up 100K to 3V3)
  *                                   - D5/D6/D7 --- GND (select internal pull-up)
  * @date       : 23-12-2026
- * @version    : 1.2
+ * @version    : 1.3
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
  *               22-09-2024 (MS): Added Game 2 for the first year students including game selection.
