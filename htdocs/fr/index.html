@@ -229,8 +229,8 @@
 <h3>Se connecter au point d'accès Wi-Fi</h3>
 <p>Lorsque vous avez allumé la bombe, le microcontrôleur ESP8266 émet un signal Wi-Fi. En vous connectant à ce signal, vous accédez à la page d'administration. Suivez les étapes ci-dessous pour vous connecter et accéder aux options de configuration :</p>
 <ol>
-<li><strong>Recherchez le signal Wi-Fi</strong> : Utilisez un appareil équipé du Wi-Fi (comme un ordinateur portable ou un smartphone) pour rechercher les réseaux disponibles. Vous reconnaîtrez le réseau à son nom, <code>EscapeRoomBomb</code>.</li>
-<li><strong>Connectez-vous au signal Wi-Fi</strong> : Connectez-vous au réseau <code>EscapeRoomBomb</code>. Par défaut, aucun mot de passe n'est défini, mais cela peut être modifié plus tard pour plus de sécurité.</li>
+<li><strong>Recherchez le signal Wi-Fi</strong> : Utilisez un appareil équipé du Wi-Fi (comme un ordinateur portable ou un smartphone) pour rechercher les réseaux disponibles. Vous reconnaîtrez le réseau à son nom, <code>HTB-&lt;numéro&gt;</code>. Le numéro est différent pour chaque bombe.</li>
+<li><strong>Connectez-vous au signal Wi-Fi</strong> : Connectez-vous au réseau <code>HTB-&lt;numéro&gt;</code>. Le réseau est protégé : saisissez le mot de passe de votre bombe.</li>
 <li><strong>Accès à la page d'administration</strong> : Ouvrez un navigateur web et allez à l'adresse suivante : <code>http://&lt;adresse-ip&gt;/admin</code>. Remplacez <code>&lt;adresse-ip&gt;</code> par l'adresse IP attribuée à l'ESP8266. Cette adresse IP est généralement indiquée dans les détails du réseau de votre appareil.</li>
 </ol>
 
@@ -256,7 +256,7 @@
 <h3>Exemple de la procédure d'accès</h3>
 <p>Voici un exemple de la manière d'accéder à la page d'administration et de modifier la configuration :</p>
 <ol>
-<li><strong>Se connecter</strong> : Recherchez le réseau Wi-Fi <code>EscapeRoomBomb</code> et connectez-vous.</li>
+<li><strong>Se connecter</strong> : Recherchez le réseau Wi-Fi <code>HTB-&lt;numéro&gt;</code> et connectez-vous.</li>
 <li><strong>Ouvrez le navigateur</strong> : Allez à <code>http://192.168.4.1/admin</code> (utilisez la bonne adresse IP).</li>
 <li><strong>Identifiez-vous</strong> : Saisissez le mot de passe que vous avez défini.</li>
 <li><strong>Effectuez des modifications</strong> : Modifiez les réglages souhaités et enregistrez les modifications.</li>

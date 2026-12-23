@@ -229,8 +229,8 @@
 <h3>Verbinden mit dem WLAN-Access-Point</h3>
 <p>Wenn du die Bombe eingeschaltet hast, sendet der ESP8266-Mikrocontroller ein WLAN-Signal aus. Wenn du dich mit diesem Signal verbindest, bekommst du Zugriff auf die Admin-Seite. Befolge die folgenden Schritte, um dich zu verbinden und Zugriff auf die Konfigurationsoptionen zu bekommen:</p>
 <ol>
-<li><strong>Suche das WLAN-Signal</strong>: Verwende ein Gerät mit WLAN (zum Beispiel einen Laptop oder ein Smartphone), um nach verfügbaren Netzwerken zu suchen. Das Netzwerk erkennst du am Namen <code>EscapeRoomBomb</code>.</li>
-<li><strong>Verbinde dich mit dem WLAN-Signal</strong>: Verbinde dich mit dem Netzwerk <code>EscapeRoomBomb</code>. Standardmäßig ist kein Passwort eingestellt, aber das kann später für zusätzliche Sicherheit geändert werden.</li>
+<li><strong>Suche das WLAN-Signal</strong>: Verwende ein Gerät mit WLAN (zum Beispiel einen Laptop oder ein Smartphone), um nach verfügbaren Netzwerken zu suchen. Das Netzwerk erkennst du am Namen <code>HTB-&lt;Nummer&gt;</code>. Die Nummer ist bei jeder Bombe anders.</li>
+<li><strong>Verbinde dich mit dem WLAN-Signal</strong>: Verbinde dich mit dem Netzwerk <code>HTB-&lt;Nummer&gt;</code>. Das Netzwerk ist geschützt: Gib das Passwort deiner Bombe ein.</li>
 <li><strong>Zugriff auf die Admin-Seite</strong>: Öffne einen Webbrowser und gehe zu folgender Adresse: <code>http://&lt;ip-adresse&gt;/admin</code>. Ersetze <code>&lt;ip-adresse&gt;</code> durch die IP-Adresse, die dem ESP8266 zugewiesen wurde. Diese IP-Adresse steht meistens in den Netzwerkdetails deines Geräts.</li>
 </ol>
 
@@ -256,7 +256,7 @@
 <h3>Beispiel für den Zugriff</h3>
 <p>Hier ist ein Beispiel, wie du Zugriff auf die Admin-Seite bekommst und die Konfiguration anpasst:</p>
 <ol>
-<li><strong>Verbinden</strong>: Suche das WLAN-Netzwerk <code>EscapeRoomBomb</code> und verbinde dich.</li>
+<li><strong>Verbinden</strong>: Suche das WLAN-Netzwerk <code>HTB-&lt;Nummer&gt;</code> und verbinde dich.</li>
 <li><strong>Öffne den Browser</strong>: Gehe zu <code>http://192.168.4.1/admin</code> (verwende die richtige IP-Adresse).</li>
 <li><strong>Melde dich an</strong>: Gib das Passwort ein, das du festgelegt hast.</li>
 <li><strong>Nimm Änderungen vor</strong>: Passe die gewünschten Einstellungen an und speichere die Änderungen.</li>

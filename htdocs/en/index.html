@@ -229,8 +229,8 @@
 <h3>Connecting to the Wi-Fi access point</h3>
 <p>When you have switched on the bomb, the ESP8266 microcontroller broadcasts a Wi-Fi signal. By connecting to this signal, you get access to the admin page. Follow the steps below to connect and get access to the configuration options:</p>
 <ol>
-<li><strong>Look for the Wi-Fi signal</strong>: Use a device with Wi-Fi (such as a laptop or smartphone) to look for available networks. You will recognise the network by the name <code>EscapeRoomBomb</code>.</li>
-<li><strong>Connect to the Wi-Fi signal</strong>: Connect to the <code>EscapeRoomBomb</code> network. No password is set by default, but this can be changed later for extra security.</li>
+<li><strong>Look for the Wi-Fi signal</strong>: Use a device with Wi-Fi (such as a laptop or smartphone) to look for available networks. You will recognise the network by the name <code>HTB-&lt;number&gt;</code>. The number is different for every bomb.</li>
+<li><strong>Connect to the Wi-Fi signal</strong>: Connect to the <code>HTB-&lt;number&gt;</code> network. The network is protected: enter the password of your bomb.</li>
 <li><strong>Access to the admin page</strong>: Open a web browser and go to the following address: <code>http://&lt;ip-address&gt;/admin</code>. Replace <code>&lt;ip-address&gt;</code> with the specific IP address that was assigned to the ESP8266. This IP address is usually shown in the network details of your device.</li>
 </ol>
 
@@ -256,7 +256,7 @@
 <h3>Example of the access process</h3>
 <p>Here is an example of how to get access to the admin page and change the configuration:</p>
 <ol>
-<li><strong>Connect</strong>: Find and connect to the <code>EscapeRoomBomb</code> Wi-Fi network.</li>
+<li><strong>Connect</strong>: Find and connect to the <code>HTB-&lt;number&gt;</code> Wi-Fi network.</li>
 <li><strong>Open the browser</strong>: Go to <code>http://192.168.4.1/admin</code> (use the correct IP address).</li>
 <li><strong>Log in</strong>: Enter the password you have set.</li>
 <li><strong>Make changes</strong>: Change the settings you want and save the changes.</li>
