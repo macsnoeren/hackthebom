@@ -24,7 +24,6 @@ Rules in `.claude/rules/` are scoped with `paths:` to the sub-project they belon
 
 ## Working agreements (all sub-projects)
 - Talk to me in the language I write in. Code, identifiers, comments, commit messages and docs are English.
-  (The existing firmware mixes Dutch and English comments; new and rewritten code is English.)
 - Never invent facts (hardware, pins, game rules, how the students play, what the manual says). Read the
   relevant `CLAUDE.md`, `firmware/docs/DESIGN.md` or ask.
 - No new dependencies (PlatformIO libraries, platforms, Python packages, third-party code) without my approval.

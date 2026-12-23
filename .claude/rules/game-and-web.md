@@ -11,12 +11,17 @@ describes the game as it is.
 
 ## Intentional game design: never change without asking
 - The game 1 defuse code is the wire order; it is shown on the `/code` page (reached from `/admin`) of the
-  device's own access point. The `/admin` and `/code` pages have no authentication.
-- The game 2 Wi-Fi password and the game 2 defuse code are fixed values in `main.cpp`; the number of allowed
-  code attempts and the "double speed" ticking after a wrong attempt are part of the game.
-- The access point SSID is `HTB-<chip id>`; the per-device 20-digit game 1 password is generated once and kept
-  in EEPROM; the access point allows one client. SSID and password are printed on the serial port at boot and
-  at game start so the teacher can read them.
+  device's own access point. The `/admin` and `/code` pages have no authentication. They belong to game 1 and
+  answer only while it is chosen.
+- The game 2 Wi-Fi password and the game 2 defuse code are fixed values in the game 2 module
+  (`game_code.cpp`, `code_rules.hpp`); the number of allowed code attempts and the "double speed"
+  ticking after a wrong attempt are part of the game.
+- Until a game is chosen the bomb has the open network `HTB-<chip id>-INFO` with the dashboard; after the choice
+  the network of the game, by default `HTB-<chip id>` (ADR 0007). One client in both phases. The per-device
+  20-digit game 1 password is generated the first time game 1 is chosen and kept in EEPROM. SSID and password of
+  the game are printed on the serial port at the choice and at game start so the teacher can read them.
+- The dashboard is for reading only: a game is chosen with the button. Players can read it too, so it never shows
+  a password, a defuse code, the wire order or the existence of `/admin` and `/code`. I approve its texts.
 - The wire logic: five wires, a random order per game, one mistake allowed, two mistakes is a loss; wrong wire
   doubles the ticking speed. Wire cuts have an effect only during game 1 (ADR 0003). The display texts, the
   melodies and the 20-second mute after the end are part of the experience.
@@ -27,10 +32,11 @@ report it as such.
 
 ## Wi-Fi and web
 - The device is an isolated access point without internet; the web UI is served from `PROGMEM` string
-  literals in `website.hpp`. Keep it that way: no external scripts, fonts or CDNs in the pages.
+  literals in `include/dashboard_pages.hpp` and `include/games/*_pages.hpp`. Keep it that way: no external
+  scripts, fonts or CDNs in the pages.
 - Input from the client (`server.arg(...)`) is untrusted: bound its length, never pass it to `printf`-style
   formatting as the format string, never let it select a file or a pointer.
-- The web pages are large (base64 images); report the flash delta of every page change (`memory.md`).
+- Report the flash delta of every page change (`memory.md`).
 - New routes, parameters or pages are a plan step: they change what students can discover.
 
 ## The manual

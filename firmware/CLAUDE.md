@@ -26,16 +26,20 @@ firmware/
   platformio.ini            # environments d1_mini_lite (device) and native (host tests), build flags, lib_deps
                             #   (source of truth; ask before changing: ADR 0002 covers the current content)
   .clang-format             # formatting of new and rewritten code (2 spaces, 120 columns)
-  src/main.cpp              # setup/loop, main state machine, Wi-Fi access point, web routes, EEPROM, @version
+  src/main.cpp              # setup/loop, main state machine, table of games, access point, web dispatcher, @version
   include/board.h           # pins, display address, bus speeds, serial baud: the one source of hardware facts
   include/driver.h          # IDriver interface: setup, loop(now), reset, sleep, wakeup
-  include/countdown.hpp     # Countdown (+ src/countdown.cpp): pure MM:SS arithmetic, host-tested
   include/timer.hpp         # Timer driver: display and countdown on Countdown, fixed 1000 ms grid; header-only
   include/buzzer.hpp        # Buzzer driver (+ src/buzzer.cpp): ticking, tunes, requested beeps; non-blocking
   include/button.hpp        # Button driver (+ src/button.cpp): 10 ms sampling debounce, short and long press
-  include/wire_game.hpp     # WireGame (+ src/wire_game.cpp): pure rules of game 1, host-tested
-  include/wires.hpp         # Wires driver (+ src/wires.cpp): debounce, feeds WireGame, cut events for main
-  include/website.hpp       # web pages as PROGMEM literals (about 250 KB, inline base64 images)
+  include/wires.hpp         # Wires driver (+ src/wires.cpp): debounce, feeds WireGame, cut events; owned by game 1
+  include/countdown.hpp     # Countdown (+ src/countdown.cpp): pure MM:SS arithmetic, host-tested
+  include/loop_monitor.hpp  # LoopMonitor (+ src/loop_monitor.cpp): pure, when to warn about a slow loop, host-tested
+  include/storage.hpp       # storage (+ src/storage.cpp): the only EEPROM access, documents the layout
+  include/web_page.hpp      # web_page (+ src/web_page.cpp): match a URI, send a page with two fields
+  include/dashboard.hpp     # dashboard (+ src/dashboard.cpp, dashboard_pages.hpp): pages before the choice, 404
+  include/game.hpp          # Game, the base class of the games; GameContext, GameInfo, GameEntry
+  include/games/  src/games/  # the games: module (game_*), pure rules (wire_game, code_rules), pages (*_pages.hpp)
   test/                     # Unity host tests, `pio test -e native`: test_<name>/ per pure class (ADR 0002)
   docs/DESIGN.md            # facts of the current firmware: hardware, structure, states, web, EEPROM
   docs/adr/  docs/plans/    # decisions and plans
@@ -52,7 +56,7 @@ firmware/
 1. Correctness and robustness: a game session of up to 99 minutes without a hang, reset or missed input
 2. The game as designed (the puzzle, its intentional weaknesses, what the manual describes)
 3. Small memory footprint (flash, RAM, heap) and no heap fragmentation
-4. Readability: thin `main.cpp`, logic in drivers and pure classes
+4. Readability: thin `main.cpp`, logic in drivers, game modules and pure classes
 5. Performance
 
 ## Hard rules (summary; details in `.claude/rules/`)
@@ -78,7 +82,7 @@ pio run -d firmware -t upload [--upload-port /dev/ttyUSB0]   # flash (owner)
 pio device monitor -d firmware                    # serial monitor, 115200 baud (owner)
 clang-format -i <files>                           # only on lines you changed (firmware/.clang-format)
 grep -nE '\bdelay\s*\(|\bString\b|\bnew\b|\b(malloc|calloc|realloc|strdup)\s*\(' \
-  firmware/src firmware/include -r --exclude=website.hpp | grep -v 'DYN-ALLOC-OK'   # blocking calls and heap use
+  firmware/src firmware/include -r | grep -v 'DYN-ALLOC-OK'   # blocking calls and heap use
 ```
 PlatformIO Core is installed by the PlatformIO IDE extension at `~/.platformio/penv/bin/pio`; put that directory on
 the path or call it with the full path. The `espressif8266` platform and toolchain are already downloaded. CI

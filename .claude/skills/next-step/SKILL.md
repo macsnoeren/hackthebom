@@ -25,8 +25,8 @@ Optional argument from the user: $ARGUMENTS
   game design: stop and ask.
 
 ## 3. Verify
-- Build (`pio run -d firmware`) and fix every new warning. Run the host tests if a `native` environment exists
-  and pure logic changed.
+- Build (`pio run -d firmware`) and fix every new warning. Run the host tests if pure logic
+  changed.
 - Run `clang-format` on the lines you changed (`firmware/.clang-format`) and the blocking-call and heap grep
   from `firmware/CLAUDE.md`.
 - Ask the `rules-reviewer` subagent to review the diff of this step against the rules.

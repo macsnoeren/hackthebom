@@ -13,20 +13,22 @@ Numbers below are defaults; change them only through a decision.
 - Buffers, contexts and tables are members of the driver, `static` at file scope (`s_` prefix) or storage
   supplied by the caller. Constants and lookup tables are `const`/`constexpr`.
 - Large constant data (web pages, images, melodies) goes to flash with `PROGMEM` and is read with the `_P`
-  functions (`memcpy_P`, `strlen_P`, `server.send_P`, `F()`). The web pages in `website.hpp` are the example.
+  functions (`memcpy_P`, `strlen_P`, `server.send_P`, `F()`). The web pages in `include/games/*_pages.hpp` are
+  the example.
 - Use the smallest fitting integer type. Order struct and class fields by size to avoid padding.
 
 ## Dynamic allocation: only when there is no other way
 Allowed in exactly these cases:
 1. An Arduino or ESP8266 core API requires it and offers no alternative (the Wi-Fi and web server objects).
 2. Once at `setup()`, never freed ("allocate once, never free").
+3. Placement `new` of the chosen game in the static buffer in `main.cpp`: once per power cycle, no heap (ADR 0006).
 
 Always:
 - Mark it with `// DYN-ALLOC-OK: <reason>` on the same or the previous line.
-- No `new`/`malloc` in `loop()`, in a driver `loop(now)` or in a web handler. No `realloc`, `strdup`.
+- No `new`/`malloc` in `loop()`, in a driver `loop(now)` or in a web handler, except case 3. No `realloc`, `strdup`.
 - `String` allocates and fragments the heap: not in new code on the runtime path. Use fixed `char` buffers with
   `snprintf`. Where the core API hands you a `String` (`server.arg`, `server.uri`), copy it once into a bounded
-  buffer and drop it. Existing `String` use is legacy (ADR 0001) until a plan takes it up.
+  buffer and drop it.
 
 ## Stack
 - The Arduino `loop()` runs on a small stack (about 4 KiB). No local arrays or structs larger than 128 bytes;
@@ -35,7 +37,7 @@ Always:
 
 ## EEPROM
 - The emulated EEPROM (`EEPROM.begin(512)`) is one flash sector; every `commit()` erases and writes it. Write
-  only on a change, never periodically. The layout is documented in `firmware/docs/DESIGN.md`; a change of the
+  only on a change, never periodically. The layout is documented in `firmware/include/storage.hpp`; a change of the
   layout keeps the existing marker byte compatible or is an ADR.
 
 ## Footprint

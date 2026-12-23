@@ -4,6 +4,8 @@ Proposals for `firmware/CLAUDE.md` and `.claude/`, which only the owner changes.
 0005, 0006 and 0007 (Accepted) and the code after plan 0003. Nothing here is a new rule, except where it says **new**.
 This list replaces the one at the end of plan 0002, which was not applied yet.
 
+**Applied on 2026-12-23**, on the instruction of the owner.
+
 ## `firmware/CLAUDE.md`
 **Layout**: replace the lines from `src/main.cpp` up to and including `include/website.hpp` by:
 ```

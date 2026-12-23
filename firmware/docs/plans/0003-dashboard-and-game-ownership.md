@@ -1,6 +1,6 @@
 # 0003: Dashboard at boot, and games that own what they use
 
-Status: Active
+Status: Done
 Date: 2026-12-23
 Related ADRs: 0006 (a game is created when chosen and owns what only it uses; Accepted), 0007 (open access point with a
 dashboard; Accepted), 0005 (game modules), 0002 (native test allowlist)
@@ -142,14 +142,16 @@ Every step: build without warnings, host tests, `clang-format` on changed lines,
 - [x] 9. Documents — files: `DESIGN.md` (sections 2 to 6 and "How to add a game"), `BASELINE.md`, a list of the rule texts
   for the owner (also `memory.md`, EEPROM: the layout is documented in `storage.hpp`) — verify: reviewer checks the documents against the code; no `FB:` left in `main.cpp`.
   - 2026-12-23: done. Clean build: RAM 29392 B, flash 337331 B, together +32 B and +7908 B for the plan, within the budget. The
-    texts for the owner are in `0003-rule-texts.md` (completed after the review). Outside the scope of this plan, for the owner to decide: `flasher/README.md`
-    says that the bomb makes its password at the next start and prints it at every start; both now happen when game 1 is chosen.
+    texts for the owner are in `0003-rule-texts.md` (completed after the review). `flasher/README.md` corrected at the
+    request of the owner: the password of game 1 is made and printed when game 1 is chosen, no longer at every start.
 - [ ] 10. Bench test by the owner — files: none — acceptance: dashboard on a phone without a password; network changes at
   the choice and the phone connects with the sticker of game 1, also when
   the teacher was still connected to the open network with another device (one client at a time); **the password is still
   the one on the sticker after the update**; both games play as before; "not found" page; no loop warnings during a whole game, or a new limit; free heap
   noted. **Still to be done here, not performed yet for lack of a device: the bench
   tests of plan 0002 step 8 and plan 0001 step 12, with all checks listed there.**
+  - 2026-12-23: plan set to Done by the owner without this step; the owner tests the bomb later. A problem found then is a new
+    plan or fix.
 
 | `FB:` comments in `main.cpp` | Step |
 |---|---|

@@ -13,8 +13,7 @@ rules for the code we write. Language: C++ as the Arduino framework compiles it 
 - Opening brace on the same line for `if`/`for`/`while`/`switch`/classes; on its own line for free functions.
 - `//` for single-line comments, `///<` for member documentation. No commented-out code: delete it or write
   `TODO(name):`.
-- Format with `clang-format` (`firmware/.clang-format`) and do not reformat lines you did not change. The legacy
-  files mix 2, 3 and 4 spaces (ADR 0001): a rewritten part gets the new style, an untouched part keeps its own.
+- Format with `clang-format` (`firmware/.clang-format`) and do not reformat lines you did not change.
 - Every file starts with the GPL header block of the project and the `@file`, `@author`, `@description`,
   `@date`, `@version`, `@updates` fields that the existing files carry; add an `@updates` line for your change.
 
@@ -34,13 +33,12 @@ rules for the code we write. Language: C++ as the Arduino framework compiles it 
 - No pointer arithmetic outside small, obvious helpers. Prefer references and fixed-size arrays.
 - Use fixed-width types (`uint8_t`, `uint32_t`), `bool` and `const`/`constexpr` wherever possible. Explicit
   casts for narrowing conversions. `millis()` arithmetic is always `now - start` on unsigned types.
-- No magic numbers; use named `constexpr` constants or `enum`. Pin numbers live in one place (`driver.h` or a
-  board header), not scattered through the drivers.
+- No magic numbers; use named `constexpr` constants or `enum`. Pin numbers live in one place (`board.h`), not
+  scattered through the drivers.
 - Use the preprocessor sparingly: no macros with side effects, `#if` only for build-flag differences.
 
 ## Compiler
-- Warnings are bugs: a change may not add a warning to `pio run`. Add `-Wall -Wextra` to `build_flags` only
-  through a decision (it also warns on the legacy code).
+- Warnings are bugs: a change may not add a warning to `pio run`. `-Wall -Wextra` are on (ADR 0002).
 
 ## Serial output
 - `Serial.printf`/`Serial.println` are the log. Keep messages short and in English, use `F("...")` for literals

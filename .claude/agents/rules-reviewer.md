@@ -24,9 +24,6 @@ Check in particular:
   layout changed.
 - Unchecked return values, magic numbers, functions far over 60 lines, pins hard-coded in several places,
   warnings added to the build.
-- Legacy code under ADR 0001 (`firmware/docs/adr/0001-legacy-firmware-baseline.md`): the existing firmware is
-  exempt from the hard rules until a plan takes a part; for a mechanical change there, check that behaviour is
-  unchanged instead of reporting the pre-existing violations. New code is never exempt.
 - Edits to `CLAUDE.md` files or `.claude/` (never allowed for Claude).
 
 Report: a short list of findings, most severe first, each with file:line, the rule it breaks and a
