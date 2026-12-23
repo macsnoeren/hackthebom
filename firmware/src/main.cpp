@@ -64,6 +64,9 @@
  *               23-12-2026 (MS): The 404 text is a page in dashboard.hpp/.cpp (plan 0003 step 4, ADR 0007).
  *               23-12-2026 (MS): Open access point with the dashboard from boot until the choice (plan 0003 step 6,
  *                                ADR 0007).
+ *               23-12-2026 (MS): State machine: a step returns the next state, enterState() does what belongs to
+ *                                entering it (plan 0003 step 7).
+ *               23-12-2026 (MS): Warning on the serial port for a slow loop (plan 0003 step 8).
  * @todo       :
  */
 #include <new>
@@ -81,6 +84,7 @@
 #include <game.hpp>
 #include <games/game_code.hpp>
 #include <games/game_wires.hpp>
+#include <loop_monitor.hpp>
 #include <timer.hpp>
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -109,7 +113,7 @@ constexpr uint8_t DEFAULT_MINUTES = 50;
 constexpr uint8_t MINUTES_STEP = 5;
 constexpr uint8_t MINUTES_MODULO = 100; // 95 + 5 wraps to 0
 
-// END state: the buzzer is muted this long after the WIN/LOSE transition.
+// END state: the buzzer is muted this long after entering END.
 constexpr uint32_t END_MUTE_MS = 20000;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -117,7 +121,10 @@ constexpr uint32_t END_MUTE_MS = 20000;
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * @brief The states of the main state machine; loop() calls one step function per state.
+ * @brief The states of the main state machine.
+ *
+ * loop() calls stepState(), which runs the step function of the state. A step returns the next state and never changes
+ * s_state itself; what has to happen once when a state begins stands in enterState().
  *
  *     SELECT_GAME --long press--> SELECT_TIME --long press--> READY --short press--> GAME
  *     GAME --Game::check() is WON---> WIN ---> END
@@ -146,7 +153,7 @@ static uint8_t s_channel = (uint8_t)random(CHANNEL_MIN, CHANNEL_MAX_EXCLUSIVE); 
 
 static char s_ssid[SSID_MAX + 1] = ""; // the default access point name, filled once in setup()
 
-// END state: time of the WIN/LOSE transition and whether the buzzer has been muted since.
+// END state: the time it was entered and whether the buzzer has been muted since.
 static uint32_t s_endEnteredAt = 0;
 static bool s_endMuted = false;
 
@@ -155,6 +162,8 @@ static Timer s_timer;
 static Buzzer s_buzzer;
 static Button s_button;
 static IDriver *const s_drivers[] = {&s_timer, &s_buzzer, &s_button};
+
+static LoopMonitor s_loopMonitor; // finds iterations of loop() that take too long
 
 // The games (ADR 0005). A game is created when the teacher chooses it, in one fixed buffer as large as the largest
 // game, so the memory does not grow with the number of games (ADR 0006). Every game type is listed twice: in the
@@ -213,7 +222,7 @@ static void handleRequest()
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Setup
+// Access point: the dashboard until the choice, then the chosen game
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
@@ -264,7 +273,7 @@ static void startDashboard()
 /**
  * @brief Creates the selected game, sets it up and switches the access point to it.
  *
- * Called once per power cycle, at the long press in SELECT_GAME; from then on s_game is valid and the dashboard is
+ * Called once per power cycle, on entering SELECT_TIME; from then on s_game is valid and the dashboard is
  * gone. The first choice of game 1 on a bomb without a password writes the flash (storage.hpp), before the countdown.
  */
 static void chooseGame()
@@ -273,6 +282,154 @@ static void chooseGame()
   s_game->setup();
   setAccessPoint(s_game->accessPointName(), s_game->accessPointPassword());
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Main state machine: the step functions, stepState() and enterState(), see MainState
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * @brief SELECT_GAME: a short press selects the next game, a long press confirms it.
+ * @return The next state: SELECT_TIME at a long press.
+ */
+static MainState stepSelectGame()
+{
+  if (s_button.isPressed()) {
+    s_gameSelection = (uint8_t)((s_gameSelection + 1) % GAME_COUNT);
+    s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
+    Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection);
+  }
+  return s_button.isLongPressed() ? MainState::SELECT_TIME : MainState::SELECT_GAME;
+}
+
+/**
+ * @brief SELECT_TIME: a short press adds 5 minutes (wraps at 100), a long press confirms the time.
+ * @return The next state: READY at a long press.
+ */
+static MainState stepSelectTime()
+{
+  if (s_button.isPressed()) {
+    s_selectedMinutes = (uint8_t)((s_selectedMinutes + MINUTES_STEP) % MINUTES_MODULO);
+    s_timer.showTime(s_selectedMinutes, 0);
+  }
+  return s_button.isLongPressed() ? MainState::READY : MainState::SELECT_TIME;
+}
+
+/**
+ * @brief READY: a short press starts the game.
+ * @return The next state: GAME at a short press.
+ */
+static MainState stepReady()
+{
+  return s_button.isPressed() ? MainState::GAME : MainState::READY;
+}
+
+/**
+ * @brief GAME: the selected game does its work and gives the verdict.
+ * @param now The millis() value of this iteration.
+ * @return The next state: WIN or LOSE when the game is decided.
+ */
+static MainState stepGame(uint32_t now)
+{
+  s_game->run(now);
+  switch (s_game->check(s_timer.isTimerZero())) {
+  case GameStatus::WON:
+    return MainState::WIN;
+  case GameStatus::LOST:
+    return MainState::LOSE;
+  case GameStatus::RUNNING:
+    break;
+  }
+  return MainState::GAME;
+}
+
+/**
+ * @brief END: mutes the buzzer once after END_MUTE_MS; nothing else, the device needs a restart to play again.
+ * @param now The millis() value of this iteration.
+ * @return The next state: always END.
+ */
+static MainState stepEnd(uint32_t now)
+{
+  if (!s_endMuted && now - s_endEnteredAt >= END_MUTE_MS) {
+    s_buzzer.mute();
+    s_endMuted = true;
+  }
+  return MainState::END;
+}
+
+/**
+ * @brief Does one step of the current state.
+ * @param now The millis() value of this iteration.
+ * @return The next state; the current one when nothing changes.
+ */
+static MainState stepState(uint32_t now)
+{
+  switch (s_state) {
+  case MainState::SELECT_GAME:
+    return stepSelectGame();
+  case MainState::SELECT_TIME:
+    return stepSelectTime();
+  case MainState::READY:
+    return stepReady();
+  case MainState::GAME:
+    return stepGame(now);
+  case MainState::WIN:
+  case MainState::LOSE:
+    return MainState::END; // the result was shown on entering
+  case MainState::END:
+    return stepEnd(now);
+  }
+  return s_state; // not reached: every state returns above
+}
+
+/**
+ * @brief Does what has to happen once when a state begins: the display and the sound, creating the game and
+ *        switching the access point to it (SELECT_TIME), starting the game (GAME).
+ *
+ * The end sounds and texts are the same for every game.
+ * @param state The state that begins.
+ * @param now The millis() value of this iteration.
+ */
+static void enterState(MainState state, uint32_t now)
+{
+  switch (state) {
+  case MainState::SELECT_GAME:
+    s_timer.blink(true);
+    s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
+    break;
+  case MainState::SELECT_TIME:
+    s_timer.showTime(s_selectedMinutes, 0);
+    chooseGame();
+    s_buzzer.requestBeep();
+    break;
+  case MainState::READY:
+    s_timer.showTime(s_selectedMinutes, 0);
+    s_timer.blink(false);
+    s_buzzer.requestBeep();
+    break;
+  case MainState::GAME:
+    s_timer.enterCountdown(s_selectedMinutes);
+    s_buzzer.startTicking();
+    s_game->start();
+    printAccessPoint(s_game->accessPointName(), s_game->accessPointPassword());
+    Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
+    break;
+  case MainState::WIN:
+    s_buzzer.startWin();
+    s_timer.showYeah();
+    break;
+  case MainState::LOSE:
+    s_buzzer.startLose();
+    s_timer.showLose();
+    break;
+  case MainState::END:
+    s_endEnteredAt = now;
+    break;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Arduino: setup() and loop()
+// ---------------------------------------------------------------------------------------------------------------
 
 /**
  * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID and the drivers, shows the
@@ -293,136 +450,20 @@ void setup()
     }
   }
 
-  // First state: blinking display with the selected game.
-  s_timer.blink(true);
-  s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
-
+  enterState(s_state, millis()); // the first state, SELECT_GAME
   startDashboard();
 
   // Test the buzzer!
   s_buzzer.requestBeep();
 
-  // TEMPORARY, do not commit: game 1 is chosen at boot, to test the Wi-Fi and the pages on a board without a button.
-  // Does what the long press in stepSelectGame() does; the game itself does not start.
-  //s_gameSelection = 0;
-  //s_timer.showTime(s_selectedMinutes, 0);
-  //s_state = MainState::SELECT_TIME;
-  //chooseGame();
-
   Serial.println(F("Ready."));
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Main state machine: one function per state, called from loop()
-// ---------------------------------------------------------------------------------------------------------------
-
-/**
- * @brief SELECT_GAME: a short press selects the next game; a long press confirms, creates the game and switches to
- *        its network (chooseGame()), and goes to SELECT_TIME.
- */
-static void stepSelectGame()
-{
-  if (s_button.isPressed()) {
-    s_gameSelection = (uint8_t)((s_gameSelection + 1) % GAME_COUNT);
-    s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
-    Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection);
-  }
-
-  if (s_button.isLongPressed()) {
-    s_timer.showTime(s_selectedMinutes, 0);
-    s_state = MainState::SELECT_TIME;
-    chooseGame();
-    s_buzzer.requestBeep();
-  }
-}
-
-/** @brief SELECT_TIME: a short press adds 5 minutes (wraps at 100); a long press confirms and goes to READY. */
-static void stepSelectTime()
-{
-  if (s_button.isPressed()) {
-    s_selectedMinutes = (uint8_t)((s_selectedMinutes + MINUTES_STEP) % MINUTES_MODULO);
-    s_timer.showTime(s_selectedMinutes, 0);
-  }
-
-  if (s_button.isLongPressed()) {
-    s_timer.showTime(s_selectedMinutes, 0);
-    s_state = MainState::READY;
-    s_timer.blink(false);
-    s_buzzer.requestBeep();
-  }
-}
-
-/** @brief READY: a short press starts the countdown, the ticking and the selected game, and goes to GAME. */
-static void stepReady()
-{
-  if (!s_button.isPressed()) {
-    return;
-  }
-
-  s_timer.enterCountdown(s_selectedMinutes);
-  s_buzzer.startTicking();
-  s_game->start();
-
-  printAccessPoint(s_game->accessPointName(), s_game->accessPointPassword());
-  Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
-  s_state = MainState::GAME;
-}
-
-/**
- * @brief GAME: the selected game does its work and gives the verdict: stay (RUNNING) or go to WIN (WON) or LOSE (LOST).
- *
- * The end sounds are the same for every game.
- * @param now The millis() value of this iteration.
- */
-static void stepGame(uint32_t now)
-{
-  s_game->run(now);
-  switch (s_game->check(s_timer.isTimerZero())) {
-  case GameStatus::RUNNING:
-    break;
-  case GameStatus::WON:
-    s_state = MainState::WIN;
-    s_buzzer.startWin();
-    break;
-  case GameStatus::LOST:
-    s_state = MainState::LOSE;
-    s_buzzer.startLose();
-    break;
-  }
-}
-
-/**
- * @brief WIN and LOSE: shows the result once, remembers the time and goes to END.
- * @param now The millis() value of this iteration.
- * @param won true for WIN, false for LOSE.
- */
-static void stepResult(uint32_t now, bool won)
-{
-  if (won) {
-    s_timer.showYeah();
-  } else {
-    s_timer.showLose();
-  }
-  s_endEnteredAt = now;
-  s_state = MainState::END;
-}
-
-/**
- * @brief END: mutes the buzzer once after END_MUTE_MS; nothing else, the device needs a restart to play again.
- * @param now The millis() value of this iteration.
- */
-static void stepEnd(uint32_t now)
-{
-  if (!s_endMuted && now - s_endEnteredAt >= END_MUTE_MS) {
-    s_buzzer.mute();
-    s_endMuted = true;
-  }
 }
 
 /**
  * @brief Arduino loop, one iteration: every driver, then the step of the current state, then the web server.
  *
- * Nothing in it may block (.claude/rules/concurrency.md).
+ * Nothing in it may block (.claude/rules/concurrency.md); an iteration that takes too long gives a warning on the
+ * serial port, with the part of the web server, to tell a slow page from a slow game.
  */
 void loop()
 {
@@ -431,34 +472,19 @@ void loop()
     (void)driver->loop(now); // the drivers report nothing but 0
   }
 
-  // FB: De statemachine wat netter implementeren en bij GAME de game aanroepen en de return waarde checken.
-  switch (s_state) {
-  case MainState::SELECT_GAME:
-    stepSelectGame();
-    break;
-  case MainState::SELECT_TIME:
-    stepSelectTime();
-    break;
-  case MainState::READY:
-    stepReady();
-    break;
-  case MainState::GAME:
-    stepGame(now);
-    break;
-  case MainState::WIN:
-    stepResult(now, true);
-    break;
-  case MainState::LOSE:
-    stepResult(now, false);
-    break;
-  case MainState::END:
-    stepEnd(now);
-    break;
+  const MainState next = stepState(now);
+  if (next != s_state) {
+    s_state = next;
+    enterState(next, now);
   }
 
-  // FB: Dan mag game niet blokkerend zijn. Misschien als requirement en misschien de main loop timen en als de time te groot
-  //     dan aangeven in een WARNING en bij helegrote timings problemen, misschien zelfs een state ERROR erbij maken.
+  const uint32_t webStart = millis();
   s_server.handleClient();
+
+  if (s_loopMonitor.record(now, webStart, millis())) {
+    Serial.printf_P(PSTR("WARNING: loop took %u ms, of which the web server %u ms\n"), (unsigned)s_loopMonitor.loopMs(),
+                    (unsigned)s_loopMonitor.webMs());
+  }
 }
 
 /* END OF FILE */

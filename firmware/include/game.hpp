@@ -27,6 +27,7 @@
  *               23-12-2026 (MS): Comments: created and set up when chosen (plan 0003 step 3, ADR 0006).
  *               23-12-2026 (MS): GameInfo: what the dashboard tells about a game (plan 0003 step 5, ADR 0007).
  *               23-12-2026 (MS): GameEntry: a row of the table of games (plan 0003 step 6, ADR 0007).
+ *               23-12-2026 (MS): The requirement that a game does not block (plan 0003 step 8).
  * @todo       :
  */
 #include <Arduino.h>
@@ -66,7 +67,11 @@ struct GameInfo {
  * One game of HackTheBom. It is created when the teacher chooses it (ADR 0006) and lives until the power goes off.
  * Order of the calls: setup() once, right after the creation, start() when the teacher starts the game, then
  * run(now) and check(timeOver) on every iteration of the cooperative loop until check() gives a verdict.
- * No method may block or wait (.claude/rules/concurrency.md).
+ *
+ * Requirement: a game never blocks. Every method does a bounded amount of work and returns; whatever takes time is
+ * spread over the calls of run(now). Guideline: one iteration of loop() stays under 10 ms. main.cpp measures it and
+ * warns on the serial port when one takes more than LoopMonitor::LIMIT_MS (loop_monitor.hpp,
+ * .claude/rules/concurrency.md).
  */
 class Game {
 

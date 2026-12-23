@@ -1,6 +1,6 @@
 # Firmware design: HackTheBom (snapshot of the current code)
 
-Status: current code after plan 0003 step 6 (2026-12-23; game modules, ADR 0005; storage, ADR 0006; the 1.2 baseline
+Status: current code after plan 0003 step 9 (2026-12-23; game modules, ADR 0005; storage, ADR 0006; the 1.2 baseline
 of ADR 0001 was fully migrated by plan 0001). This document records what the firmware does, taken from `firmware/src/main.cpp`, `firmware/include/**/*.h*` and `firmware/src/**/*.cpp`.
 It names the source of every fact; it is not a target design. Update it in the same change that changes a fact it
 records.
@@ -20,7 +20,7 @@ records.
 ## 2. Software structure
 | File | Responsibility |
 |---|---|
-| `src/main.cpp` | `setup()`/`loop()`, the main state machine (`MainState`, one `static` function per state), Wi-Fi access point, web dispatcher, the default access point name, tables of drivers (`s_drivers[]`) and games (`s_games[]`); everything at file scope is `static` with the `s_` prefix, values are `constexpr` constants |
+| `src/main.cpp` | `setup()`/`loop()`, the main state machine (`MainState`; `stepState()` with a `static` step function per state that has work, `enterState()`), Wi-Fi access point, web dispatcher, the default access point name, tables of drivers (`s_drivers[]`) and games (`s_games[]`); everything at file scope is `static` with the `s_` prefix, values are `constexpr` constants |
 | `include/board.h` | pins, display address, bus speeds, serial baud as `constexpr` in `namespace board` (plan 0001 step 3) |
 | `include/driver.h` | `IDriver`: `setup()`, `loop(uint32_t now)`, `reset()`, `sleep()`, `wakeup()`, all returning `uint8_t` (0 = ok) |
 | `include/game.hpp` | `Game`: base class of the game modules (ADR 0005) with overridable defaults: `setup()`, `start()`, `run(now)`, `check(timeOver)`, `handleWeb(server)`, `accessPointName()`, `accessPointPassword()`; `isWon()`/`isLost()` are mandatory. `GameContext`: what all games share. `GameInfo`: what the dashboard tells about a game (address, title, summary, page), one constant `INFO` per game class. `GameEntry`: a row of the table of games. Base of `GameWires` and `GameCode`; `main.cpp` calls the selected one |
@@ -30,11 +30,12 @@ records.
 | `include/buzzer.hpp`, `src/buzzer.cpp` | `Buzzer`: non-blocking (plan 0001 step 4): tick pulses, win tune (57 notes in `PROGMEM`), lose scale, requested beeps; functions `MUTE`, `TICK`, `LOSE`, `WIN` |
 | `include/button.hpp`, `src/button.cpp` | `Button`: debounce by sampling (10 ms period, 5 equal samples), short press on release, long press after 2 s while held (plan 0001 step 7) |
 | `include/games/wire_game.hpp`, `src/games/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of game 1 |
-| `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: owns the `Wires` driver and the password of the bomb (`storage`), beeps and double speed per wire cut, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
+| `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: owns the `Wires` driver and the password of the bomb (`storage`), a beep per wire cut, double speed after a wrong one, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
 | `include/games/game_code.hpp`, `src/games/game_code.cpp` | `GameCode`: game 2 as a `Game` module on `CodeRules`: records the `code` argument of `/` (at most 32 characters), applies it in `run()` with double speed per attempt, fixed Wi-Fi password |
 | `include/games/code_rules.hpp`, `src/games/code_rules.cpp` | `CodeRules` (pure, host-tested in `test/test_code_rules/`): fixed code, attempts and win/lose of game 2, used by `GameCode` |
 | `include/wires.hpp`, `src/wires.cpp` | `Wires`: debounce per wire (20 ms sampling, counter > 128), feeds cuts to `WireGame`, queues `CutEvent`s (CORRECT/WRONG) for `GameWires`; `reset()` starts a game and prints the code |
 | `include/storage.hpp`, `src/storage.cpp` | `storage`: the only code that uses the EEPROM; the header documents the layout; loads and saves the game 1 password |
+| `include/loop_monitor.hpp`, `src/loop_monitor.cpp` | `LoopMonitor` (pure, host-tested in `test/test_loop_monitor/`): finds iterations of `loop()` above 50 ms, at most one warning per 10 s |
 | `include/dashboard.hpp`, `src/dashboard.cpp` | `dashboard`: the pages that belong to no game (ADR 0007): `handleWeb()` for the dashboard and the information page per game, until the choice, and `sendNotFound()` |
 | `include/dashboard_pages.hpp` | `page_head` (shared style), the dashboard, what the information pages share (story, house rules) and `not_found_html` as `PROGMEM` literals; definitions, included by `src/dashboard.cpp` only |
 | `include/games/game_wires_pages.hpp` | pages of game 1 as `PROGMEM` literals: `index_html`, `admin_html`, `code_html`, and its texts for the dashboard (`wires_info_*`); definitions, included by `src/games/game_wires.cpp` only |
@@ -42,7 +43,8 @@ records.
 
 `loop()` order (`main.cpp`): every driver's `loop(now)` in the order timer, buzzer, button; then
 the main state machine, which in `GAME` calls `run(now)` and `check(timeOver)` of the selected game; then
-`s_server.handleClient()`. There are no tasks, timers or interrupts of our own. Time is
+`s_server.handleClient()`. At the end `LoopMonitor` gets the times of the iteration; above 50 ms (guideline: 10 ms) the
+serial port gives a warning with the longest iteration and the part of the web server in it. There are no tasks, timers or interrupts of our own. Time is
 `uint32_t`, the width of `millis()`; drivers compare `now - mark >= interval`, which is wrap-safe (ADR 0004).
 The drivers are `static` globals in `main.cpp` (`s_timer`, `s_buzzer`, `s_button`), except `Wires`, a member of `GameWires` that runs in `GameWires::run()`; `Timer` is header-only, `Buzzer`, `Button` and `Wires` are
 split into `.hpp`/`.cpp`. Drivers do not know each other: `GameWires::run` lets `Wires` sample, takes its cut events and
@@ -53,15 +55,19 @@ power cycle. `s_games[]` holds one row per game: its create function and its `IN
 its constructor: a `GameContext` with the buzzer and the default access point name.
 
 ## 3. Main state machine (`enum class MainState` in `main.cpp`, `s_state`)
+Every iteration `stepState(now)` does the work of the state and returns the next state; only `loop()` changes
+`s_state`. When the state changes, `enterState()` does once what belongs to the new state: display, sound, creating
+the game and switching the access point at `SELECT_TIME`, starting it at `GAME`.
+
 | State | Display | Transition |
 |---|---|---|
-| `SELECT_GAME` | blinking, game number (1 or 2) | short press selects the next game of `s_games[]` (serial `GAME: <0 or 1>`); the open access point with the dashboard is on; long press creates and sets up the chosen game (`chooseGame()`) and switches the access point to it -> `SELECT_TIME`, confirmation beep |
+| `SELECT_GAME` | blinking, game number (1 or 2) | short press selects the next game of `s_games[]` (serial `GAME: <0 or 1>`); the open access point with the dashboard is on; long press -> `SELECT_TIME`; on entering, `chooseGame()` creates and sets up the chosen game and switches the access point to it, confirmation beep |
 | `SELECT_TIME` | blinking, `MM:00` | short press +5 min (modulo 100, default 50); long press -> `READY`, blink off, confirmation beep |
 | `READY` | time | short press starts: countdown, ticking, `start()` of the selected game -> `GAME` |
-| `GAME` | countdown | `run(now)`, then `check(timeOver)` of the selected game: WON -> win tune, `WIN`; LOST -> lose sequence, `LOSE`. The default `check()` puts a loss or time zero before a win in the same iteration |
-| `WIN` | `YEAH` | `s_endEnteredAt = now`, -> `END` |
-| `LOSE` | `LOSE` | `s_endEnteredAt = now`, -> `END` |
-| `END` | unchanged | buzzer muted once, 20 s after the WIN/LOSE transition; stays here until power cycle |
+| `GAME` | countdown | `run(now)`, then `check(timeOver)` of the selected game: WON -> `WIN`; LOST -> `LOSE`. The default `check()` puts a loss or time zero before a win in the same iteration |
+| `WIN` | `YEAH` | win tune starts on entering; the next iteration -> `END` |
+| `LOSE` | `LOSE` | lose sequence starts on entering; the next iteration -> `END` |
+| `END` | unchanged | `s_endEnteredAt = now` on entering; buzzer muted once, 20 s later; stays here until power cycle |
 
 Game 1 (`GameWires`): `start()` draws a fresh wire order (`wires.reset()`, code printed); `run()` turns cut events into
 sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules (`games/wire_game.hpp`):
@@ -102,7 +108,7 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
 - Page of game 2, only while game 2 is selected: `/` serves `index_html_2`; its GET parameter `code` is the defuse
   attempt: `handleWeb` only copies it (at most 32 characters) and sets a flag, `GameCode::run()` applies it while the
   game runs. `/admin` and `/code` give the "not found" page.
-- The pages go out with `send_P`. The default SSID (`s_ssid`, filled at boot) and the game 1 password
+- `/` and `/admin` of the games go out with `send_P`, the other pages are streamed in parts from flash. The default SSID (`s_ssid`, filled at boot) and the game 1 password
   (`GameWires::password`, filled at the choice) are fixed `char` arrays.
 - The pages of the games share one design with the dashboard, animated with CSS and inline SVG, without scripts; they stop moving when the browser asks
   for reduced motion. The three pages of game 1 are 11.5 KB together; `/` shows the bomb as an SVG. The page of game 2
@@ -120,7 +126,8 @@ Boot line with the firmware version (`FIRMWARE_VERSION` in `main.cpp`), "Setup <
 game is chosen: for game 1 `Code: XXXX` (replaced at the start) and "Setup Wires Ready!", then SSID and password of that game, access point IP and channel; at game start:
 `Code: XXXX` (game 1 only), SSID and password, `GAME: n` (1 or 2); while game 1 runs, once per
 wire: `Wire cut detected: n, correct|wrong`; `webDefusingCode: <code>` per request to `/` while game 2 runs. Failures: "EEPROM commit failed!", "Driver setup failed!", "Access
-point failed!", "Page without two placeholders sent as it is!".
+point failed!", "WARNING: loop took <n> ms, of which the web server <m> ms" (more than 50 ms, at most once per 10 s, with the
+longest since the previous warning), "Page without two placeholders sent as it is!".
 
 ## 7. Known deviations from the rules
 None left from the 1.2 baseline (ADR 0001): plan 0001 migrated every part (2026-12-22). Accepted by the owner
@@ -128,11 +135,12 @@ as non-identical to 1.2: the switch over `MainState` has no `default` (an invali
 `enum class`); an EEPROM password byte outside 0..9 reads as one digit (section 5). Time marks are 0 when "not started" in `Buzzer` and `Wires`, which coincides with a real
 time for one millisecond every 49.7 days (one period of delay at most; not player-visible).
 Plan 0002 changed what the player or teacher can notice on purpose; the list is in
-`docs/plans/0002-game-modules.md`, "Game behaviour and the manual".
+`docs/plans/0002-game-modules.md`, "Game behaviour and the manual". The same section of
+`docs/plans/0003-dashboard-and-game-ownership.md` lists the changes of plan 0003.
 
 ## 8. How to add a game
 A game is a module: a `Game` subclass (`include/game.hpp`) in its own files. The selection, time, countdown, win/lose
-display and sounds, access point and "not found" page come from `main.cpp` and `dashboard` and need no change. A game is new game design with new
+display and sounds, access point, dashboard and "not found" page come from `main.cpp` and `dashboard` and need no change. A game is new game design with new
 pages: it starts with a plan (`/next-plan`) and the owner's decisions (`.claude/rules/game-and-web.md`).
 
 1. Rules: a pure class `include/games/<rules>.hpp` + `src/games/<rules>.cpp` without `Arduino.h` (example:
@@ -170,5 +178,6 @@ const GameInfo GameExample::INFO = {example_info_uri, example_info_title, exampl
    there and act in `run()`. Match pages with `web_page::isUri(server, PSTR("/..."))` (comparing with `F()` makes a
    temporary `String`); `web_page::sendPageWithTwoFields` fills in two fields. Bound every client input (`strlcpy`)
    and mark the `server.arg()` line `// DYN-ALLOC-OK: <reason>`. Build without warnings, run
-   `pio test -d firmware -e native`. Report the footprint against `docs/BASELINE.md`,
+   `pio test -d firmware -e native`. A game never blocks: play it with the serial monitor open and explain every
+   "WARNING: loop took": the choice of a game or a page to a slow client can be the cause, `run()` may not. Report the footprint against `docs/BASELINE.md`,
    update sections 2 to 4 and 6 of this document, and list what the teacher manual must say.

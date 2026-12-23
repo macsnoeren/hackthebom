@@ -84,3 +84,16 @@ tests passing. Versus the baseline of 2026-12-22: +24 B RAM, -226888 B flash.
 The page of game 2 got the design of game 1 with a large code field (10166 to 5111 characters); the text under
 Dismantling of game 1 was rewritten before (+16 B): RAM 29364 B (+0), flash 330343 B (-5040 B, 34.5 %), `firmware.bin`
 334496 B. Clean build, 0 warnings, 38 host tests passing. Versus the baseline of 2026-12-22: +24 B RAM, -231912 B flash.
+
+## Delta of plan 0003, dashboard and games that own what they use (2026-12-23)
+Clean build at the end of plan 0003 step 9, 0 warnings, 48 host tests passing. The budget of the plan was +128 B RAM and
++12 KiB flash, against its own reference (RAM 29360 B, flash 329423 B, before step 1).
+
+| Measure | Used | Versus the reference of plan 0003 | Versus the baseline of 2026-12-22 |
+|---|---|---|---|
+| RAM (`.data` + `.bss`, as `pio run` reports) | 29392 B | +32 B | +52 B |
+| Flash (as `pio run` reports) | 337331 B (35.2 %) | +7908 B | -224924 B |
+| `firmware.bin` | 341488 B | | -224912 B |
+
+Most of the flash is the text and style of the dashboard, the information pages and the "not found" page. The 512 B copy
+of the EEPROM is no longer kept on the heap. The free heap is not measured yet (plan 0003 step 10).

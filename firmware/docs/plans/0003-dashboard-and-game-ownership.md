@@ -126,14 +126,24 @@ Every step: build without warnings, host tests, `clang-format` on changed lines,
     before the choice, after it and during the game, for both games, as in ADR 0007; web server started once, access point set
     twice. Reviewer: no errors; one outdated text and two comments corrected. For step 8: a request that is waiting at the
     moment of the choice can hold the loop for some seconds (the core waits for a client that is gone), before the countdown.
-- [ ] 7. Tidier state machine — files: `main.cpp` (every step function returns the next state; what happens on entering a
+- [x] 7. Tidier state machine — files: `main.cpp` (every step function returns the next state; what happens on entering a
   state stands in one function; the commented-out test block in `setup()` removed) — same states and transitions —
   verify: transition table of `DESIGN.md` section 3 checked line by line by the reviewer.
-- [ ] 8. Warning for a slow loop — files: new `loop_monitor.*` (pure), `test_loop_monitor/`, `platformio.ini`, `main.cpp`;
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29368 B (+0), flash 337095 B (+128; the sparks of
+    game 2 took +32 before this step). Reviewer: no errors, texts made precise. Old and new `main.cpp` run side
+    by side on the PC with simulated drivers (not kept as a test): 1500 random games give the same calls in the same order;
+    only `YEAH` and `LOSE` appear one loop iteration earlier.
+- [x] 8. Warning for a slow loop — files: new `loop_monitor.*` (pure), `test_loop_monitor/`, `platformio.ini`, `main.cpp`;
   `game.hpp` states the requirement that a game does not block — verify: host tests: below, at and above the limit, at
   most one warning per 10 s, `millis()` wrap.
-- [ ] 9. Documents — files: `DESIGN.md` (sections 2 to 6 and "How to add a game"), `BASELINE.md`, a list of the rule texts
+  - 2026-12-23: done. 0 warnings, 48 host tests pass (10 new); RAM 29392 B (+24), flash 337331 B (+236). A slow iteration
+    within 10 s after a warning is not lost: the longest one gives the next warning. All `FB:` comments are settled. Reviewer: code
+    correct; the test of the wrap was too weak and was made stricter.
+- [x] 9. Documents — files: `DESIGN.md` (sections 2 to 6 and "How to add a game"), `BASELINE.md`, a list of the rule texts
   for the owner (also `memory.md`, EEPROM: the layout is documented in `storage.hpp`) — verify: reviewer checks the documents against the code; no `FB:` left in `main.cpp`.
+  - 2026-12-23: done. Clean build: RAM 29392 B, flash 337331 B, together +32 B and +7908 B for the plan, within the budget. The
+    texts for the owner are in `0003-rule-texts.md` (completed after the review). Outside the scope of this plan, for the owner to decide: `flasher/README.md`
+    says that the bomb makes its password at the next start and prints it at every start; both now happen when game 1 is chosen.
 - [ ] 10. Bench test by the owner — files: none — acceptance: dashboard on a phone without a password; network changes at
   the choice and the phone connects with the sticker of game 1, also when
   the teacher was still connected to the open network with another device (one client at a time); **the password is still
