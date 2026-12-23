@@ -38,6 +38,7 @@ Decided by the owner on 2026-12-23:
 - `/code` shows only the hash; algorithm and construction are in the manual.
 - The manual says how the bomb calculates the hash, without working hashcat or John commands: those give too much away.
 - Built after plan 0003 is done.
+- Plan approved on 2026-12-23, with the footprint budget below.
 - "The manual" for the players is the website (`htdocs/`), chapter on the admin page. The teacher manual is the owner's.
 - The website manual shows a worked example with its hash (`388D` on `HTB-1234567`).
 - The website named the network `EscapeRoomBomb` without a password; corrected to `HTB-<number>` with the password of the
