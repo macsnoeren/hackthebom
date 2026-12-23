@@ -244,6 +244,17 @@
 <li><strong>Security settings</strong>: Change the Wi-Fi password and set other security measures.</li>
 </ul>
 
+<h3>The 'hash code' option</h3>
+<p>Among the security settings you will also find the <strong>hash code</strong> option. When it is off, the bomb simply shows the dismantling code in readable form. Convenient for you, and also for everyone looking over your shoulder. When it is on, the bomb only shows a hash of the code: a fingerprint from which you cannot read the code itself.</p>
+<p>This is how the bomb calculates the hash:</p>
+<ol>
+<li><strong>The code</strong>: The bomb starts with the dismantling code: four hexadecimal characters, in upper case.</li>
+<li><strong>The salt</strong>: Directly after it, the bomb adds the number from the name of its network, without a space or a hyphen. Such an addition is called a salt. The number is different for every bomb, so the same code gives a different hash on another bomb.</li>
+<li><strong>The hash</strong>: The bomb calculates the SHA-256 of that text. The result consists of 64 hexadecimal characters, in lower case.</li>
+</ol>
+<p>An example: on the bomb with the network <code>HTB-1234567</code>, the code <code>388D</code> first becomes the text <code>388D1234567</code>. Its hash is <code>792e83a2755f3b99027a7f05f3bc9382854f0f7d803b466a143f7471b8cb5d9f</code>.</p>
+<p>The bomb picks a new code at every start, and a new hash goes with it. You cannot calculate back from the hash to the code. At most you could try all the codes one by one, but who has time for that while the clock is ticking?</p>
+
 <div class="hazard">
 <h3>Securing the admin page</h3>
 <p>It is essential to secure the admin page, especially when the bomb goes live. We know that you are reading this and thinking: I will do that later. So did Erik. This is how you do it:</p>

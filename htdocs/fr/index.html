@@ -244,6 +244,17 @@
 <li><strong>Réglages de sécurité</strong> : Changez le mot de passe Wi-Fi et définissez d'autres mesures de sécurité.</li>
 </ul>
 
+<h3>L'option « hash code »</h3>
+<p>Parmi les réglages de sécurité, vous trouverez aussi l'option <strong>hash code</strong>. Si elle est désactivée, la bombe affiche simplement le code de désamorçage en clair. Pratique pour vous, et aussi pour tous ceux qui regardent par-dessus votre épaule. Si elle est activée, la bombe n'affiche qu'un hash du code : une empreinte qui ne permet pas de lire le code lui-même.</p>
+<p>Voici comment la bombe calcule le hash :</p>
+<ol>
+<li><strong>Le code</strong> : La bombe part du code de désamorçage : quatre caractères hexadécimaux, en majuscules.</li>
+<li><strong>Le sel</strong> : Juste derrière, elle ajoute le numéro qui figure dans le nom de son réseau, sans espace ni tiret. Un tel ajout s'appelle un sel (« salt » en anglais). Le numéro est différent pour chaque bombe : le même code donne donc un autre hash sur une autre bombe.</li>
+<li><strong>Le hash</strong> : Elle calcule le SHA-256 de ce texte. Le résultat se compose de 64 caractères hexadécimaux, en minuscules.</li>
+</ol>
+<p>Un exemple : sur la bombe dont le réseau s'appelle <code>HTB-1234567</code>, le code <code>388D</code> devient d'abord le texte <code>388D1234567</code>. Son hash est <code>792e83a2755f3b99027a7f05f3bc9382854f0f7d803b466a143f7471b8cb5d9f</code>.</p>
+<p>À chaque démarrage, la bombe choisit un nouveau code, et donc un nouveau hash. Il est impossible de remonter du hash au code par le calcul. Vous pourriez tout au plus essayer tous les codes un par un, mais qui a le temps de faire cela quand le compte à rebours tourne ?</p>
+
 <div class="hazard">
 <h3>Sécuriser la page d'administration</h3>
 <p>Il est essentiel de sécuriser la page d'administration, surtout lorsque la bombe est mise en service. Nous savons que vous lisez ceci en pensant : je le ferai plus tard. Erik le pensait aussi. Voici comment faire :</p>

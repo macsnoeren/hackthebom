@@ -244,6 +244,17 @@
 <li><strong>Sicherheitseinstellungen</strong>: Ändere das WLAN-Passwort und lege weitere Sicherheitsmaßnahmen fest.</li>
 </ul>
 
+<h3>Die Option „hash code“</h3>
+<p>Bei den Sicherheitseinstellungen findest du auch die Option <strong>hash code</strong>. Ist sie ausgeschaltet, zeigt die Bombe den Entschärfungscode einfach lesbar an. Praktisch für dich, und auch für alle, die dir über die Schulter schauen. Ist sie eingeschaltet, zeigt die Bombe nur einen Hash des Codes: einen Fingerabdruck, an dem du den Code selbst nicht ablesen kannst.</p>
+<p>So berechnet die Bombe den Hash:</p>
+<ol>
+<li><strong>Der Code</strong>: Die Bombe beginnt mit dem Entschärfungscode: vier hexadezimale Zeichen, in Großbuchstaben.</li>
+<li><strong>Das Salz</strong>: Direkt dahinter hängt sie die Nummer aus dem Namen ihres Netzwerks an, ohne Leerzeichen oder Bindestrich. So ein Zusatz heißt Salt. Die Nummer ist bei jeder Bombe anders, also ergibt derselbe Code auf einer anderen Bombe einen anderen Hash.</li>
+<li><strong>Der Hash</strong>: Von diesem Text berechnet sie den SHA-256. Das Ergebnis besteht aus 64 hexadezimalen Zeichen, in Kleinbuchstaben.</li>
+</ol>
+<p>Ein Beispiel: Auf der Bombe mit dem Netzwerk <code>HTB-1234567</code> wird aus dem Code <code>388D</code> zuerst der Text <code>388D1234567</code>. Der Hash davon ist <code>792e83a2755f3b99027a7f05f3bc9382854f0f7d803b466a143f7471b8cb5d9f</code>.</p>
+<p>Bei jedem Start wählt die Bombe einen neuen Code, und dazu gehört ein neuer Hash. Vom Hash auf den Code zurückrechnen geht nicht. Du könntest höchstens alle Codes einzeln ausprobieren, aber wer hat dafür schon Zeit, wenn die Uhr läuft?</p>
+
 <div class="hazard">
 <h3>Sicherung der Admin-Seite</h3>
 <p>Es ist unerlässlich, die Admin-Seite zu sichern, vor allem wenn die Bombe live geschaltet wird. Wir wissen, dass du das jetzt liest und denkst: Das mache ich später. Das dachte Erik auch. So geht es:</p>

@@ -244,6 +244,17 @@
 <li><strong>Veiligheidsinstellingen</strong>: Verander het Wi-Fi wachtwoord en stel andere veiligheidsmaatregelen in.</li>
 </ul>
 
+<h3>De optie 'hash code'</h3>
+<p>Bij de veiligheidsinstellingen vind je ook de optie <strong>hash code</strong>. Staat die uit, dan laat de bom de ontmantelingscode gewoon leesbaar zien. Handig voor jou, en ook voor iedereen die over je schouder meekijkt. Staat de optie aan, dan toont de bom alleen een hash van de code: een vingerafdruk waaraan je de code zelf niet kunt aflezen.</p>
+<p>Zo berekent de bom de hash:</p>
+<ol>
+<li><strong>De code</strong>: De bom begint met de ontmantelingscode: vier hexadecimale tekens, met hoofdletters.</li>
+<li><strong>Het zout</strong>: Direct daarachter plakt hij het nummer uit de naam van zijn netwerk, zonder spatie of streepje. Zo'n toevoeging heet een salt. Het nummer is bij elke bom anders, dus dezelfde code geeft op een andere bom een andere hash.</li>
+<li><strong>De hash</strong>: Van die tekst berekent hij de SHA-256. Het resultaat bestaat uit 64 hexadecimale tekens, met kleine letters.</li>
+</ol>
+<p>Een voorbeeld: op de bom met het netwerk <code>HTB-1234567</code> wordt de code <code>388D</code> eerst de tekst <code>388D1234567</code>. De hash daarvan is <code>792e83a2755f3b99027a7f05f3bc9382854f0f7d803b466a143f7471b8cb5d9f</code>.</p>
+<p>Bij elke start kiest de bom een nieuwe code, en daar hoort een nieuwe hash bij. Terugrekenen van de hash naar de code kan niet. Je zou hooguit alle codes één voor één kunnen proberen, maar wie heeft daar nu tijd voor als de klok loopt?</p>
+
 <div class="hazard">
 <h3>Beveiliging van de admin-pagina</h3>
 <p>Het is essentieel om de admin-pagina te beveiligen, vooral wanneer de bom live wordt gezet. We weten dat je dit nu leest en denkt: dat doe ik straks wel. Dat dacht Erik ook. Zo doe je het:</p>
