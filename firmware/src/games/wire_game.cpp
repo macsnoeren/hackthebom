@@ -11,15 +11,16 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : src/wire_game.cpp
+ * @file       : src/games/wire_game.cpp
  * @author     : Maurice Snoeren (MS)
- * @description: Implementation of WireGame, see include/wire_game.hpp.
- * @date       : 22-12-2026
+ * @description: Implementation of WireGame, see include/games/wire_game.hpp.
+ * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code (plan 0001 step 5).
+ *               23-12-2026 (MS): Moved to games/.
  * @todo       :
  */
-#include <wire_game.hpp>
+#include <games/wire_game.hpp>
 
 #include <stdio.h>
 

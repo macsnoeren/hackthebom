@@ -21,13 +21,16 @@
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <buzzer.hpp>
 #include <game.hpp>
 #include <games/code_rules.hpp>
 
-/* Class: GameCode
+/**
+ * @brief Game 2, the web code.
+ *
  * One instance in main.cpp. handleWeb() only records a request; run() applies it, so an attempt counts only while
  * the game runs. Time over and the verdict follow the default Game::check().
  */
@@ -35,27 +38,51 @@ class GameCode : public Game {
 public:
   static constexpr uint8_t WEB_CODE_MAX = 32; ///< Longer codes are cut off; the real code has 4 characters.
 
+  /**
+   * @brief Creates the game on the driver it uses.
+   * @param buzzer The driver of the buzzer.
+   */
   explicit GameCode(Buzzer &buzzer);
 
-  /* No attempts made; a code sent before the start is forgotten. */
+  /** @brief Begins without attempts; a code sent before the start is forgotten. */
   void start() override;
 
-  /* Applies the request recorded since the last iteration, if any: a non-empty code is an attempt and sets the
-     ticking to double speed, also when it is right. Prints the code on the serial port. */
+  /**
+   * @brief Applies the request recorded since the last iteration, if any, and prints its code on the serial port.
+   *
+   * A non-empty code is an attempt and sets the ticking to double speed, also when it is right.
+   * @param now The current millis() value, not used: the drivers keep the time.
+   */
   void run(uint32_t now) override;
 
-  bool isWon() const override;  ///< The right code within the allowed attempts.
-  bool isLost() const override; ///< One attempt too many, even with the right code.
+  /**
+   * @brief Whether the player has won.
+   * @return true at the right code within the allowed attempts.
+   */
+  bool isWon() const override;
 
-  /* The page /; its `code` argument is the defuse attempt. */
+  /**
+   * @brief Whether the player has lost.
+   * @return true at one attempt too many, even with the right code.
+   */
+  bool isLost() const override;
+
+  /**
+   * @brief Answers the page / and records its `code` argument, the defuse attempt, for run().
+   * @param server The web server that holds the request and sends the answer.
+   * @return true when the request was answered.
+   */
   bool handleWeb(ESP8266WebServer &server) override;
 
-  /* The fixed password of game 2: intentional game design (game-and-web.md), the manual describes it. */
+  /**
+   * @brief The fixed password of game 2: intentional game design (game-and-web.md), the manual describes it.
+   * @return The password.
+   */
   const char *accessPointPassword() const override;
 
 private:
-  Buzzer &buzzer;
-  CodeRules rules;
+  Buzzer &buzzer;                 ///< The driver of the buzzer.
+  CodeRules rules;                ///< The rules and the state of the game.
   bool requestPending;            ///< A request to / was recorded and not applied yet.
   char webCode[WEB_CODE_MAX + 1]; ///< The `code` argument of the last request, possibly empty.
 };

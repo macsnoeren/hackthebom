@@ -24,36 +24,56 @@
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, rules taken from main.cpp (plan 0002 step 2).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <stdint.h>
 
-/* Class: CodeRules
+/**
+ * @brief The rules of game 2, the web code.
+ *
  * One instance per device; start() begins a game. No allocation, no Arduino, no output.
  */
 class CodeRules {
 public:
-  /* The defuse code: a fixed value, intentional game design (game-and-web.md); the manual describes it. */
+  /** @brief The defuse code: a fixed value, intentional game design (game-and-web.md); the manual describes it. */
   static constexpr char CODE[] = "BC84";
   static constexpr uint8_t MAX_ATTEMPTS = 3; ///< The last attempt that can still win; the next one loses.
 
+  /** @brief Creates a game without attempts. */
   CodeRules();
 
-  /* Start a game: no attempts made, no code entered. */
+  /** @brief Starts a game: no attempts made, no code entered. */
   void start();
 
-  /* Record the code the player sent and return whether it counted as an attempt. An empty code (or nullptr)
-     does not count and changes nothing. */
+  /**
+   * @brief Records the code the player sent.
+   * @param code The code, NUL-terminated. An empty code or nullptr does not count and changes nothing.
+   * @return true when the code counted as an attempt, right or wrong.
+   */
   bool record(const char *code);
 
-  bool isWin() const;  ///< The last attempt was the right code, within MAX_ATTEMPTS attempts.
-  bool isLose() const; ///< More than MAX_ATTEMPTS attempts.
+  /**
+   * @brief Whether the player has won.
+   * @return true when the last attempt was the right code, within MAX_ATTEMPTS attempts.
+   */
+  bool isWin() const;
 
-  uint8_t attemptCount() const; ///< Attempts this game; stops counting once the game is lost.
+  /**
+   * @brief Whether the player has lost.
+   * @return true after more than MAX_ATTEMPTS attempts.
+   */
+  bool isLose() const;
+
+  /**
+   * @brief Counts the attempts.
+   * @return Attempts this game; stops counting once the game is lost.
+   */
+  uint8_t attemptCount() const;
 
 private:
-  uint8_t attempts;
-  bool matched; ///< The last attempt was the right code.
+  uint8_t attempts; ///< Attempts this game.
+  bool matched;     ///< The last attempt was the right code.
 };
 
 /* END OF FILE */

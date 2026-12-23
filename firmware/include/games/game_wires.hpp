@@ -21,39 +21,65 @@
  * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <buzzer.hpp>
 #include <game.hpp>
 #include <wires.hpp>
 
-/* Class: GameWires
+/**
+ * @brief Game 1, the wires.
+ *
  * One instance in main.cpp. It keeps no state of its own: the state of the game is in the Wires driver. Time over
  * and the verdict follow the default Game::check().
  */
 class GameWires : public Game {
 public:
-  /* `ssid` is shown on /code; the text must stay valid, but may be filled in after construction (setup()). */
+  /**
+   * @brief Creates the game on the drivers it uses.
+   * @param wires The driver of the wires, which also holds the state of this game.
+   * @param buzzer The driver of the buzzer.
+   * @param ssid Shown on /code; the text must stay valid, but may be filled in after construction (setup()).
+   */
   GameWires(Wires &wires, Buzzer &buzzer, const char *ssid);
 
-  /* A fresh wire order and code; the driver prints the code on the serial port. */
+  /** @brief Draws a fresh wire order and code; the driver prints the code on the serial port. */
   void start() override;
 
-  /* Handles the wires cut since the last iteration: a beep per cut, double-speed ticking after a wrong one.
-     Bounded: at most one event per wire per game. */
+  /**
+   * @brief Handles the wires cut since the last iteration: a beep per cut, double-speed ticking after a wrong one.
+   *
+   * Bounded: at most one event per wire per game.
+   * @param now The current millis() value, not used: the drivers keep the time.
+   */
   void run(uint32_t now) override;
 
-  bool isWon() const override;  ///< All wires cut with fewer than two mistakes.
-  bool isLost() const override; ///< The second mistake.
+  /**
+   * @brief Whether the player has won.
+   * @return true when all wires are cut with fewer than two mistakes.
+   */
+  bool isWon() const override;
 
-  /* The pages /, /admin (links to /code) and /code (the wire code). No authentication, by design
-     (game-and-web.md). */
+  /**
+   * @brief Whether the player has lost.
+   * @return true at the second mistake.
+   */
+  bool isLost() const override;
+
+  /**
+   * @brief Answers the pages /, /admin (links to /code) and /code (the wire code).
+   *
+   * No authentication, by design (game-and-web.md).
+   * @param server The web server that holds the request and sends the answer.
+   * @return true when the request was answered.
+   */
   bool handleWeb(ESP8266WebServer &server) override;
 
 private:
-  Wires &wires;
-  Buzzer &buzzer;
-  const char *ssid;
+  Wires &wires;     ///< The driver of the wires, with the state of this game.
+  Buzzer &buzzer;   ///< The driver of the buzzer.
+  const char *ssid; ///< Shown on /code.
 };
 
 /* END OF FILE */

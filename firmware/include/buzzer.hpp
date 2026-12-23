@@ -30,12 +30,15 @@
  *               22-12-2026 (MS): Wire beeps are requested by main.cpp with the WIRE_* constants (plan 0001 step 6).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
  *               23-12-2026 (MS): Comment: wire beeps are requested by GameWires (plan 0002 step 6).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <board.h>
 #include <driver.h>
 
-/* Class: Buzzer
+/**
+ * @brief Driver of the passive buzzer: ticking, win tune, lose scale and requested beeps.
+ *
  * Owns the buzzer pin. Call setup() once, loop(now) on every iteration; the other methods only record what to
  * play, loop() produces the sound. Only the main loop calls this class (no ISR use).
  */
@@ -49,41 +52,109 @@ public:
   static constexpr uint32_t WIRE_WRONG_HZ = 500;          ///< Beep for a wrongly cut wire.
   static constexpr uint16_t WIRE_BEEP_MS = 100;           ///< On and off time of a wire beep.
 
+  /** @brief Creates a silent driver; the pin is not touched before setup(). */
   Buzzer();
 
+  /**
+   * @brief Configures the buzzer pin.
+   * @return Always 0.
+   */
   uint8_t setup() override;
+
+  /**
+   * @brief Plays: one step of the requested beep or else of the current function.
+   * @param now The current millis() value.
+   * @return Always 0.
+   */
   uint8_t loop(uint32_t now) override;
+
+  /**
+   * @brief Intentionally empty: the game selects a function through startTicking(), startWin(), startLose() or mute().
+   * @return Always 0.
+   */
   uint8_t reset() override;
+
+  /**
+   * @brief Intentionally empty: no low-power mode on this board.
+   * @return Always 0.
+   */
   uint8_t sleep() override;
+
+  /**
+   * @brief Intentionally empty: see sleep().
+   * @return Always 0.
+   */
   uint8_t wakeup() override;
 
-  /* Start the ticking of the bomb with the given period in ms (0 selects the default). The running tick timer
-     is kept, so a change of period takes effect at the next tick; the pulses restart with the low tone. */
+  /**
+   * @brief Starts the ticking of the bomb.
+   *
+   * The running tick timer is kept, so a change of period takes effect at the next tick; the pulses restart with the
+   * low tone.
+   * @param periodMs Time between two ticks in ms; 0 selects the default.
+   */
   void startTicking(uint16_t periodMs = DEFAULT_TICK_PERIOD_MS);
-  /* Play the win tune, repeating; the first note follows the last tick by at most 200 ms. */
+
+  /** @brief Plays the win tune, repeating; the first note follows the last tick by at most 200 ms. */
   void startWin();
-  /* Play the lose scale, repeating. */
+
+  /** @brief Plays the lose scale, repeating. */
   void startLose();
-  /* Stop every sound. */
+
+  /** @brief Stops every sound. */
   void mute();
 
-  /* Request one beep: `onMs` of sound at `frequencyHz` (0 selects the default), then `offMs` of silence. Played by
-     loop() from the next iteration on; the current function pauses meanwhile and continues afterwards. A later request
-     replaces a beep that is still playing. */
+  /**
+   * @brief Requests one beep, played by loop() from the next iteration on.
+   *
+   * The current function pauses meanwhile and continues afterwards. A later request replaces a beep that is still
+   * playing.
+   * @param frequencyHz Frequency of the beep in Hz; 0 selects the default.
+   * @param onMs Time with sound in ms.
+   * @param offMs Silence after it in ms.
+   */
   void requestBeep(uint32_t frequencyHz = DEFAULT_BEEP_HZ, uint16_t onMs = DEFAULT_BEEP_MS,
                    uint16_t offMs = DEFAULT_BEEP_MS);
 
 private:
+  /** @brief What is being played. */
   enum class Function : uint8_t { MUTE, TICK, LOSE, WIN };
+
+  /** @brief The part of a tick or note. */
   enum class Phase : uint8_t { WAIT, ON, OFF };
 
-  /* Sound at the given frequency until off() (PWM, 50 % duty). */
+  /**
+   * @brief Switches the sound on until off() (PWM, 50 % duty).
+   * @param frequencyHz Frequency in Hz.
+   */
   void on(uint32_t frequencyHz);
-  /* Silence. */
+
+  /** @brief Switches the sound off. */
   void off();
+
+  /**
+   * @brief Plays the requested beep, if there is one.
+   * @param now The current millis() value.
+   * @return true while the beep has the buzzer, so the current function must wait.
+   */
   bool serviceBeep(uint32_t now);
+
+  /**
+   * @brief One step of the ticking.
+   * @param now The current millis() value.
+   */
   void stepTick(uint32_t now);
+
+  /**
+   * @brief One step of the lose scale.
+   * @param now The current millis() value.
+   */
   void stepLose(uint32_t now);
+
+  /**
+   * @brief One step of the win tune.
+   * @param now The current millis() value.
+   */
   void stepWin(uint32_t now);
 
   // Ordered by size against padding (memory.md).

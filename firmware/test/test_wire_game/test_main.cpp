@@ -20,7 +20,7 @@
  * @todo       :
  */
 #include <unity.h>
-#include <wire_game.hpp>
+#include <games/wire_game.hpp>
 
 #include <stdio.h>
 #include <string.h>

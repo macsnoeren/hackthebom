@@ -21,19 +21,22 @@
  * @date       : 23-12-2026
  * @version    : 1.2
  * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 1, ADR 0005).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <Arduino.h>
 #include <ESP8266WebServer.h>
 
-/// The verdict of a running game, see Game::check().
+/** @brief The verdict of a running game, see Game::check(). */
 enum class GameStatus : uint8_t {
   RUNNING, ///< Not decided yet.
   WON,     ///< The bomb was defused.
   LOST,    ///< The bomb went off.
 };
 
-/* Base class: Game
+/**
+ * @brief The base class of every game.
+ *
  * One game of HackTheBom. Order of the calls: setup() once at boot, start() when the teacher starts the game,
  * then run(now) and check(timeOver) on every iteration of the cooperative loop until check() gives a verdict.
  * No method may block or wait (.claude/rules/concurrency.md).
@@ -41,25 +44,32 @@ enum class GameStatus : uint8_t {
 class Game {
 
 public:
-  /* Prepares the game once at boot, after the drivers are set up. Default: nothing to prepare. */
+  /** @brief Prepares the game once at boot, after the drivers are set up. Default: nothing to prepare. */
   virtual void setup()
   {
   }
 
-  /* Begins the game: clears what is left of earlier input. Default: nothing to clear. */
+  /** @brief Begins the game: clears what is left of earlier input. Default: nothing to clear. */
   virtual void start()
   {
   }
 
-  /* Does one bounded unit of the game's work, with the current millis() value `now` (32 bits, compare
-     `now - start >= interval`, ADR 0004). Called only while the game runs. Default: no work. */
+  /**
+   * @brief Does one bounded unit of the game's work. Called only while the game runs. Default: no work.
+   * @param now The current millis() value: 32 bits, compare `now - start >= interval` (ADR 0004).
+   */
   virtual void run(uint32_t now)
   {
     (void)now;
   }
 
-  /* Decides whether the game is over; `timeOver` is true when the countdown has reached 00:00. Default: a loss
-     or time over goes before a win in the same iteration. A game with other rules overrides this. */
+  /**
+   * @brief Decides whether the game is over; main.cpp goes to WIN or LOSE on the answer.
+   *
+   * Default: a loss or time over goes before a win in the same iteration. A game with other rules overrides this.
+   * @param timeOver true when the countdown has reached 00:00.
+   * @return RUNNING while the game is not decided, otherwise WON or LOST.
+   */
   virtual GameStatus check(bool timeOver)
   {
     if (timeOver || isLost()) {
@@ -68,21 +78,36 @@ public:
     return isWon() ? GameStatus::WON : GameStatus::RUNNING;
   }
 
-  /* The game's own rules: has the player won, or lost? The time is not considered here, see check(). */
+  /**
+   * @brief The game's own rule for winning; the time is not considered here, see check().
+   * @return true when the player has won.
+   */
   virtual bool isWon() const = 0;
+
+  /**
+   * @brief The game's own rule for losing; the time is not considered here, see check().
+   * @return true when the player has lost.
+   */
   virtual bool isLost() const = 0;
 
-  /* Answers the current web request when its URI belongs to this game and returns true; returns false without
-     answering otherwise. Called from the moment the game is chosen, also when it is not running: record the input
-     here and act on it in run(). Default: the game has no pages. */
+  /**
+   * @brief Answers the current web request when its URI belongs to this game. Default: the game has no pages.
+   *
+   * Called from the moment the game is chosen, also when it is not running: record the input here and act on it in
+   * run().
+   * @param server The web server that holds the request and sends the answer.
+   * @return true when the request was answered; false, without an answer, when the URI is not of this game.
+   */
   virtual bool handleWeb(ESP8266WebServer &server)
   {
     (void)server;
     return false;
   }
 
-  /* The access point password of this game, used from the moment the game is chosen. Default: nullptr, the password
-     of the device. */
+  /**
+   * @brief The access point password of this game, used from the moment the game is chosen.
+   * @return The password, or nullptr (the default) for the password of the device.
+   */
   virtual const char *accessPointPassword() const
   {
     return nullptr;

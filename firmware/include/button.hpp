@@ -19,7 +19,7 @@
  *               depends on the loop speed. A short press is reported once when the button is released, unless
  *               the press lasted 2 s or longer; a long press is reported once after 2 s while the button is
  *               still held. Both are one-shot: isPressed() and isLongPressed() clear what they report.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -27,12 +27,15 @@
  *               22-12-2026 (MS): Button pin taken from board.h (plan 0001 step 3).
  *               22-12-2026 (MS): Rewritten on millis-based sampling, split into .hpp/.cpp (plan 0001 step 7).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <board.h>
 #include <driver.h>
 
-/* Class: Button
+/**
+ * @brief Driver of the push button: debounce, short press and long press.
+ *
  * Call setup() once at boot and loop(now) on every iteration; then poll isPressed() and isLongPressed().
  * Only the main loop calls this class.
  */
@@ -42,25 +45,69 @@ public:
   static constexpr uint8_t STABLE_SAMPLES = 5;    ///< Equal samples before a level change is accepted (50 ms).
   static constexpr uint16_t LONG_PRESS_MS = 2000; ///< Held this long: long press instead of short press.
 
+  /** @brief Creates the driver with the button released; the pin is not touched before setup(). */
   Button();
 
+  /**
+   * @brief Configures the button pin.
+   * @return Always 0.
+   */
   uint8_t setup() override;
+
+  /**
+   * @brief Takes one sample when SAMPLE_PERIOD_MS has passed, then steps the press state machine.
+   * @param now The current millis() value.
+   * @return Always 0.
+   */
   uint8_t loop(uint32_t now) override;
+
+  /**
+   * @brief Forgets a press in progress and the presses that were not read yet.
+   * @return Always 0.
+   */
   uint8_t reset() override;
+
+  /**
+   * @brief Intentionally empty: nothing to power down.
+   * @return Always 0.
+   */
   uint8_t sleep() override;
+
+  /**
+   * @brief Intentionally empty: see sleep().
+   * @return Always 0.
+   */
   uint8_t wakeup() override;
 
-  /* True once per short press, reported at release; false while the button is held. */
+  /**
+   * @brief Reads and clears a short press.
+   * @return true once per short press, reported at release; false while the button is held.
+   */
   bool isPressed();
-  /* True once per long press, reported while the button is still held after LONG_PRESS_MS. */
+
+  /**
+   * @brief Reads and clears a long press.
+   * @return true once per long press, reported while the button is still held after LONG_PRESS_MS.
+   */
   bool isLongPressed();
 
 private:
-  /* The debounced press in progress. */
+  /** @brief The debounced press in progress. */
   enum class State : uint8_t { RELEASED, PRESSED, LONG_PRESSED };
 
+  /**
+   * @brief Reads the pin.
+   * @return true when the button is pressed at this moment, not debounced.
+   */
   bool readRaw() const;
+
+  /** @brief Debounce: accepts a level after STABLE_SAMPLES equal samples in a row. */
   void sample();
+
+  /**
+   * @brief Steps the press state machine on the debounced level: tells short presses from long ones.
+   * @param now The current millis() value.
+   */
   void stepPress(uint32_t now);
 
   uint32_t sampleTimer; ///< Time of the last sample.

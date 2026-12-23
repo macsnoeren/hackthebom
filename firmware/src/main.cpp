@@ -54,6 +54,8 @@
  *               23-12-2026 (MS): One GAME state on the table of game modules, one web dispatcher; the game code
  *                                and the game 2 values moved to src/games/ (plan 0002 step 6, ADR 0005).
  *               23-12-2026 (MS): Access point and web server start when the game is chosen, not at boot.
+ *               23-12-2026 (MS): Doxygen comments, state machine documented, web section before setup (no forward
+ *                                declarations), firmware version in the boot line.
  * @todo       :
  */
 #include <Arduino.h>
@@ -75,25 +77,34 @@
 // Fixed values
 // ---------------------------------------------------------------------------------------------------------------
 
+// Printed on the serial port at boot. Keep it equal to the version in the header of this file, which the release
+// workflow reads; the workflow adds a run number that the firmware does not know.
+static const char FIRMWARE_VERSION[] PROGMEM = "1.3";
+
 // Access point identity: SSID "HTB-<chip id>" and the 20-digit game 1 password from EEPROM (docs/DESIGN.md
 // section 5). Filled once in setup(); both are printed on the serial port by design (game-and-web.md).
 constexpr uint8_t SSID_MAX = 15; // "HTB-" and up to 10 decimal digits of the 32-bit chip id
+
+// FB: Het wachtwoord hoort volgens mij bij game 1 op deze manier
 constexpr uint8_t PASSWORD_DIGITS = 20;
 constexpr uint8_t PASSWORD_DIGIT_RANGE = 10; // a digit 0..9
-constexpr uint8_t ACCESS_POINT_HIDDEN = 0;
+
+constexpr bool ACCESS_POINT_HIDDEN = false;     // the SSID is broadcast: everybody sees the network
 constexpr uint8_t ACCESS_POINT_MAX_CLIENTS = 1; // one client allowed, by design
 constexpr uint8_t CHANNEL_MIN = 1;
 constexpr uint8_t CHANNEL_MAX_EXCLUSIVE = 13; // random(1, 13): channel 1..12
+
+// FB: Standaard is een web server goed! Bij het begin misschien goed om een landingspage/dashboard te maken. Access point zonder wachtwoord.
 constexpr uint16_t WEB_SERVER_PORT = 80;
 
 // EEPROM layout (docs/DESIGN.md section 5): marker byte, then one password digit per byte.
+// FB: Graag eeprom zaken in een librarie onderbrengen waarbij in de library ook de documentatie staat en niet afhankelijk is van DESIGN
 constexpr uint16_t EEPROM_SIZE = 512;
 constexpr uint8_t EEPROM_MARKER = 0x55;
 constexpr uint8_t EEPROM_MARKER_ADDRESS = 0;
 constexpr uint8_t EEPROM_PASSWORD_ADDRESS = 1;
 
-// Game selection and time selection, as the teacher makes them with the button.
-constexpr uint8_t MAX_GAMES = Timer::MAX_DIGIT; // the display shows the game number as one digit
+// Time selection, as the teacher makes it with the button.
 constexpr uint8_t DEFAULT_MINUTES = 50;
 constexpr uint8_t MINUTES_STEP = 5;
 constexpr uint8_t MINUTES_MODULO = 100; // 95 + 5 wraps to 0
@@ -115,8 +126,17 @@ constexpr uint8_t DECIMAL_INT_CHARS = 12; // "-2147483648" and NUL
 // State
 // ---------------------------------------------------------------------------------------------------------------
 
-/* The main state machine. The teacher selects the game and the time, starts the game, and the device ends in
-   END until it is power cycled (docs/DESIGN.md section 3). */
+/**
+ * @brief The states of the main state machine; loop() calls one step function per state.
+ *
+ *     SELECT_GAME --long press--> SELECT_TIME --long press--> READY --short press--> GAME
+ *     GAME --Game::check() is WON---> WIN ---> END
+ *     GAME --Game::check() is LOST--> LOSE --> END
+ *
+ * A short press in SELECT_GAME takes the next game, in SELECT_TIME it adds 5 minutes. The long press in SELECT_GAME
+ * also starts the access point and the web server. GAME stays as long as Game::check() is RUNNING. END is final: only
+ * a power cycle starts again. A new state is a plan step (.claude/rules/concurrency.md).
+ */
 enum class MainState : uint8_t {
   SELECT_GAME, ///< The teacher chooses the game (short press for the next one, long press confirms).
   SELECT_TIME, ///< The teacher sets the time (short press +5 minutes, long press confirms).
@@ -130,8 +150,10 @@ enum class MainState : uint8_t {
 static MainState s_state = MainState::SELECT_GAME;
 static uint8_t s_gameSelection = 0; // index in s_games[]; the display shows index + 1
 static uint8_t s_selectedMinutes = DEFAULT_MINUTES;
+
 static uint8_t s_channel = (uint8_t)random(CHANNEL_MIN, CHANNEL_MAX_EXCLUSIVE); // drawn once at boot, as in 1.2
 
+// FB: Dit hieronder hoort bij het spel omdat als de bom aangaat een landingspage/dashboard getoond gaat worden default.
 static char s_ssid[SSID_MAX + 1] = "";
 static char s_password[PASSWORD_DIGITS + 1] = "";
 
@@ -143,256 +165,31 @@ static bool s_endMuted = false;
 static Timer s_timer;
 static Buzzer s_buzzer;
 static Button s_button;
-static Wires s_wires;
+static Wires s_wires; // FB: Deze wordt dus gebruikt door game 1 game_wire en wordt daar gebruikt.
 static IDriver *const s_drivers[] = {&s_timer, &s_buzzer, &s_button, &s_wires};
 
 // The games (ADR 0005), in the order the button selects them. Only the selected one runs and answers web requests.
+// FB: Bij het herschrijven even kijken op welke manier de games de informatie krijgen. Daarnaast wil ik hier een uitzondering maken want ik
+//     wil niet dat als ik 10 games heb al het geheugen helemaal op gebruikt wordt door alle games. Dat gebeurt nu wel. Dat is erg beperkend.
+//     zodoende als een game wordt gekozen, dan pas wordt deze geinstantieerd. Dit is een exceptie die we vast moeten leggen.
 static GameWires s_gameWires(s_wires, s_buzzer, s_ssid);
 static GameCode s_gameCode(s_buzzer);
 static Game *const s_games[] = {&s_gameWires, &s_gameCode};
-constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]);
-static_assert(GAME_COUNT <= MAX_GAMES, "the display shows the game number as one digit");
+constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]); // follows from the table, nothing to configure
+static_assert(GAME_COUNT <= Timer::MAX_DIGIT, "the display shows the game number as one digit");
 
 // DYN-ALLOC-OK: the web server is a core API object, created once at boot.
 static ESP8266WebServer s_server(WEB_SERVER_PORT);
 
 // ---------------------------------------------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------------------------------------------
-
-// Loads the game 1 password from EEPROM, or generates and stores it on the first boot (DESIGN.md section 5).
-static void setupPassword()
-{
-  EEPROM.begin(EEPROM_SIZE);
-  if (EEPROM.read(EEPROM_MARKER_ADDRESS) != EEPROM_MARKER) {
-    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
-      const uint8_t digit = (uint8_t)random(0, PASSWORD_DIGIT_RANGE);
-      s_password[i] = (char)('0' + digit);
-      EEPROM.write(EEPROM_PASSWORD_ADDRESS + i, digit);
-    }
-    EEPROM.write(EEPROM_MARKER_ADDRESS, EEPROM_MARKER);
-    if (!EEPROM.commit()) {
-      Serial.println(F("EEPROM commit failed!"));
-    }
-  } else {
-    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
-      // One digit 0..9 per byte; anything else is folded to a digit.
-      s_password[i] = (char)('0' + (EEPROM.read(EEPROM_PASSWORD_ADDRESS + i) % PASSWORD_DIGIT_RANGE));
-    }
-  }
-  s_password[PASSWORD_DIGITS] = '\0';
-}
-
-// Prints the SSID and the password: by design the teacher reads them on the serial port.
-static void printAccessPoint()
-{
-  Serial.printf_P(PSTR("%s / %s\n"), s_ssid, s_password);
-}
-
-static void handleRequest();
-
-// Starts the access point and the web server for the chosen game, with the password of the game or else that of the
-// device. Called once per power cycle, before the countdown: the core waits (at most 1 s) for the radio to start.
-static void startNetwork(const Game &game)
-{
-  const char *gamePassword = game.accessPointPassword();
-  const char *password = (gamePassword != nullptr) ? gamePassword : s_password;
-  if (!WiFi.softAP(s_ssid, password, s_channel, ACCESS_POINT_HIDDEN, ACCESS_POINT_MAX_CLIENTS)) {
-    Serial.println(F("Access point failed!"));
-  }
-  // DYN-ALLOC-OK: softAPIP().toString() is a core String, once per power cycle.
-  Serial.printf_P(PSTR("AP IP address (channel %d): %s\n"), s_channel, WiFi.softAPIP().toString().c_str());
-
-  // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the games.
-  s_server.onNotFound(handleRequest); // no routes are registered, so this gets every request
-  s_server.begin();                   // DYN-ALLOC-OK: the core allocates the listening socket, once per power cycle.
-}
-
-void setup()
-{
-  Serial.begin(board::SERIAL_BAUD);
-  Serial.println(F("\nStarting HackTheBom Firmware..."));
-
-  // The SSID as firmware 1.2 built it: "HTB-" and the decimal chip id. Always fits (see SSID_MAX).
-  (void)snprintf_P(s_ssid, sizeof(s_ssid), PSTR("HTB-%u"), (unsigned)system_get_chip_id());
-
-  setupPassword();
-
-  for (IDriver *driver : s_drivers) {
-    if (driver->setup() != 0) {
-      Serial.println(F("Driver setup failed!"));
-    }
-  }
-  for (Game *game : s_games) {
-    game->setup();
-  }
-
-  printAccessPoint(); // the access point itself starts when the game is chosen (startNetwork)
-
-  // First state: blinking display with the selected game.
-  s_timer.blink(true);
-  s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
-
-  // Test the buzzer!
-  s_buzzer.requestBeep();
-
-  // TEMPORARY, do not commit: game 1 is chosen at boot, to test the Wi-Fi and the pages on a board without a button.
-  // Does what the long press in stepSelectGame() does; the game itself does not start.
-  //s_gameSelection = 0;
-  //s_timer.showTime(s_selectedMinutes, 0);
-  //s_state = MainState::SELECT_TIME;
-  //startNetwork(*s_games[s_gameSelection]);
-
-  Serial.println(F("Ready."));
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Main state machine: one function per state, called from loop()
-// ---------------------------------------------------------------------------------------------------------------
-
-// SELECT_GAME: short press selects the next game, long press confirms, starts the network of the game and goes to the
-// time selection.
-static void stepSelectGame()
-{
-  if (s_button.isPressed()) {
-    s_gameSelection = (uint8_t)((s_gameSelection + 1) % GAME_COUNT);
-    s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
-    Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection);
-  }
-
-  if (s_button.isLongPressed()) {
-    s_timer.showTime(s_selectedMinutes, 0);
-    s_state = MainState::SELECT_TIME;
-    startNetwork(*s_games[s_gameSelection]);
-    s_buzzer.requestBeep();
-  }
-}
-
-// SELECT_TIME: short press adds 5 minutes (wraps at 100), long press confirms and goes to READY.
-static void stepSelectTime()
-{
-  if (s_button.isPressed()) {
-    s_selectedMinutes = (uint8_t)((s_selectedMinutes + MINUTES_STEP) % MINUTES_MODULO);
-    s_timer.showTime(s_selectedMinutes, 0);
-  }
-
-  if (s_button.isLongPressed()) {
-    s_timer.showTime(s_selectedMinutes, 0);
-    s_state = MainState::READY;
-    s_timer.blink(false);
-    s_buzzer.requestBeep();
-  }
-}
-
-// READY: a short press starts the selected game: countdown and ticking.
-static void stepReady()
-{
-  if (!s_button.isPressed()) {
-    return;
-  }
-
-  s_timer.enterCountdown(s_selectedMinutes);
-  s_buzzer.startTicking();
-  s_games[s_gameSelection]->start();
-
-  printAccessPoint();
-  Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
-  s_state = MainState::GAME;
-}
-
-// GAME: the selected game does its work and gives the verdict; the end sounds are the same for every game.
-static void stepGame(uint32_t now)
-{
-  Game &game = *s_games[s_gameSelection];
-  game.run(now);
-  switch (game.check(s_timer.isTimerZero())) {
-  case GameStatus::RUNNING:
-    break;
-  case GameStatus::WON:
-    s_state = MainState::WIN;
-    s_buzzer.startWin();
-    break;
-  case GameStatus::LOST:
-    s_state = MainState::LOSE;
-    s_buzzer.startLose();
-    break;
-  }
-}
-
-// WIN / LOSE: show the result once, remember the time, go to END.
-static void stepResult(uint32_t now, bool won)
-{
-  if (won) {
-    s_timer.showYeah();
-  } else {
-    s_timer.showLose();
-  }
-  s_endEnteredAt = now;
-  s_state = MainState::END;
-}
-
-// END: mute the buzzer once after END_MUTE_MS; nothing else, the device needs a restart to play again.
-static void stepEnd(uint32_t now)
-{
-  if (!s_endMuted && now - s_endEnteredAt >= END_MUTE_MS) {
-    s_buzzer.mute();
-    s_endMuted = true;
-  }
-}
-
-void loop()
-{
-  const uint32_t now = millis();
-  for (IDriver *driver : s_drivers) {
-    (void)driver->loop(now); // the drivers report nothing but 0
-  }
-
-  switch (s_state) {
-  case MainState::SELECT_GAME:
-    stepSelectGame();
-    break;
-  case MainState::SELECT_TIME:
-    stepSelectTime();
-    break;
-  case MainState::READY:
-    stepReady();
-    break;
-  case MainState::GAME:
-    stepGame(now);
-    break;
-  case MainState::WIN:
-    stepResult(now, true);
-    break;
-  case MainState::LOSE:
-    stepResult(now, false);
-    break;
-  case MainState::END:
-    stepEnd(now);
-    break;
-  }
-
-  s_server.handleClient();
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // Web requests (DESIGN.md section 4). A game records and answers here; it acts in its run().
 // ---------------------------------------------------------------------------------------------------------------
 
-static void handleNotFound();
-
-// The chosen game answers the requests for its own pages, also before the start and after the end; anything else,
-// including the pages of the other games, is the 404.
-static void handleRequest()
-{
-  if (!s_games[s_gameSelection]->handleWeb(s_server)) {
-    handleNotFound();
-  }
-}
-
 /**
- * A page that does not exist: the 404 text of firmware 1.2 (URI, method, arguments), streamed in parts with
- * the length computed first, so nothing is copied into a buffer. At most MAX_404_ARGUMENTS are listed. The
- * request values come from the core as text references and are sent as they are.
+ * @brief Answers a request for a page that does not exist: the 404 text of firmware 1.2 (URI, method, arguments).
+ *
+ * Streamed in parts with the length computed first, so nothing is copied into a buffer. At most MAX_404_ARGUMENTS are
+ * listed. The request values come from the core as text references and are sent as they are.
  */
 static void handleNotFound()
 {
@@ -424,6 +221,276 @@ static void handleNotFound()
     s_server.sendContent(s_server.arg(i).c_str());
     s_server.sendContent_P(NOT_FOUND_NEWLINE);
   }
+}
+
+// FB: Dit is al op zich goed, echter misschien wel de default web pagina onderbrengen in een library
+/**
+ * @brief The dispatcher: gets every web request and lets the chosen game answer.
+ *
+ * The game answers the requests for its own pages, also before the start and after the end; anything else, including
+ * the pages of the other games, is the 404.
+ */
+static void handleRequest()
+{
+  if (!s_games[s_gameSelection]->handleWeb(s_server)) {
+    handleNotFound();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Setup
+// ---------------------------------------------------------------------------------------------------------------
+
+// FB: Dit moet dus naar game 1, waarbij de eeprom in een aparte library zit. Game 1 die slaat informatie hier
+// in op, omdat dit persistent moet zijn als de bom herstart.
+/** @brief Loads the game 1 password from EEPROM, or generates and stores it on the first boot (DESIGN.md section 5). */
+static void setupPassword()
+{
+  EEPROM.begin(EEPROM_SIZE);
+  if (EEPROM.read(EEPROM_MARKER_ADDRESS) != EEPROM_MARKER) {
+    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
+      const uint8_t digit = (uint8_t)random(0, PASSWORD_DIGIT_RANGE);
+      s_password[i] = (char)('0' + digit);
+      EEPROM.write(EEPROM_PASSWORD_ADDRESS + i, digit);
+    }
+    EEPROM.write(EEPROM_MARKER_ADDRESS, EEPROM_MARKER);
+    if (!EEPROM.commit()) {
+      Serial.println(F("EEPROM commit failed!"));
+    }
+  } else {
+    for (uint8_t i = 0; i < PASSWORD_DIGITS; i++) {
+      // One digit 0..9 per byte; anything else is folded to a digit.
+      s_password[i] = (char)('0' + (EEPROM.read(EEPROM_PASSWORD_ADDRESS + i) % PASSWORD_DIGIT_RANGE));
+    }
+  }
+  s_password[PASSWORD_DIGITS] = '\0';
+}
+
+// FB: Als password leeg is wordt er geen wachtwoord ingesteld.
+/** @brief Prints the SSID and the password of the device: by design the teacher reads them on the serial port. */
+static void printAccessPoint()
+{
+  Serial.printf_P(PSTR("%s / %s\n"), s_ssid, s_password);
+}
+
+// FB: Dit is goed en bij het begin dan geen wachtwoord.
+/**
+ * @brief Starts the access point and the web server for the chosen game.
+ *
+ * Called once per power cycle, before the countdown: the core waits (at most 1 s) for the radio to start.
+ * @param game The chosen game; its password is used, or else that of the device.
+ */
+static void startNetwork(const Game &game)
+{
+  const char *gamePassword = game.accessPointPassword();
+  const char *password = (gamePassword != nullptr) ? gamePassword : s_password;
+  if (!WiFi.softAP(s_ssid, password, s_channel, ACCESS_POINT_HIDDEN, ACCESS_POINT_MAX_CLIENTS)) {
+    Serial.println(F("Access point failed!"));
+  }
+  // DYN-ALLOC-OK: softAPIP().toString() is a core String, once per power cycle.
+  Serial.printf_P(PSTR("AP IP address (channel %d): %s\n"), s_channel, WiFi.softAPIP().toString().c_str());
+
+  // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the games.
+  // FB: Misschien ook een kleine leuke not found page in de stijl van de game pagina's.
+  s_server.onNotFound(handleRequest); // no routes are registered, so this gets every request
+  s_server.begin();                   // DYN-ALLOC-OK: the core allocates the listening socket, once per power cycle.
+}
+
+/**
+ * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID and password, the drivers and the games,
+ *        and shows the game selection. The access point starts later, see startNetwork().
+ */
+void setup()
+{
+  Serial.begin(board::SERIAL_BAUD);
+  Serial.print(F("\nStarting HackTheBom Firmware "));
+  Serial.println(FPSTR(FIRMWARE_VERSION));
+
+  // The SSID as firmware 1.2 built it: "HTB-" and the decimal chip id. Always fits (see SSID_MAX).
+  (void)snprintf_P(s_ssid, sizeof(s_ssid), PSTR("HTB-%u"), (unsigned)system_get_chip_id());
+
+  // FB: Dit hoort dus bij game1 (wire) en zal naar de eeprom verplaatst gaan worden setupPassword.
+  setupPassword();
+
+  for (IDriver *driver : s_drivers) {
+    if (driver->setup() != 0) {
+      Serial.println(F("Driver setup failed!"));
+    }
+  }
+
+  // FB: Na selectie zal de game worden geinitialiseerd!
+  for (Game *game : s_games) {
+    game->setup();
+  }
+
+  // FB: Dit is altijd goed en mogelijk moeten we dat in de game ook weer doen.
+  printAccessPoint(); // the access point itself starts when the game is chosen (startNetwork)
+
+  // First state: blinking display with the selected game.
+  s_timer.blink(true);
+  s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
+
+  // Test the buzzer!
+  s_buzzer.requestBeep();
+
+  // TEMPORARY, do not commit: game 1 is chosen at boot, to test the Wi-Fi and the pages on a board without a button.
+  // Does what the long press in stepSelectGame() does; the game itself does not start.
+  //s_gameSelection = 0;
+  //s_timer.showTime(s_selectedMinutes, 0);
+  //s_state = MainState::SELECT_TIME;
+  //startNetwork(*s_games[s_gameSelection]);
+
+  Serial.println(F("Ready."));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Main state machine: one function per state, called from loop()
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * @brief SELECT_GAME: a short press selects the next game; a long press confirms, starts the network of the game and
+ *        goes to SELECT_TIME.
+ */
+static void stepSelectGame()
+{
+  if (s_button.isPressed()) {
+    s_gameSelection = (uint8_t)((s_gameSelection + 1) % GAME_COUNT);
+    s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
+    Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection);
+  }
+
+  if (s_button.isLongPressed()) {
+    s_timer.showTime(s_selectedMinutes, 0);
+    s_state = MainState::SELECT_TIME;
+    startNetwork(*s_games[s_gameSelection]);
+    s_buzzer.requestBeep();
+  }
+}
+
+/** @brief SELECT_TIME: a short press adds 5 minutes (wraps at 100); a long press confirms and goes to READY. */
+static void stepSelectTime()
+{
+  if (s_button.isPressed()) {
+    s_selectedMinutes = (uint8_t)((s_selectedMinutes + MINUTES_STEP) % MINUTES_MODULO);
+    s_timer.showTime(s_selectedMinutes, 0);
+  }
+
+  if (s_button.isLongPressed()) {
+    s_timer.showTime(s_selectedMinutes, 0);
+    s_state = MainState::READY;
+    s_timer.blink(false);
+    s_buzzer.requestBeep();
+  }
+}
+
+/** @brief READY: a short press starts the countdown, the ticking and the selected game, and goes to GAME. */
+static void stepReady()
+{
+  if (!s_button.isPressed()) {
+    return;
+  }
+
+  s_timer.enterCountdown(s_selectedMinutes);
+  s_buzzer.startTicking();
+  s_games[s_gameSelection]->start();
+
+  printAccessPoint();
+  Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
+  s_state = MainState::GAME;
+}
+
+/**
+ * @brief GAME: the selected game does its work and gives the verdict: stay (RUNNING) or go to WIN (WON) or LOSE (LOST).
+ *
+ * The end sounds are the same for every game.
+ * @param now The millis() value of this iteration.
+ */
+static void stepGame(uint32_t now)
+{
+  Game &game = *s_games[s_gameSelection];
+  game.run(now);
+  switch (game.check(s_timer.isTimerZero())) {
+  case GameStatus::RUNNING:
+    break;
+  case GameStatus::WON:
+    s_state = MainState::WIN;
+    s_buzzer.startWin();
+    break;
+  case GameStatus::LOST:
+    s_state = MainState::LOSE;
+    s_buzzer.startLose();
+    break;
+  }
+}
+
+/**
+ * @brief WIN and LOSE: shows the result once, remembers the time and goes to END.
+ * @param now The millis() value of this iteration.
+ * @param won true for WIN, false for LOSE.
+ */
+static void stepResult(uint32_t now, bool won)
+{
+  if (won) {
+    s_timer.showYeah();
+  } else {
+    s_timer.showLose();
+  }
+  s_endEnteredAt = now;
+  s_state = MainState::END;
+}
+
+/**
+ * @brief END: mutes the buzzer once after END_MUTE_MS; nothing else, the device needs a restart to play again.
+ * @param now The millis() value of this iteration.
+ */
+static void stepEnd(uint32_t now)
+{
+  if (!s_endMuted && now - s_endEnteredAt >= END_MUTE_MS) {
+    s_buzzer.mute();
+    s_endMuted = true;
+  }
+}
+
+/**
+ * @brief Arduino loop, one iteration: every driver, then the step of the current state, then the web server.
+ *
+ * Nothing in it may block (.claude/rules/concurrency.md).
+ */
+void loop()
+{
+  const uint32_t now = millis();
+  for (IDriver *driver : s_drivers) {
+    (void)driver->loop(now); // the drivers report nothing but 0
+  }
+
+  // FB: De statemachine wat netter implementeren en bij GAME de game aanroepen en de return waarde checken.
+  switch (s_state) {
+  case MainState::SELECT_GAME:
+    stepSelectGame();
+    break;
+  case MainState::SELECT_TIME:
+    stepSelectTime();
+    break;
+  case MainState::READY:
+    stepReady();
+    break;
+  case MainState::GAME:
+    stepGame(now);
+    break;
+  case MainState::WIN:
+    stepResult(now, true);
+    break;
+  case MainState::LOSE:
+    stepResult(now, false);
+    break;
+  case MainState::END:
+    stepEnd(now);
+    break;
+  }
+
+  // FB: Dan mag game niet blokkerend zijn. Misschien als requirement en misschien de main loop timen en als de time te groot
+  //     dan aangeven in een WARNING en bij helegrote timings problemen, misschien zelfs een state ERROR erbij maken.
+  s_server.handleClient();
 }
 
 /* END OF FILE */

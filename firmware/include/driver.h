@@ -17,46 +17,58 @@
  * @description: The interface of every HackTheBom driver (timer, buzzer, button, wires). main.cpp holds the
  *               drivers in one table, calls setup() once and loop(now) on every iteration of the cooperative
  *               loop; see .claude/rules/concurrency.md and libraries.md.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 1.2
  * @updates    : 24-10-2021: Initial code.
  *               27-03-2026 (MS): Improved code and documentation.
  *               22-12-2026 (MS): Comments: project name, parameter `now`, empty-method rule (plan 0001 step 3).
  *               22-12-2026 (MS): loop(uint32_t now): time in the width of millis() (plan 0001 step 8a, ADR 0004).
  *               22-12-2026 (MS): Formatted in the project style, comments only (plan 0001 step 11).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <inttypes.h>
 
-/* Interface: IDriver
- * The interface that implements the main methods required for a driver.
+/**
+ * @brief The interface that every driver implements.
+ *
+ * A driver implements all five methods. reset(), sleep() and wakeup() may be empty, but then the driver says so in a
+ * comment ("intentionally empty"). Changing this interface is an architecture decision (ADR).
  */
 class IDriver {
 
 public:
-  /* Initialises the hardware of the driver. Called once from setup() at start-up. Returns 0 when successful,
-     otherwise an error number documented by the driver.
-  */
+  /**
+   * @brief Initialises the hardware of the driver. Called once from setup() at start-up.
+   * @return 0 when successful, otherwise an error number documented by the driver.
+   */
   virtual uint8_t setup() = 0;
 
-  /* Does one bounded unit of work. Called on every iteration of the cooperative loop with the current
-     millis() value `now` (32 bits, wraps after 49.7 days: compare `now - start >= interval`, ADR 0004).
-     Must not block or wait: everything that takes time is a state machine driven by `now`.
-     Returns 0 when successful, otherwise an error number documented by the driver.
-  */
+  /**
+   * @brief Does one bounded unit of work. Called on every iteration of the cooperative loop.
+   *
+   * Must not block or wait: everything that takes time is a state machine driven by `now`.
+   * @param now The current millis() value: 32 bits, wraps after 49.7 days, so compare `now - start >= interval`
+   *            (ADR 0004).
+   * @return 0 when successful, otherwise an error number documented by the driver.
+   */
   virtual uint8_t loop(uint32_t now) = 0;
 
-  /* Resets the driver's state without touching the hardware set-up (for example at the start of a game).
-     Returns 0 when successful, otherwise an error number.
-  */
+  /**
+   * @brief Resets the driver's state without touching the hardware set-up (for example at the start of a game).
+   * @return 0 when successful, otherwise an error number.
+   */
   virtual uint8_t reset() = 0;
 
-  /* Puts the driver to sleep, in low power mode where possible. */
+  /**
+   * @brief Puts the driver to sleep, in low power mode where possible.
+   * @return 0 when successful, otherwise an error number.
+   */
   virtual uint8_t sleep() = 0;
 
-  /* Wakes the driver up so it runs again. */
+  /**
+   * @brief Wakes the driver up so it runs again.
+   * @return 0 when successful, otherwise an error number.
+   */
   virtual uint8_t wakeup() = 0;
-
-  /* A driver implements all five methods. reset(), sleep() and wakeup() may be empty, but then the driver says
-     so in a comment ("intentionally empty"). Changing this interface is an architecture decision (ADR). */
 };

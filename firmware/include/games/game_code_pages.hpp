@@ -25,10 +25,12 @@
  *               23-12-2026 (MS): Split off from website.hpp, page text unchanged (plan 0002 step 3, ADR 0005).
  *               23-12-2026 (MS): Picture of the bomb replaced by an SVG.
  *               23-12-2026 (MS): New animated design with a large code field on top, page text unchanged.
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <Arduino.h>
 
+/** @brief The page / of game 2, with the form for the defuse code. */
 extern const char index_html_2[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -26,10 +26,12 @@
  *               23-12-2026 (MS): Picture of the bomb replaced by an SVG.
  *               23-12-2026 (MS): New animated design, page text unchanged. Without indentation: every byte is flash.
  *               23-12-2026 (MS): Text under Dismantling rewritten.
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <Arduino.h>
 
+/** @brief The page / of game 1. */
 extern const char index_html[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,6 +127,7 @@ So if you really have to, go for it. Just do not wait too long: the clock is tic
 </html>
 )rawliteral";
 
+/** @brief The page /admin of game 1, with the link to /code. */
 extern const char admin_html[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -177,6 +180,7 @@ a{color:#fdd835}
 </html>
 )rawliteral";
 
+/** @brief The page /code of game 1; two placeholders: the SSID and the wire code. */
 extern const char code_html[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="en">
 <head>

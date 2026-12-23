@@ -18,7 +18,7 @@
  *               debounces each with an up/down counter (a wire counts as cut after a net 129 "cut" samples, about
  *               2.6 s, as in firmware 1.2), feeds every newly cut wire to the WireGame rules and queues the
  *               result as an event for the game module, which decides what to do with it (sound, game state). The
- *               driver knows no other driver. Game rules: see wire_game.hpp.
+ *               driver knows no other driver. Game rules: see games/wire_game.hpp.
  * @date       : 23-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
@@ -29,53 +29,113 @@
  *                                (plan 0001 step 6, ADR 0003).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
  *               23-12-2026 (MS): Comment: the events go to the game module (plan 0002 step 6).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <board.h>
 #include <driver.h>
-#include <wire_game.hpp>
+#include <games/wire_game.hpp>
 
-/* Class: Wires
+/**
+ * @brief Driver of the five defuse wires.
+ *
  * Call setup() once at boot, reset() at the start of a game, loop(now) on every iteration, then take the cut
  * events with takeCutEvent() until it returns NONE (at most WIRE_COUNT per iteration). Only the main loop
  * calls this class.
  */
 class Wires : public IDriver {
 public:
-  static constexpr uint8_t WIRE_COUNT = WireGame::WIRE_COUNT;
-  static constexpr uint16_t SAMPLE_PERIOD_MS = 20;  ///< Debounce sampling period.
-  static constexpr uint8_t CUT_THRESHOLD = 128;     ///< A wire is cut when its counter exceeds this.
-  static constexpr uint16_t ADC_INTACT_LEVEL = 500; ///< Wire 1 (ADC) reads above this while intact.
+  static constexpr uint8_t WIRE_COUNT = WireGame::WIRE_COUNT; ///< Wires are numbered 1..WIRE_COUNT.
+  static constexpr uint16_t SAMPLE_PERIOD_MS = 20;            ///< Debounce sampling period.
+  static constexpr uint8_t CUT_THRESHOLD = 128;               ///< A wire is cut when its counter exceeds this.
+  static constexpr uint16_t ADC_INTACT_LEVEL = 500;           ///< Wire 1 (ADC) reads above this while intact.
 
-  /* What a newly cut wire meant for the game (WireGame::Cut::IGNORED is never queued). */
+  /** @brief What a newly cut wire meant for the game (WireGame::Cut::IGNORED is never queued). */
   enum class CutEvent : uint8_t { NONE, CORRECT, WRONG };
 
+  /** @brief Creates the driver with all wires intact; the pins are not touched before setup(). */
   Wires();
 
+  /**
+   * @brief Configures the pins of the wires and calls reset().
+   * @return Always 0.
+   */
   uint8_t setup() override;
+
+  /**
+   * @brief Samples the wires every SAMPLE_PERIOD_MS and queues an event for every newly cut wire.
+   * @param now The current millis() value.
+   * @return Always 0.
+   */
   uint8_t loop(uint32_t now) override;
-  /* Start a game: fresh random order and code, debounce counters and event queue cleared. Prints the code
-     on the serial port, as 1.2 did. */
+
+  /**
+   * @brief Starts a game: fresh random order and code, debounce counters and event queue cleared.
+   *
+   * Prints the code on the serial port, as 1.2 did.
+   * @return Always 0.
+   */
   uint8_t reset() override;
+
+  /**
+   * @brief Intentionally empty: no low-power mode on this board.
+   * @return Always 0.
+   */
   uint8_t sleep() override;
+
+  /**
+   * @brief Intentionally empty: see sleep().
+   * @return Always 0.
+   */
   uint8_t wakeup() override;
 
-  /* Take the oldest pending cut event, NONE when there is none. */
+  /**
+   * @brief Takes the oldest pending cut event.
+   * @return The event, NONE when there is none.
+   */
   CutEvent takeCutEvent();
 
-  bool isWin() const;       ///< WireGame::isWin.
-  bool isLose() const;      ///< WireGame::isLose.
-  const char *code() const; ///< The code of this game, WireGame::code.
+  /**
+   * @brief Whether the player has won, see WireGame::isWin().
+   * @return true when all wires are cut with few enough mistakes.
+   */
+  bool isWin() const;
+
+  /**
+   * @brief Whether the player has lost, see WireGame::isLose().
+   * @return true at too many mistakes.
+   */
+  bool isLose() const;
+
+  /**
+   * @brief The code of this game, see WireGame::code().
+   * @return The code, NUL-terminated.
+   */
+  const char *code() const;
 
 private:
+  /**
+   * @brief Reads one wire.
+   * @param wire Number of the wire, 1..WIRE_COUNT.
+   * @return true when the wire is intact at this moment, not debounced.
+   */
   bool isWireIntact(uint8_t wire) const;
+
+  /** @brief Takes one sample of every wire into its debounce counter. */
   void sampleWires();
+
+  /** @brief Feeds every wire whose counter exceeds CUT_THRESHOLD to the rules and queues the result. */
   void detectCuts();
+
+  /**
+   * @brief Adds an event to the queue.
+   * @param event The event, CORRECT or WRONG.
+   */
   void queueEvent(CutEvent event);
 
-  uint32_t timer; ///< Time of the last sampling step.
-  WireGame game;
+  uint32_t timer;               ///< Time of the last sampling step.
+  WireGame game;                ///< The rules and the state of the game.
   uint8_t counters[WIRE_COUNT]; ///< Debounce counter per wire, index = wire - 1.
   CutEvent events[WIRE_COUNT];  ///< Pending events, oldest first; at most one per wire per game.
-  uint8_t eventCount;
+  uint8_t eventCount;           ///< Number of pending events.
 };

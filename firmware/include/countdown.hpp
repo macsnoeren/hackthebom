@@ -18,14 +18,17 @@
  *               one second per tick(), stop at 00:00. Pure logic without Arduino, host-tested in
  *               test/test_countdown/. The Timer driver decides when a second has passed and what the display
  *               shows.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code, logic taken from timer.hpp of firmware 1.2 (plan 0001 step 8).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <stdint.h>
 
-/* Class: Countdown
+/**
+ * @brief The minutes:seconds arithmetic of the bomb timer.
+ *
  * A fresh object stands at 00:00 (isZero() is true). start() sets the minutes, tick() counts one second down
  * and stays at 00:00 once reached. No allocation, no Arduino, no output.
  */
@@ -34,19 +37,37 @@ public:
   static constexpr uint8_t MAX_MINUTES = 99;        ///< The display has two digits for the minutes.
   static constexpr uint8_t SECONDS_PER_MINUTE = 60; ///< A borrowed minute gives 59 seconds.
 
+  /** @brief Creates a countdown that stands at 00:00. */
   Countdown();
 
-  /* Start at `minutes`:00; more than MAX_MINUTES is clamped to MAX_MINUTES. */
+  /**
+   * @brief Starts at `minutes`:00.
+   * @param minutes Minutes to count down; more than MAX_MINUTES is clamped to MAX_MINUTES.
+   */
   void start(uint8_t minutes);
 
-  /* Count one second down; at 00:00 nothing changes. */
+  /** @brief Counts one second down; at 00:00 nothing changes. */
   void tick();
 
-  bool isZero() const;     ///< At 00:00.
-  uint8_t minutes() const; ///< Minutes left, 0..MAX_MINUTES.
-  uint8_t seconds() const; ///< Seconds left in the current minute, 0..59.
+  /**
+   * @brief Whether the time is over.
+   * @return true at 00:00.
+   */
+  bool isZero() const;
+
+  /**
+   * @brief The minutes on the display.
+   * @return Minutes left, 0..MAX_MINUTES.
+   */
+  uint8_t minutes() const;
+
+  /**
+   * @brief The seconds on the display.
+   * @return Seconds left in the current minute, 0..59.
+   */
+  uint8_t seconds() const;
 
 private:
-  uint8_t minutesLeft;
-  uint8_t secondsLeft;
+  uint8_t minutesLeft; ///< Minutes left.
+  uint8_t secondsLeft; ///< Seconds left in the current minute.
 };

@@ -19,7 +19,7 @@
  *               time, YEAH, LOSE) are requested by main.cpp; while counting down, loop() steps the Countdown
  *               every second on a fixed 1000 ms grid (no drift) and redraws MM:SS with a blinking colon. The
  *               driver takes no game decision: main.cpp reads isTimerZero() and chooses what to show.
- * @date       : 22-12-2026
+ * @date       : 23-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -28,6 +28,7 @@
  *               22-12-2026 (MS): Countdown arithmetic moved to Countdown, exact seconds, no LOSE from loop(),
  *                                types and constants, English (plan 0001 step 8).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <board.h>
@@ -36,7 +37,9 @@
 
 #include <HT16K33.h>
 
-/* Class: Timer
+/**
+ * @brief Driver of the 7-segment display and the countdown.
+ *
  * Call setup() once at boot and loop(now) on every iteration. The show*() methods and blink() draw at once;
  * enterCountdown() starts the countdown that loop() keeps running until 00:00. Only the main loop calls this
  * class. Header-only, as in firmware 1.2 (plan 0001).
@@ -51,11 +54,15 @@ public:
   static constexpr uint8_t MAX_SECONDS = 59; ///< Largest seconds value showTime() accepts.
   static constexpr uint8_t MAX_DIGIT = 9;    ///< Largest single digit showGameSelection() accepts.
 
+  /** @brief Creates an idle driver at 00:00; the display is not touched before setup(). */
   Timer() : timer(0), seg(board::DISPLAY_I2C_ADDRESS), countdown(), state(State::IDLE), colon(true)
   {
   }
 
-  /* I2C on the board pins, display on at BRIGHTNESS, dashes shown. */
+  /**
+   * @brief Starts I2C on the board pins, switches the display on at BRIGHTNESS and shows dashes.
+   * @return Always 0.
+   */
   uint8_t setup() override
   {
     Wire.begin(board::PIN_I2C_SDA, board::PIN_I2C_SCL);
@@ -73,9 +80,14 @@ public:
     return 0;
   }
 
-  /* Per iteration: while counting down, one Countdown step and one redraw per TICK_MS, on a grid from
-     enterCountdown(); a late iteration catches up on the next ones. Stops at 00:00; the display then keeps
-     showing 00:00 until main.cpp shows something else. */
+  /**
+   * @brief While counting down: one Countdown step and one redraw per TICK_MS, on a grid from enterCountdown().
+   *
+   * A late iteration catches up on the next ones. Stops at 00:00; the display then keeps showing 00:00 until main.cpp
+   * shows something else.
+   * @param now The current millis() value.
+   * @return Always 0.
+   */
   uint8_t loop(uint32_t now) override
   {
     if (state != State::COUNTDOWN) {
@@ -95,31 +107,43 @@ public:
     return 0;
   }
 
-  // Intentionally empty: the display shows what main.cpp last asked for.
+  /**
+   * @brief Intentionally empty: the display shows what main.cpp last asked for.
+   * @return Always 0.
+   */
   uint8_t reset() override
   {
     return 0;
   }
 
-  // Intentionally empty: nothing to power down.
+  /**
+   * @brief Intentionally empty: nothing to power down.
+   * @return Always 0.
+   */
   uint8_t sleep() override
   {
     return 0;
   }
 
-  // Intentionally empty: see sleep().
+  /**
+   * @brief Intentionally empty: see sleep().
+   * @return Always 0.
+   */
   uint8_t wakeup() override
   {
     return 0;
   }
 
-  /* The countdown stands at 00:00 (also before the first enterCountdown()). */
+  /**
+   * @brief Whether the time is over.
+   * @return true when the countdown stands at 00:00, also before the first enterCountdown().
+   */
   bool isTimerZero() const
   {
     return countdown.isZero();
   }
 
-  /* Show "LOSE"; stops a running countdown. */
+  /** @brief Shows "LOSE"; stops a running countdown. */
   void showLose()
   {
     uint8_t text[DIGITS] = {SEG_D | SEG_E | SEG_F, SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F,
@@ -128,7 +152,7 @@ public:
     state = State::FINISHED;
   }
 
-  /* Show "YEAH"; stops a running countdown. */
+  /** @brief Shows "YEAH"; stops a running countdown. */
   void showYeah()
   {
     uint8_t text[DIGITS] = {SEG_B | SEG_C | SEG_D | SEG_F | SEG_G, SEG_A | SEG_D | SEG_E | SEG_F | SEG_G,
@@ -137,7 +161,7 @@ public:
     state = State::FINISHED;
   }
 
-  /* Show "--:--"; stops a running countdown. */
+  /** @brief Shows "--:--"; stops a running countdown. */
   void showDashes()
   {
     uint8_t text[DIGITS] = {SEG_G, SEG_G, SEG_G, SEG_G};
@@ -145,13 +169,20 @@ public:
     state = State::IDLE;
   }
 
-  /* Blink the whole display (on) or show it steady (off). */
+  /**
+   * @brief Blinks the whole display or shows it steady.
+   * @param on true to blink, false for steady.
+   */
   void blink(bool on)
   {
     seg.setBlink(on ? BLINK_RATE : BLINK_OFF);
   }
 
-  /* Show MM:SS with colon and leading zero; stops a running countdown. Values above 99 / 59 are clamped. */
+  /**
+   * @brief Shows MM:SS with colon and leading zero; stops a running countdown.
+   * @param minutes Minutes; more than 99 is clamped to 99.
+   * @param seconds Seconds; more than 59 is clamped to 59.
+   */
   void showTime(uint8_t minutes, uint8_t seconds)
   {
     if (minutes > Countdown::MAX_MINUTES) {
@@ -165,7 +196,10 @@ public:
     state = State::IDLE;
   }
 
-  /* Show "9A <game>": the game selection as firmware 1.2 draws it; stops a running countdown. */
+  /**
+   * @brief Shows "9A <game>": the game selection as firmware 1.2 draws it; stops a running countdown.
+   * @param game Number of the game, one digit; more than MAX_DIGIT is clamped to MAX_DIGIT.
+   */
   void showGameSelection(uint8_t game)
   {
     if (game > MAX_DIGIT) {
@@ -177,7 +211,10 @@ public:
     state = State::IDLE;
   }
 
-  /* Start counting down from `minutes`:00, shown at once; loop() takes it from here. */
+  /**
+   * @brief Starts counting down from `minutes`:00, shown at once; loop() takes it from here.
+   * @param minutes Minutes to count down; more than 99 is clamped to 99 (Countdown::start).
+   */
   void enterCountdown(uint8_t minutes)
   {
     countdown.start(minutes);
@@ -188,7 +225,7 @@ public:
   }
 
 private:
-  /* What loop() does. */
+  /** @brief What loop() does. */
   enum class State : uint8_t { IDLE, COUNTDOWN, FINISHED };
 
   uint32_t timer; ///< Time of the last countdown step (grid).

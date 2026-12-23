@@ -30,7 +30,7 @@ records.
 | `include/timer.hpp` | `Timer`: display driver (texts `--:--`, `9A n`, `MM:SS`, `YEAH`, `LOSE`, blink) and the countdown on `Countdown`: one step per 1000 ms on a fixed grid, colon toggles per step, stops at 00:00 (plan 0001 step 8) |
 | `include/buzzer.hpp`, `src/buzzer.cpp` | `Buzzer`: non-blocking (plan 0001 step 4): tick pulses, win tune (57 notes in `PROGMEM`), lose scale, requested beeps; functions `MUTE`, `TICK`, `LOSE`, `WIN` |
 | `include/button.hpp`, `src/button.cpp` | `Button`: debounce by sampling (10 ms period, 5 equal samples), short press on release, long press after 2 s while held (plan 0001 step 7) |
-| `include/wire_game.hpp`, `src/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of game 1 |
+| `include/games/wire_game.hpp`, `src/games/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of game 1 |
 | `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: beeps and double speed per wire cut, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
 | `include/games/game_code.hpp`, `src/games/game_code.cpp` | `GameCode`: game 2 as a `Game` module on `CodeRules`: records the `code` argument of `/` (at most 32 characters), applies it in `run()` with double speed per attempt, fixed Wi-Fi password |
 | `include/games/code_rules.hpp`, `src/games/code_rules.cpp` | `CodeRules` (pure, host-tested in `test/test_code_rules/`): fixed code, attempts and win/lose of game 2, used by `GameCode` |
@@ -60,7 +60,7 @@ constructor.
 | `END` | unchanged | buzzer muted once, 20 s after the WIN/LOSE transition; stays here until power cycle |
 
 Game 1 (`GameWires`): `start()` draws a fresh wire order (`wires.reset()`, code printed); `run()` turns cut events into
-sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules (`wire_game.hpp`):
+sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules (`games/wire_game.hpp`):
 five wires in a random order (1..5 without repetition); cutting the next expected wire is correct (short high beep); any other wire is a mistake (low beep, ticking at double speed, the wire is
 recorded at its position); win when all five are cut with fewer than two mistakes; lose at two mistakes.
 The 4-character hex code is built from the order (3 bits per wire) and shown on `/code`. Wire cuts have an
@@ -106,7 +106,7 @@ to one digit (`byte % 10`); 1.2 printed a byte outside 0..9 as a multi-digit num
 never produces.
 
 ## 6. Serial output
-Boot banner, "Setup <driver> Ready!" per driver (the wires print `Code: XXXX` first), SSID and password,
+Boot line with the firmware version (`FIRMWARE_VERSION` in `main.cpp`), "Setup <driver> Ready!" per driver (the wires print `Code: XXXX` first), SSID and password,
 "Ready." (a test beep sounds); while selecting: `GAME: 0|1` on every toggle; when the game is chosen: access point IP
 and channel; at game start:
 `Code: XXXX` (game 1 only), SSID and password, `GAME: n` (1 or 2); in any state, once per wire since boot or the

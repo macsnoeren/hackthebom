@@ -20,6 +20,7 @@
  * @version    : 1.2
  * @updates    : 23-12-2026 (MS): Moved out of main.cpp (plan 0002 step 1, ADR 0005).
  *               23-12-2026 (MS): isUri() added (plan 0002 step 4).
+ *               23-12-2026 (MS): Doxygen comments.
  * @todo       :
  */
 #include <Arduino.h>
@@ -27,15 +28,26 @@
 
 namespace web_page {
 
-/* Whether the current request is for exactly `uri`, a PROGMEM text (PSTR("/admin")). Compares in place, without
-   the temporary string object that comparing with F("...") makes in the core. */
+/**
+ * @brief Whether the current request is for exactly `uri`.
+ *
+ * Compares in place, without the temporary string object that comparing with F("...") makes in the core.
+ * @param server The web server that holds the request.
+ * @param uri The URI to compare with, a PROGMEM text such as PSTR("/admin").
+ * @return true when the URI of the request is equal to `uri`.
+ */
 bool isUri(const ESP8266WebServer &server, PGM_P uri);
 
 /**
- * Streams a PROGMEM page that holds two string conversions ("%s" or "%.<digits>s"), with `first` and `second`
- * filled in as snprintf() did in firmware 1.2, without a RAM copy of the page: the Content-Length is computed
- * first, then the parts are sent from flash. A page without two placeholders is sent as it is, with a serial
- * line.
+ * @brief Streams a PROGMEM page with two fields filled in, without a copy of the page in RAM.
+ *
+ * The page holds two string conversions ("%s" or "%.<digits>s"), filled in as snprintf() did in firmware 1.2. The
+ * Content-Length is computed first, then the parts are sent from flash. A page without two placeholders is sent as it
+ * is, with a serial line.
+ * @param server The web server that sends the page.
+ * @param page The page, a PROGMEM text.
+ * @param first Text for the first placeholder.
+ * @param second Text for the second placeholder.
  */
 void sendPageWithTwoFields(ESP8266WebServer &server, PGM_P page, const char *first, const char *second);
 
