@@ -2,27 +2,29 @@
 /**
  * This file is part of HackTheBom.
  * HackTheBom is free software: you can redistribute it and/or modify it under the
- * terms of the GNU General Public License as published by the Free Software 
- * Foundation, either version 3 of the License, or (at your option) any later 
+ * terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
  * version.
- * 
- * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY 
- * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS 
+ *
+ * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
- * 
- * @file       : driver.h
+ *
+ * @file       : include/driver.h
  * @author     : Maurice Snoeren (MS)
- * @description: The abstract base class for tasks runned by the SmartSensor board. All tasks should use this class. This file
- *               uses the design approach that starts with interfaces that will be implemented by abstract and concrete classes.
- *               This method provides the interface IDriver.
- * @date       : 27-03-2026
- * @version    : 1.1
+ * @description: The interface of every HackTheBom driver (timer, buzzer, button, wires). main.cpp holds the
+ *               drivers in one table, calls setup() once and loop(now) on every iteration of the cooperative
+ *               loop; see .claude/rules/concurrency.md and libraries.md.
+ * @date       : 22-12-2026
+ * @version    : 1.2
  * @updates    : 24-10-2021: Initial code.
  *               27-03-2026 (MS): Improved code and documentation.
-
- * @todo       : 
+ *               22-12-2026 (MS): Comments: project name, parameter `now`, empty-method rule (plan 0001 step 3).
+ *               22-12-2026 (MS): loop(uint32_t now): time in the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               22-12-2026 (MS): Formatted in the project style, comments only (plan 0001 step 11).
+ * @todo       :
  */
 #include <inttypes.h>
 
@@ -32,27 +34,29 @@
 class IDriver {
 
 public:
-    /* The abstract setup method initializes the task. This method should be called once at the startup of the board.
-       When the setup is successfull, the method returns 0, otherwise it returns an error number. The error numbers 
-       should be documented in the concrete task that implements this setup.
-    */
-    virtual uint8_t setup() = 0;
+  /* Initialises the hardware of the driver. Called once from setup() at start-up. Returns 0 when successful,
+     otherwise an error number documented by the driver.
+  */
+  virtual uint8_t setup() = 0;
 
-    /* The abstract loop method handles the main functionality. This loop method shall not contain any blocking function
-       calls. If you require delays, please use timing variable millis. Using this strategy the CPU performance is
-       maximized. If successfull the method returns 0, otherwise it returns an error number. The error numbers should be
-       documented in the concrete task that implements this loop.
-    */
-    virtual uint8_t loop(uint64_t millis) = 0;
+  /* Does one bounded unit of work. Called on every iteration of the cooperative loop with the current
+     millis() value `now` (32 bits, wraps after 49.7 days: compare `now - start >= interval`, ADR 0004).
+     Must not block or wait: everything that takes time is a state machine driven by `now`.
+     Returns 0 when successful, otherwise an error number documented by the driver.
+  */
+  virtual uint8_t loop(uint32_t now) = 0;
 
-    /* The abstract reset function resets the task. If successfull the method returns 0, otherwise it returns an error
-       number.
-    */
-    virtual uint8_t reset() = 0;
+  /* Resets the driver's state without touching the hardware set-up (for example at the start of a game).
+     Returns 0 when successful, otherwise an error number.
+  */
+  virtual uint8_t reset() = 0;
 
-    /* Put the task to sleep and if possible in low power consumption mode. */
-    virtual uint8_t sleep() = 0;
+  /* Puts the driver to sleep, in low power mode where possible. */
+  virtual uint8_t sleep() = 0;
 
-    /* Awake the task so it runs again. */
-    virtual uint8_t wakeup() = 0;
+  /* Wakes the driver up so it runs again. */
+  virtual uint8_t wakeup() = 0;
+
+  /* A driver implements all five methods. reset(), sleep() and wakeup() may be empty, but then the driver says
+     so in a comment ("intentionally empty"). Changing this interface is an architecture decision (ADR). */
 };

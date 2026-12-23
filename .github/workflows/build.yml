@@ -39,6 +39,10 @@ jobs:
         run: |
           pip install -U https://github.com/platformio/platformio/archive/develop.zip
       
+      - name: Host tests
+        run: |
+          pio test -d firmware -e native
+
       - name: Build firmware
         run: |
           pio run -d firmware

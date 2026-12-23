@@ -1,0 +1,59 @@
+# Baseline: the firmware before any change under the new rules
+
+Reference for every later step: a change reports its footprint as the difference from these values until a
+plan records a new baseline. Recorded 2026-12-22 from a clean build on the owner's machine (`pio run -d firmware`
+after `-t clean`). Version 1.2 (`@version` in `src/main.cpp`), git `f00ac80`.
+
+## Environment
+| Item | Value |
+|---|---|
+| PlatformIO Core | 6.2.0 (`~/.platformio/penv/bin/pio`) |
+| Platform `espressif8266` | 4.2.1 |
+| `framework-arduinoespressif8266` | 3.30102.0 (ESP8266 Arduino core 3.1.2) |
+| `toolchain-xtensa` | 2.100300.220621, `xtensa-lx106-elf-g++` (GCC) 10.3.0 |
+| `tool-esptoolpy` / `tool-esptool` | 1.30000.201119 / 1.413.0 |
+| Library `robtillaart/HT16K33` | 0.4.3 (required `^0.4.1`) |
+| Board `d1_mini_lite` | WeMos D1 mini Lite: 80 MHz, 1 MB flash, 80 KB RAM (PlatformIO board table) |
+
+`platformio.ini` pins nothing: the platform, core and library versions above are what PlatformIO resolved
+today. CI installs PlatformIO from its `develop` branch and resolves again on every run, so CI numbers can
+differ from these; the local clean build is the reference.
+
+## Build
+Result: SUCCESS, 0 compiler warnings (project code and framework), with the framework default flags; plan 0001
+step 1 confirmed 0 warnings with `-Wall -Wextra` as well. The only output besides compile lines is a
+Python `SyntaxWarning` from the core's `elf2bin.py` (`"\s"` escape), not from our code.
+
+## Footprint
+| Measure | Used | Of | Share |
+|---|---|---|---|
+| RAM (`.data` + `.bss`, as `pio run` reports) | 30120 B | 81920 B | 36.8 % |
+| Flash (as `pio run` reports) | 560695 B | 958448 B | 58.5 % |
+| `firmware.bin` | 564848 B | | |
+
+About 250 KB of the flash is `include/website.hpp` (web pages with inline base64 images in `PROGMEM`).
+Free heap at runtime is not measured yet; the owner measures it on hardware when a plan needs it.
+
+## How to reproduce
+```
+~/.platformio/penv/bin/pio run -d firmware -t clean
+~/.platformio/penv/bin/pio run -d firmware 2>&1 | tee build.log
+grep -E '^(RAM|Flash):' build.log
+grep -c 'warning:' build.log        # expected 0
+```
+
+## New baseline after plan 0001 (2026-12-22, accepted by the owner)
+Recorded from a clean build (`-t clean`, then `pio run -d firmware`) at the end of plan 0001 step 11, with
+`-Wall -Wextra` (ADR 0002), 0 warnings from project files, 25 host tests passing. Later changes report their
+footprint as the difference from these values.
+
+| Measure | Used | Of | Share | Versus 1.2 |
+|---|---|---|---|---|
+| RAM (`.data` + `.bss`, as `pio run` reports) | 29340 B | 81920 B | 35.8 % | -780 B |
+| Flash (as `pio run` reports) | 562255 B | 958448 B | 58.7 % | +1560 B |
+| `firmware.bin` | 566400 B | | | +1552 B |
+
+Where the flash went (symbol comparison with the 1.2 build, `xtensa-lx106-elf-nm -S`, sum of symbol sizes;
+the total differs from the reported delta by alignment): drivers and pure classes as out-of-line, testable code
++1211 B; `/code` and the 404 streamed from flash +972 B; `main.cpp` state functions +183 B; removed `String`,
+`printf` and `delay` -723 B; other +29 B. The win melody moved from RAM to flash (+114 B flash, -114 B RAM).

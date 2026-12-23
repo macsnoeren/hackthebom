@@ -2,250 +2,198 @@
 /**
  * This file is part of HackTheBom.
  * HackTheBom is free software: you can redistribute it and/or modify it under the
- * terms of the GNU General Public License as published by the Free Software 
- * Foundation, either version 3 of the License, or (at your option) any later 
+ * terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
  * version.
- * 
- * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY 
- * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS 
+ *
+ * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
- * 
- * @file       : inclue/timer.cpp
+ *
+ * @file       : include/timer.hpp
  * @author     : Maurice Snoeren (MS)
- * @description: This file implements the driver for the 7-segments display using the I2C protocol. 
- * @date       : 27-03-2026
- * @version    : 1.1
+ * @description: Driver of the HT16K33 7-segment display (I2C on board::PIN_I2C_SDA/SCL, address
+ *               board::DISPLAY_I2C_ADDRESS) and the bomb countdown. The display texts (dashes, game number,
+ *               time, YEAH, LOSE) are requested by main.cpp; while counting down, loop() steps the Countdown
+ *               every second on a fixed 1000 ms grid (no drift) and redraws MM:SS with a blinking colon. The
+ *               driver takes no game decision: main.cpp reads isTimerZero() and chooses what to show.
+ * @date       : 22-12-2026
+ * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
  *               27-03-2026 (MS): Improved code and documentation.
- * @todo       : 
+ *               22-12-2026 (MS): Pins and bus constants taken from board.h (plan 0001 step 3).
+ *               22-12-2026 (MS): Countdown arithmetic moved to Countdown, exact seconds, no LOSE from loop(),
+ *                                types and constants, English (plan 0001 step 8).
+ *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ * @todo       :
  */
+#include <board.h>
+#include <countdown.hpp>
 #include <driver.h>
 
 #include <HT16K33.h>
 
-// Timer state to implement specific function when this is selected.
-enum TimerState {
-   START,
-   CONFIG,
-   COUNTDOWN,
-   FINISH,
-};
-
 /* Class: Timer
- * The timer class provides high level function to control the display that is connected.
+ * Call setup() once at boot and loop(now) on every iteration. The show*() methods and blink() draw at once;
+ * enterCountdown() starts the countdown that loop() keeps running until 00:00. Only the main loop calls this
+ * class. Header-only, as in firmware 1.2 (plan 0001).
  */
-class Timer: public IDriver {
-private:
-   uint64_t timer; // Timer that is used for timing purposes
-   uint8_t state; // State is used to determine which functionality needs to be executed
-   HT16K33 seg; // The library that handles the hardware based on the chip HT16K33
-   uint32_t totalMinutes; // Total minutes that will be default selected
-   uint32_t minutes; // Total minutes left
-   uint32_t seconds; // Total seconds left
-   bool dash; // Show the dash or not
-   
-
+class Timer : public IDriver {
 public:
-   Timer(): timer(0), state(START), seg(0x70), totalMinutes(30), minutes(0), seconds(0), dash(true) {
+  static constexpr uint16_t TICK_MS = 1000;  ///< One countdown step.
+  static constexpr uint8_t BRIGHTNESS = 4;   ///< HT16K33 brightness, 0..15.
+  static constexpr uint8_t DIGITS = 4;       ///< Always draw 4 digits: no leading-zero suppression.
+  static constexpr uint8_t BLINK_RATE = 2;   ///< HT16K33 blink setting while a choice is pending (1 Hz).
+  static constexpr uint8_t BLINK_OFF = 0;    ///< HT16K33 blink setting: steady.
+  static constexpr uint8_t MAX_SECONDS = 59; ///< Largest seconds value showTime() accepts.
+  static constexpr uint8_t MAX_DIGIT = 9;    ///< Largest single digit showGameSelection() accepts.
 
-   }
+  Timer() : timer(0), seg(board::DISPLAY_I2C_ADDRESS), countdown(), state(State::IDLE), colon(true)
+  {
+  }
 
-   ~Timer() {
+  /* I2C on the board pins, display on at BRIGHTNESS, dashes shown. */
+  uint8_t setup() override
+  {
+    Wire.begin(board::PIN_I2C_SDA, board::PIN_I2C_SCL);
+    Wire.setClock(board::I2C_CLOCK_HZ);
 
-   }
+    (void)seg.begin(); // false when the display does not answer: nothing to do, as in 1.2
+    seg.displayOn();
+    seg.setBrightness(BRIGHTNESS);
+    seg.setDigits(DIGITS);
 
-   /* The setup method initializes the task. This method should be called once at the startup of the board.
-    * When the setup is successfull, the method returns 0, otherwise it returns an error number. The error numbers 
-    * should be documented in the concrete task that implements this setup.
-    *  
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t setup() {
-      // Setup the I2C library to connect to the 7-segments display on 400kHz.
-      Wire.begin();
-      Wire.setClock(400000);
-   
-      // Setup the HT16K33 library to connect with the display.
-      seg.begin();
-      seg.displayOn();
-      seg.setBrightness(4);
-      seg.setDigits(4);
+    showDashes();
 
-      // Initially show the dashes on the display.
-      this->showDashes();
+    Serial.println(F("Setup Timer Ready!"));
 
-      Serial.println("Setup Timer Ready!");
+    return 0;
+  }
 
-      return 0;
-   }
-
-   /* The loop method handles the main functionality. This loop method shall not contain any blocking function
-      calls. If you require delays, please use timing variable millis. Using this strategy the CPU performance is
-      maximized. If successfull the method returns 0, otherwise it returns an error number. The error numbers should be
-      documented in the concrete task that implements this loop.
-    *  
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t loop(uint64_t millis) {
-      if ( this->state == COUNTDOWN ) {
-         if ( millis - this->timer > 1000 ) {
-            if (this->seconds == 0 ) {
-               if ( this->minutes == 0 ) {
-                  this->state = FINISH;
-                  this->showLose();
-               } else {
-                  this->minutes--;
-                  this->seconds = 59;
-               }
-            } else {
-               this->seconds--;
-            }
-            this->timer = millis;
-            this->dash = !this->dash;
-            seg.displayTime(this->minutes, this->seconds, this->dash, true);
-         }
-      }
-      
-      return 0;
-   }
-
-   /* Check whether the timer reacher zero minutes and zero seconds.
-    *  
-    * @param None
-    * @return True when the timer is zero, otherwise false.
-    */
-   bool isTimerZero () {
-      return this->minutes == 0 && this->seconds == 0;
-   }
-
-   /* Show LOSE on the display.
-    *  
-    * @param None
-    * @return None
-    */
-   void showLose() {
-      uint8_t x[4] = { SEG_D | SEG_E | SEG_F,
-                       SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F,
-                       SEG_A | SEG_C | SEG_D | SEG_F | SEG_G,
-                       SEG_A | SEG_D | SEG_E | SEG_F | SEG_G };
-      seg.displayRaw(x, false);
-      this->state = FINISH;
-   }
-
-   /* Show YEAH on the display.
-    *  
-    * @param None
-    * @return None
-    */
-   void showYeah() {
-      uint8_t x[4] = { SEG_B | SEG_C | SEG_D | SEG_F| SEG_G,
-                       SEG_A | SEG_D | SEG_E | SEG_F | SEG_G,
-                       SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G,
-                       SEG_B | SEG_C | SEG_E | SEG_F | SEG_G };
-      seg.displayRaw(x, false);
-      this->state = FINISH;
-   }
-
-   /* Show dashes --:-- on the display.
-    *  
-    * @param None
-    * @return None
-    */
-   void showDashes() {
-      uint8_t x[4] = { SEG_G, SEG_G, SEG_G, SEG_G };
-      seg.displayRaw(x, true);
-      this->state = START;
-   }
-
-   /* Blink the display.
-    *  
-    * @param None
-    * @return None
-    */
-   void blink(bool on) {
-      this->seg.setBlink( (on ? 2 : 0) );
-   }
-
-   /* Show the time on the display.
-    *  
-    * @param minutes: 0-99 minutes on the display
-    * @param seconds: 0-59 seconds on the display
-    * @return None
-    */
-   void showTime (uint8_t minutes, uint8_t seconds) {
-      if ( minutes > 99 ) {
-         minutes = 99;
-      }
-
-      if ( seconds > 59 ) {
-         seconds = 59;
-      }
-
-      this->seg.displayTime(minutes, seconds, true, true); // Show colon and leading zero
-
-      this->state = START;
-   }
-
-   void showGameSelection(uint8_t game) {
-      uint8_t a[] = {9, 10, 16, game};
-      this->seg.display(a);
-      //this->seg.displayUnit(game, 0, 9);
-   }
-
-   /* Start the countdown functionality of the timer. It starts the given minutes and counts down.
-    *  
-    * @param minutes: total minutes that need to be count down.
-    * @return None
-    */
-   void enterCountdown (uint32_t minutes) {
-      this->totalMinutes = minutes;
-      this->enterCountdown();
-   }
-
-   /* Start the countdown functionality of the timer. It starts with the given default minutes and counts down.
-    *  
-    * @param None
-    * @return None
-    */
-   void enterCountdown () {
-      this->minutes = this->totalMinutes;
-      this->seconds = 0;
-      this->state = COUNTDOWN;
-      seg.displayTime(this->minutes, this->seconds, true, this->dash);
-      this->timer = millis();
-   }
-
-   /* The abstract reset function resets the task. If successfull the method returns 0, otherwise it returns an error
-       number.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-    uint8_t reset() {
+  /* Per iteration: while counting down, one Countdown step and one redraw per TICK_MS, on a grid from
+     enterCountdown(); a late iteration catches up on the next ones. Stops at 00:00; the display then keeps
+     showing 00:00 until main.cpp shows something else. */
+  uint8_t loop(uint32_t now) override
+  {
+    if (state != State::COUNTDOWN) {
       return 0;
     }
 
-   /* Put the task to sleep and if possible in low power consumption mode.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-    uint8_t sleep() {
-      return 0;
+    if (now - timer >= TICK_MS) {
+      timer += TICK_MS;
+      countdown.tick();
+      colon = !colon;
+      (void)seg.displayTime(countdown.minutes(), countdown.seconds(), colon, true); // bool: range checked
+      if (countdown.isZero()) {
+        state = State::FINISHED;
+      }
     }
 
-   /* Awake the task so it runs again.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-    uint8_t wakeup() {
-      return 0;
+    return 0;
+  }
+
+  // Intentionally empty: the display shows what main.cpp last asked for.
+  uint8_t reset() override
+  {
+    return 0;
+  }
+
+  // Intentionally empty: nothing to power down.
+  uint8_t sleep() override
+  {
+    return 0;
+  }
+
+  // Intentionally empty: see sleep().
+  uint8_t wakeup() override
+  {
+    return 0;
+  }
+
+  /* The countdown stands at 00:00 (also before the first enterCountdown()). */
+  bool isTimerZero() const
+  {
+    return countdown.isZero();
+  }
+
+  /* Show "LOSE"; stops a running countdown. */
+  void showLose()
+  {
+    uint8_t text[DIGITS] = {SEG_D | SEG_E | SEG_F, SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F,
+                            SEG_A | SEG_C | SEG_D | SEG_F | SEG_G, SEG_A | SEG_D | SEG_E | SEG_F | SEG_G};
+    seg.displayRaw(text, false);
+    state = State::FINISHED;
+  }
+
+  /* Show "YEAH"; stops a running countdown. */
+  void showYeah()
+  {
+    uint8_t text[DIGITS] = {SEG_B | SEG_C | SEG_D | SEG_F | SEG_G, SEG_A | SEG_D | SEG_E | SEG_F | SEG_G,
+                            SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G, SEG_B | SEG_C | SEG_E | SEG_F | SEG_G};
+    seg.displayRaw(text, false);
+    state = State::FINISHED;
+  }
+
+  /* Show "--:--"; stops a running countdown. */
+  void showDashes()
+  {
+    uint8_t text[DIGITS] = {SEG_G, SEG_G, SEG_G, SEG_G};
+    seg.displayRaw(text, true);
+    state = State::IDLE;
+  }
+
+  /* Blink the whole display (on) or show it steady (off). */
+  void blink(bool on)
+  {
+    seg.setBlink(on ? BLINK_RATE : BLINK_OFF);
+  }
+
+  /* Show MM:SS with colon and leading zero; stops a running countdown. Values above 99 / 59 are clamped. */
+  void showTime(uint8_t minutes, uint8_t seconds)
+  {
+    if (minutes > Countdown::MAX_MINUTES) {
+      minutes = Countdown::MAX_MINUTES;
+    }
+    if (seconds > MAX_SECONDS) {
+      seconds = MAX_SECONDS;
     }
 
+    (void)seg.displayTime(minutes, seconds, true, true); // bool: range checked above
+    state = State::IDLE;
+  }
+
+  /* Show "9A <game>": the game selection as firmware 1.2 draws it; stops a running countdown. */
+  void showGameSelection(uint8_t game)
+  {
+    if (game > MAX_DIGIT) {
+      game = MAX_DIGIT;
+    }
+
+    uint8_t text[DIGITS] = {HT16K33_9, HT16K33_A, HT16K33_SPACE, game};
+    seg.display(text);
+    state = State::IDLE;
+  }
+
+  /* Start counting down from `minutes`:00, shown at once; loop() takes it from here. */
+  void enterCountdown(uint8_t minutes)
+  {
+    countdown.start(minutes);
+    colon = true;
+    (void)seg.displayTime(countdown.minutes(), countdown.seconds(), colon, true); // bool: range checked
+    timer = millis();
+    state = State::COUNTDOWN;
+  }
+
+private:
+  /* What loop() does. */
+  enum class State : uint8_t { IDLE, COUNTDOWN, FINISHED };
+
+  uint32_t timer; ///< Time of the last countdown step (grid).
+  HT16K33 seg;    ///< The display chip.
+  Countdown countdown;
+  State state;
+  bool colon; ///< Colon shown on the current countdown frame; toggles every second.
 };

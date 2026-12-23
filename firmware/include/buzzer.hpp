@@ -2,284 +2,100 @@
 /**
  * This file is part of HackTheBom.
  * HackTheBom is free software: you can redistribute it and/or modify it under the
- * terms of the GNU General Public License as published by the Free Software 
- * Foundation, either version 3 of the License, or (at your option) any later 
+ * terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
  * version.
- * 
- * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY 
- * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS 
+ *
+ * HackTheBom is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
- * 
- * @file       : inclue/buzzer.cpp
+ *
+ * @file       : include/buzzer.hpp
  * @author     : Maurice Snoeren (MS)
- * @description: This file implements the driver for the buzzer. 
- * @date       : 27-03-2026
- * @version    : 1.1
+ * @description: Driver of the passive buzzer (board::PIN_BUZZER). It plays one "function" at a time, the
+ *               ticking of the bomb, the win tune or the lose scale, and short beeps on request. Everything
+ *               is a state machine driven by the loop time: nothing in this driver blocks. The sounds are
+ *               those of firmware 1.2: a 5 ms pulse at 100 Hz / 200 Hz alternating every tick period, the
+ *               rising scale C..B with 5 ms on / 5 ms off per note when the bomb went off, and a 57-note tune
+ *               with one note per 200 ms when it was defused.
+ * @date       : 22-12-2026
+ * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
  *               27-03-2026 (MS): Improved code and documentation.
- * @todo       : - Write a music engine to play music
+ *               22-12-2026 (MS): Pins and bus constants taken from board.h (plan 0001 step 3).
+ *               22-12-2026 (MS): Rewritten non-blocking, split into .hpp/.cpp, melody in flash (plan 0001 step 4).
+ *               22-12-2026 (MS): Wire beeps are requested by main.cpp with the WIRE_* constants (plan 0001 step 6).
+ *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ * @todo       :
  */
+#include <board.h>
 #include <driver.h>
-#include <Arduino.h>
-
-// Buzzer functionality selection
-enum BuzzerFunctions {
-   BUZZER_MUTE,
-   BUZZER_TICK_A,
-   BUZZER_TICK_B,
-   BUZZER_LOSE,
-   BUZZER_WIN,
-};
-
-// Enumeration for notes to use music
-enum Notes : uint32_t { // Octave 3 - https://forum.professionalcomposers.com/t/note-frequency-chart-free-guide/506
-   C  = 131,
-   CS = 139,
-   D  = 147,
-   DS = 156,
-   E  = 165,
-   F  = 175,
-   FS = 185,
-   G  = 196,
-   GS = 208,
-   A  = 220,
-   AS = 233,
-   B  = 247, 
-};
-
-#define TOTAL_NOTES 57
 
 /* Class: Buzzer
- * The buzzer class provides high level function to control the sound.
+ * Owns the buzzer pin. Call setup() once, loop(now) on every iteration; the other methods only record what to
+ * play, loop() produces the sound. Only the main loop calls this class (no ISR use).
  */
-class Buzzer: public IDriver {
-private:
-   uint64_t timer; // Used for timing purposes to become non-blocking
-   uint32_t  value;
-   uint32_t notes[TOTAL_NOTES] = {E*2, E*2, B, C*2, D*2, D*2, C*2, B, A, A, A, C*2, E*2, E*2,
-                                  D*2, C*2, B, B, B, C*2, D*2, D*2, E*2, E*2, C*2, C*2, A, A, A,
-                                  D*2, D*2, F*2, A*2, A*2, G*2, F*2, E*2, E*2, E*2, C*2, E*2, E*2, 
-                                  D*2, C*2, B, B, B, C*2, D*2, D*2, E*2, E*2, C*2, C*2, A, A, A};
-   BuzzerFunctions bf;
-   uint16_t tickerTimer; // Speed og the ticker timer.
-
+class Buzzer : public IDriver {
 public:
-    Buzzer(): timer(0), value(0), bf(BUZZER_MUTE), tickerTimer(600) {
+  static constexpr uint32_t DEFAULT_BEEP_HZ = 1000;       ///< Frequency of a plain beep.
+  static constexpr uint16_t DEFAULT_BEEP_MS = 5;          ///< On and off time of a plain beep.
+  static constexpr uint16_t DEFAULT_TICK_PERIOD_MS = 600; ///< Tick period at normal speed.
+  static constexpr uint16_t FAST_TICK_PERIOD_MS = 300;    ///< Tick period after a mistake ("double speed").
+  static constexpr uint32_t WIRE_CORRECT_HZ = 4000;       ///< Beep for a correctly cut wire (main.cpp).
+  static constexpr uint32_t WIRE_WRONG_HZ = 500;          ///< Beep for a wrongly cut wire.
+  static constexpr uint16_t WIRE_BEEP_MS = 100;           ///< On and off time of a wire beep.
 
-    }
+  Buzzer();
 
-    ~Buzzer() {
+  uint8_t setup() override;
+  uint8_t loop(uint32_t now) override;
+  uint8_t reset() override;
+  uint8_t sleep() override;
+  uint8_t wakeup() override;
 
-    }
+  /* Start the ticking of the bomb with the given period in ms (0 selects the default). The running tick timer
+     is kept, so a change of period takes effect at the next tick; the pulses restart with the low tone. */
+  void startTicking(uint16_t periodMs = DEFAULT_TICK_PERIOD_MS);
+  /* Play the win tune, repeating; the first note follows the last tick by at most 200 ms. */
+  void startWin();
+  /* Play the lose scale, repeating. */
+  void startLose();
+  /* Stop every sound. */
+  void mute();
 
-   /* The setup method initializes the task. This method should be called once at the startup of the board.
-    * When the setup is successfull, the method returns 0, otherwise it returns an error number. The error numbers 
-    * should be documented in the concrete task that implements this setup.
-    *  
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t setup() {
-      pinMode(D8, OUTPUT);
-      digitalWrite(D8, HIGH);
+  /* Request one beep: `onMs` of sound at `frequencyHz` (0 selects the default), then `offMs` of silence. Played by
+     loop() from the next iteration on; the current function pauses meanwhile and continues afterwards. A later request
+     replaces a beep that is still playing. */
+  void requestBeep(uint32_t frequencyHz = DEFAULT_BEEP_HZ, uint16_t onMs = DEFAULT_BEEP_MS,
+                   uint16_t offMs = DEFAULT_BEEP_MS);
 
-      Serial.println("Setup Buzzer Ready!");
+private:
+  enum class Function : uint8_t { MUTE, TICK, LOSE, WIN };
+  enum class Phase : uint8_t { WAIT, ON, OFF };
 
-      return 0;
-   }
+  /* Sound at the given frequency until off() (PWM, 50 % duty). */
+  void on(uint32_t frequencyHz);
+  /* Silence. */
+  void off();
+  bool serviceBeep(uint32_t now);
+  void stepTick(uint32_t now);
+  void stepLose(uint32_t now);
+  void stepWin(uint32_t now);
 
-   /* The loop method handles the main functionality. This loop method shall not contain any blocking function
-      calls. If you require delays, please use timing variable millis. Using this strategy the CPU performance is
-      maximized. If successfull the method returns 0, otherwise it returns an error number. The error numbers should be
-      documented in the concrete task that implements this loop.
-    *  
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t loop(uint64_t millis) {
-      switch (this->bf) {
-         case BUZZER_TICK_A:
-            if ( this->timer == 0 ) {
-               this->timer = millis;
-            } else {
-               if ( millis - this->timer > tickerTimer ) {
-                  this->beep(100);
-                  this->timer = millis;
-                  this->bf = BUZZER_TICK_B;
-               }
-            }
-            break;
-
-         case BUZZER_TICK_B:
-            if ( this->timer == 0 ) {
-               this->timer = millis;
-            } else {
-               if ( millis - this->timer > tickerTimer ) {
-                  this->beep(200);
-                  this->timer = millis;
-                  this->bf = BUZZER_TICK_A;
-               }
-            }
-            break;
-
-         case BUZZER_LOSE:
-            if ( this->timer == 0 ) {
-               this->timer = millis;
-            } else {
-               if ( millis - this->timer > 0 ) {
-                  this->beep(C);
-                  this->beep(D);
-                  this->beep(E);
-                  this->beep(F);
-                  this->beep(G);
-                  this->beep(A);
-                  this->beep(B);
-                  this->timer = millis;
-               }
-            }
-            break;
-
-         case BUZZER_WIN:
-            if ( this->timer == 0 ) {
-               this->timer = millis;
-            } else {
-               if ( millis - this->timer > 200 ) {
-                  if ( value >= TOTAL_NOTES ) {
-                     value = 0;
-                  }
-                  on(this->notes[value++]);
-                  this->timer = millis;
-               }
-            }
-            break;
-
-         case BUZZER_MUTE:
-         default:
-            this->off();
-      }
-
-      return 0;
-   }
-
-   /* Start the ticking bomb sound.
-    *  
-    * @param uint16_t timer: how fast the timer should tick.
-    * @return None
-    */
-   void startTicking (uint16_t timer = 600) {
-      this->off();
-      this->tickerTimer = timer;
-      this->bf = BUZZER_TICK_A;
-   }
-
-   /* Mute the buzzer
-    *  
-    * @param None
-    * @return None
-    */
-   void mute () {
-      this->off();
-      this->bf = BUZZER_MUTE;
-   }
-
-   /* Start the win music.
-    *  
-    * @param None
-    * @return None
-    */
-   void startWin () {
-      this->off();
-      this->bf = BUZZER_WIN;
-   }
-
-   /* Start the lose music.
-    *  
-    * @param None
-    * @return None
-    */
-   void startLose() {
-      this->off();
-      this->bf = BUZZER_LOSE;
-   }
-
-   /* Make sound with the given frequency (default 1kHz).
-    *  
-    * @param f: frequency between 100 - 40000 Hz
-    * @return None
-    */
-   void on(uint32_t f = 1000) {
-      analogWriteFreq(f);
-      analogWrite(D8, 128);
-   }
-
-   /* Disable the sound (mute).
-    *  
-    * @param None
-    * @return None
-    */   
-   void off() {
-      analogWrite(D8, 0);
-   }
-
-   /* Make a beep sound, which is blocking for 10 ms on the given frequency.
-    *  
-    * @param f: frequency between 100 - 40000 Hz
-    * @return None
-    */
-   void beep(uint32_t f = 1000, unsigned long d = 5) {
-      this->on(f);
-      delay(d);
-      this->off();
-      delay(d);
-   }
-
-   /* Make a beep sound for correct wire, which is blocking for 100 ms on the given frequency.
-    *  
-    * @param None
-    * @return None
-    */
-   void beepCorrectWire() {
-      this->beep(4000, 100);
-   }
-
-   /* Make a beep sound for incorrect, which is blocking for 100 ms on the given frequency.
-    *  
-    * @param None
-    * @return None
-    */
-   void beepNotCorrectWire() {
-      this->beep(500, 100);
-   }
-
-   /* The abstract reset function resets the task. If successfull the method returns 0, otherwise it returns an error
-       number.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t reset() {
-      return 0;
-   }
-
-   /* Put the task to sleep and if possible in low power consumption mode.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t sleep() {
-      return 0;
-   }
-
-   /* Awake the task so it runs again.
-    *
-    * @param None
-    * @return Zero is successfull and non-zero when an error occurred.
-    */
-   uint8_t wakeup() {
-      return 0;
-   }
-
+  // Ordered by size against padding (memory.md).
+  uint32_t timer;        ///< Start of the current phase (tick: start of the last pulse; win: last note).
+  uint32_t beepHz;       ///< Frequency of the requested beep.
+  uint32_t beepStart;    ///< Start of the current beep part.
+  uint16_t tickPeriodMs; ///< Current tick period.
+  uint16_t beepOnMs;
+  uint16_t beepOffMs;
+  Function function; ///< What is being played.
+  Phase phase;       ///< Sub-state of the tick or lose sequence.
+  bool tickHighTone; ///< Alternates the 100 Hz and 200 Hz tick pulses.
+  uint8_t noteIndex; ///< Position in the lose scale or the win tune.
+  bool beepActive;   ///< A requested beep is playing.
+  bool beepSounding; ///< The beep is in its on-time.
 };

@@ -12,13 +12,17 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  * 
- * @file       : include/website.cpp
+ * @file       : include/website.hpp
  * @author     : Maurice Snoeren (MS)
- * @description: 
- * @date       : 27-03-2026
+ * @description: The web pages of the device as PROGMEM raw string literals (about 250 KB, inline base64
+ *               images): index_html (game 1), index_html_2 (game 2), admin_html and code_html (two string
+ *               placeholders for the SSID and the wire code). Served by main.cpp; no external resources, the
+ *               access point has no internet (.claude/rules/game-and-web.md).
+ * @date       : 22-12-2026
  * @version    : 1.1
  * @updates    : 20-02-2024 (MS): Initial code.
  *               27-03-2026 (MS): Improved code and documentation.
+ *               22-12-2026 (MS): Header fields completed; content unchanged (plan 0001 step 11).
  * @todo       : 
  */
 
