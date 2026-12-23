@@ -70,3 +70,7 @@ until the owner records a new baseline. The budget of the plan was +128 B RAM an
 
 `include/website.hpp`, named above, was split into `include/games/game_wires_pages.hpp` and
 `include/games/game_code_pages.hpp`; the page text is unchanged.
+
+## Delta of the SVG picture (2026-12-23)
+The PNG of the bomb (two base64 copies of 120 KB) was replaced by an SVG in both game pages: RAM 29364 B (+0), flash
+338631 B (-223696 B, 35.3 %), `firmware.bin` 342784 B. Versus the baseline of 2026-12-22: +24 B RAM, -223624 B flash.

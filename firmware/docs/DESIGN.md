@@ -87,7 +87,8 @@ game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also w
   game runs. `/admin` and `/code` give the 404.
 - The pages go out with `send_P`. SSID (`s_ssid`, "HTB-<chip id>") and password (`s_password`, 20 digits) are fixed
   `char` arrays filled in `setup()`.
-- The pages contain inline base64 images; together the page headers are about 250 KB of flash.
+- Both `/` pages hold the same picture of the bomb as an inline SVG (`data:image/svg+xml`, 300 x 150 px, about 9 KB
+  each; `%`, `#` and `"` are escaped for the URL). Together the pages take about 25 KB of flash.
 
 ## 5. EEPROM layout (`main.cpp`, `EEPROM.begin(512)`)
 | Byte | Content |
