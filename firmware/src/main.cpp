@@ -67,6 +67,7 @@
  *               23-12-2026 (MS): State machine: a step returns the next state, enterState() does what belongs to
  *                                entering it (plan 0003 step 7).
  *               23-12-2026 (MS): Warning on the serial port for a slow loop (plan 0003 step 8).
+ *               23-12-2026 (MS): Game 3, the hashed wire code (plan 0004 step 2, ADR 0008).
  * @todo       :
  */
 #include <new>
@@ -83,6 +84,7 @@
 #include <driver.h>
 #include <game.hpp>
 #include <games/game_code.hpp>
+#include <games/game_hash.hpp>
 #include <games/game_wires.hpp>
 #include <loop_monitor.hpp>
 #include <timer.hpp>
@@ -169,7 +171,7 @@ static LoopMonitor s_loopMonitor; // finds iterations of loop() that take too lo
 // game, so the memory does not grow with the number of games (ADR 0006). Every game type is listed twice: in the
 // buffer and in s_games[].
 static const GameContext s_gameContext = {s_buzzer, s_ssid};
-static std::aligned_union_t<0, GameWires, GameCode> s_gameBuffer;
+static std::aligned_union_t<0, GameWires, GameCode, GameHash> s_gameBuffer;
 static Game *s_game = nullptr; // the chosen game in s_gameBuffer; nullptr until the choice
 
 /**
@@ -195,7 +197,7 @@ template <typename GameType> static constexpr GameEntry gameEntry()
 }
 
 // In the order the button selects them; the display and the tile on the dashboard show index + 1.
-static const GameEntry s_games[] = {gameEntry<GameWires>(), gameEntry<GameCode>()};
+static const GameEntry s_games[] = {gameEntry<GameWires>(), gameEntry<GameCode>(), gameEntry<GameHash>()};
 constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]); // follows from the table, nothing to configure
 static_assert(GAME_COUNT <= Timer::MAX_DIGIT, "the display shows the game number as one digit");
 
@@ -274,7 +276,8 @@ static void startDashboard()
  * @brief Creates the selected game, sets it up and switches the access point to it.
  *
  * Called once per power cycle, on entering SELECT_TIME; from then on s_game is valid and the dashboard is
- * gone. The first choice of game 1 on a bomb without a password writes the flash (storage.hpp), before the countdown.
+ * gone. The first choice of game 1 or 3 on a bomb without a password writes the flash (storage.hpp), before the
+ * countdown.
  */
 static void chooseGame()
 {

@@ -1,8 +1,8 @@
 # 0004: Game 3, the hashed wire code
 
-Status: Accepted
+Status: Active
 Date: 2026-12-23
-Related ADRs: 0008 (game 3 is game 1 with a salted hash; Proposed), 0003 (wire cuts), 0005 (game modules), 0006 (games
+Related ADRs: 0008 (game 3 is game 1 with a salted hash; Accepted), 0003 (wire cuts), 0005 (game modules), 0006 (games
 created when chosen), 0007 (dashboard)
 
 ## Goal
@@ -67,30 +67,39 @@ Trial build in a copy (2026-12-23, game and `/code` page, without dashboard text
 - Heap: no allocation by the game; the web server allocates as for the other pages.
 
 ## Open questions
-- Dashboard texts of game 3 (step 2): group size, duration, prior knowledge, what the players need (for example a laptop
-  that already has their tools, because the network of the bomb has no internet). Claude drafts, the owner corrects.
+None. The dashboard texts and the Dutch text of the manual were approved by the owner on 2026-12-23 (steps 2 and 3).
 
 ## Steps
 Blocked until plan 0003 is `Done` and ADR 0008 is `Accepted`. Every firmware step: build without warnings, host tests,
 `clang-format` on changed lines, blocking/heap grep, footprint, `rules-reviewer`.
 
-- [ ] 1. Game module — files: new `game_hash.hpp`/`.cpp` and `game_hash_pages.hpp` (`/code` page), `game_wires.hpp`
+- [x] 1. Game module — files: new `game_hash.hpp`/`.cpp` and `game_hash_pages.hpp` (`/code` page), `game_wires.hpp`
   (`wires` protected); not in the table yet — verify: compiled on the PC with a simulated web server and a SHA-256
   stand-in (not kept as a test): the hashed text for `388D` on `HTB-1234567` is `388D1234567`, and the page shows
   `792e83a2755f3b99027a7f05f3bc9382854f0f7d803b466a143f7471b8cb5d9f`;
   `/` and `/admin` equal to game 1; the readable code is nowhere in the answers; screenshot at phone width (64 characters
   must wrap).
-- [ ] 2. In the table and on the dashboard — files: `game_hash_pages.hpp` (`GameInfo` texts), `game_hash.*` (`INFO`),
+  - 2026-12-23: done; all checks passed on the PC. RAM +0 B, flash +0 B (not linked until step 2). Reviewer: three small
+    comment/format findings, fixed; for that the comment in `include/wires.hpp` was changed too (no code).
+- [x] 2. In the table and on the dashboard — files: `game_hash_pages.hpp` (`GameInfo` texts), `game_hash.*` (`INFO`),
   `main.cpp` — blocked by the owner's approval of the texts, shown in the chat first — verify: written traces: choice of game
   3, full win, two mistakes, `/code` before and after the start; no `/admin`, `/code` or answer in the dashboard texts (grep);
   footprint within budget.
-- [ ] 3. Manual in Dutch — files: `htdocs/index.html` (chapter "admin-pagina": the option "hash code", what it protects, how
+  - 2026-12-23: done; texts approved by the owner. RAM +36 B, flash +4176 B: within budget. Played on the PC with the real
+    `Wires` and `WireGame` and a simulated display, web server and SHA-256: two games won, one lost at the second mistake,
+    `/code` shows another hash after the start; games 1 and 2 answer the same pages as before.
+- [x] 3. Manual in Dutch — files: `htdocs/index.html` (chapter "admin-pagina": the option "hash code", what it protects, how
   the bomb calculates the hash, what the salt is, the worked example with its hash) — blocked by the owner's approval of the text, shown in the chat first —
   verify: no tool names or commands; code form, order, salt and algorithm equal to `game_hash.cpp`; screenshot.
-- [ ] 4. Manual in English, French and German — files: `htdocs/en/index.html`, `fr/`, `de/` — verify: same facts and example
+  - 2026-12-23: done; text approved by the owner. Of all 65536 codes only `388D` gives the hash of the example.
+- [x] 4. Manual in English, French and German — files: `htdocs/en/index.html`, `fr/`, `de/` — verify: same facts and example
   as the Dutch text; screenshots.
-- [ ] 5. Documents — files: `DESIGN.md` (sections 2, 3, 4, 6), `BASELINE.md`; in the chat: facts for the teacher manual and
+  - 2026-12-23: done; not checked by a native speaker of French or German.
+- [x] 5. Documents — files: `DESIGN.md` (sections 2, 3, 4, 6), `BASELINE.md`; in the chat: facts for the teacher manual and
   the rule texts of ADR 0008 for the owner — verify: reviewer checks the documents against the code.
+  - 2026-12-23: done; clean build 0 warnings, 48 host tests, footprint as in step 2. Reviewer of steps 2 to 5: five small text
+    findings, fixed. `flasher/README.md` and the comments in `include/storage.hpp` also say now that game 3 shares the password of game
+    1. Rule texts for the owner: `0004-rule-texts.md`, applied on 2026-12-23.
 - [ ] 6. Bench test by the owner — files: none — acceptance: "9A 3" can be chosen; the phone connects with the sticker of game
   1; `Hash:` on the serial port equals `/code` and equals `printf '%s' '<code><chip id>' | sha256sum` on a PC; a full game won
   and one lost with the wires; games 1 and 2 play as before; no loop warnings; free heap noted.

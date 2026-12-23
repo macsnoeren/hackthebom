@@ -97,3 +97,16 @@ Clean build at the end of plan 0003 step 9, 0 warnings, 48 host tests passing. T
 
 Most of the flash is the text and style of the dashboard, the information pages and the "not found" page. The 512 B copy
 of the EEPROM is no longer kept on the heap. The free heap is not measured yet (plan 0003 step 10).
+
+## Delta of plan 0004, game 3 with the hashed wire code (2026-12-23)
+Clean build at the end of plan 0004 step 5, 0 warnings, 48 host tests passing. The budget of the plan was +64 B RAM and
++4.5 KiB flash, against the end of plan 0003.
+
+| Measure | Used | Versus the end of plan 0003 | Versus the baseline of 2026-12-22 |
+|---|---|---|---|
+| RAM (`.data` + `.bss`, as `pio run` reports) | 29428 B | +36 B | +88 B |
+| Flash (as `pio run` reports) | 341507 B (35.6 %) | +4176 B | -220748 B |
+| `firmware.bin` | 345664 B | +4176 B | -220736 B |
+
+About 1.7 KiB of the flash is SHA-256 from the core (measured in the trial build of the plan), the rest is the module, its
+`/code` page and its texts for the dashboard. The free heap is not measured yet (plan 0004 step 6).

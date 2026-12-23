@@ -17,7 +17,7 @@
  * @description: Game 1, the wires (minor): the player finds the wire order on the web pages and cuts the five
  *               wires in that order. This module gives a cut its sound, doubles the ticking speed after a wrong
  *               one, and owns the pages /, /admin and /code. The rules (one mistake allowed, the second loses)
- *               are in WireGame, the debouncing of the wires in the Wires driver, which only this game uses.
+ *               are in WireGame, the debouncing of the wires in the Wires driver, a member of this class.
  *               The access point has the password of the bomb, stored in EEPROM (storage.hpp).
  * @date       : 23-12-2026
  * @version    : 1.0
@@ -26,6 +26,7 @@
  *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): Comment: created when chosen (plan 0003 step 3, ADR 0006).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
+ *               23-12-2026 (MS): The Wires driver is protected, for game 3 (plan 0004 step 1, ADR 0008).
  * @todo       :
  */
 #include <game.hpp>
@@ -36,7 +37,8 @@
  * @brief Game 1, the wires.
  *
  * Created by main.cpp when it is chosen. The state of the game is in its Wires driver, which works only while
- * the game runs. Time over and the verdict follow the default Game::check().
+ * the game runs. Time over and the verdict follow the default Game::check(). Game 3 (GameHash) derives from this class:
+ * a change here changes that game too.
  */
 class GameWires : public Game {
 public:
@@ -89,11 +91,13 @@ public:
    */
   const char *accessPointPassword() const override;
 
+protected:
+  Wires wires; ///< The driver of the wires, with the state of this game; GameHash reads the code from it.
+
 private:
   /** @brief Loads the stored password, or generates and stores one when there is none. */
   void setupPassword();
 
-  Wires wires;                                       ///< The driver of the wires, with the state of this game.
   char password[storage::WIRES_PASSWORD_DIGITS + 1]; ///< The password of the bomb, filled in by setup().
 };
 

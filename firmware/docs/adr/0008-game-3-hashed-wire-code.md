@@ -1,8 +1,8 @@
 # 0008: Game 3 is game 1 with a salted hash of the wire code
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-23
-Decided-by:
+Decided-by: Maurice Snoeren
 
 ## Context
 The owner wants a third game, "game hash", for the Cyber Security minor (planning of plan 0004, 2026-12-23): exactly

@@ -13,11 +13,11 @@ https://macsnoeren.github.io/hackthebom/
 3. Choose **Install** and leave **Erase device** unticked.
 
 **Erase device** wipes the whole chip, including the stored Wi-Fi password. The bomb then makes a new random
-password the first time game 1 is chosen, and the password on its sticker no longer works. The Wi-Fi name stays the same.
+password the first time game 1 or 3 is chosen, and the password on its sticker no longer works. The Wi-Fi name stays the same.
 Without erasing, the password is kept.
 
 The bomb prints the Wi-Fi name and password of a game on the serial port (115200 baud) when the game is chosen and when it
-starts. To read the password for a sticker, choose game 1. The open network that the bomb has before the choice needs no
+starts. To read the password for a sticker, choose game 1 or 3. The open network that the bomb has before the choice needs no
 password.
 
 ## How it works

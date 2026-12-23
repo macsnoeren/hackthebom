@@ -31,6 +31,7 @@
  *               23-12-2026 (MS): Comment: the events go to the game module (plan 0002 step 6).
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Comment: a member of GameWires (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): Comment: game 3 uses it too (plan 0004 step 1, ADR 0008).
  * @todo       :
  */
 #include <board.h>
@@ -40,7 +41,7 @@
 /**
  * @brief Driver of the five defuse wires.
  *
- * A member of GameWires, the only game that uses it (ADR 0006). Call setup() once, reset() at the start of a game,
+ * A member of GameWires, which game 3 inherits (ADR 0006, ADR 0008). Call setup() once, reset() at the start of a game,
  * loop(now) on every iteration while the game runs, then take the cut events with takeCutEvent() until it returns NONE
  * (at most WIRE_COUNT per iteration).
  */
