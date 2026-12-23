@@ -236,6 +236,13 @@ void setup()
   // Test the buzzer!
   s_buzzer.requestBeep();
 
+  // TEMPORARY, do not commit: game 1 is chosen at boot, to test the Wi-Fi and the pages on a board without a button.
+  // Does what the long press in stepSelectGame() does; the game itself does not start.
+  //s_gameSelection = 0;
+  //s_timer.showTime(s_selectedMinutes, 0);
+  //s_state = MainState::SELECT_TIME;
+  //startNetwork(*s_games[s_gameSelection]);
+
   Serial.println(F("Ready."));
 }
 
