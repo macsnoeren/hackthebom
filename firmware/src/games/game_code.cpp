@@ -18,6 +18,7 @@
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
  *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  * @todo       :
  */
 #include <games/game_code.hpp>
@@ -30,6 +31,8 @@ namespace {
 const char WIFI_PASSWORD[] = "h4cKTh!5"; ///< Intentional game design (game-and-web.md).
 
 } // namespace
+
+const GameInfo GameCode::INFO = {code_info_uri, code_info_title, code_info_summary, code_info_html};
 
 GameCode::GameCode(const GameContext &context) : Game(context), rules(), requestPending(false), webCode{}
 {

@@ -18,6 +18,7 @@
  *               index_html, admin_html (links to /code) and code_html (two string placeholders, for the SSID
  *               and the wire code, see web_page.hpp). Definitions, so include this file from one .cpp only. No external
  *               resources: the access point has no internet (.claude/rules/game-and-web.md).
+ *               Also the texts of this game for the dashboard (wires_info_*, see GameInfo in game.hpp).
  * @date       : 23-12-2026
  * @version    : 1.1
  * @updates    : 20-02-2024 (MS): Initial code.
@@ -27,6 +28,7 @@
  *               23-12-2026 (MS): New animated design, page text unchanged. Without indentation: every byte is flash.
  *               23-12-2026 (MS): Text under Dismantling rewritten.
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Texts for the dashboard (plan 0003 step 5, ADR 0007).
  * @todo       :
  */
 #include <Arduino.h>
@@ -201,6 +203,27 @@ p{margin:12px 20px}
 <p class="c">%.4s</p>
 </body>
 </html>
+)rawliteral";
+
+/** @brief The address of the information page on the dashboard, see GameInfo. */
+static const char wires_info_uri[] PROGMEM = "/games/wires";
+
+/** @brief The name of the game on the dashboard, see GameInfo. */
+static const char wires_info_title[] PROGMEM = "The wires";
+
+/** @brief The line on the tile of the game, see GameInfo. */
+static const char wires_info_summary[] PROGMEM = "Cyber Security minor, 4 to 6 people, about 50 minutes";
+
+/** @brief The information page for the workshop leader, below the title, see GameInfo. Players can read it too. */
+static const char wires_info_html[] PROGMEM = R"rawliteral(<dl>
+<dt>For<dd>students of the Cyber Security minor
+<dt>Group<dd>4 to 6 people
+<dt>Time<dd>about 50 minutes
+<dt>Prior knowledge<dd>comfortable with computers and Wi-Fi, and familiar with hexadecimal and binary numbers
+<dt>You need<dd>the bomb, and a device with Wi-Fi for the group
+</dl>
+<h2>What it is</h2>
+<p>Participants experience what it means to hack something as an ethical hacker. To defuse the bomb they have to pull out the five wires in the right order. You can give hints along the way if you like.</p>
 )rawliteral";
 
 /* END OF FILE */

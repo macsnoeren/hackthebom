@@ -23,6 +23,8 @@
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): Comment: created when chosen (plan 0003 step 3, ADR 0006).
+ *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  * @todo       :
  */
 #include <game.hpp>
@@ -31,11 +33,13 @@
 /**
  * @brief Game 2, the web code.
  *
- * One instance in main.cpp. handleWeb() only records a request; run() applies it, so an attempt counts only while
- * the game runs. Time over and the verdict follow the default Game::check().
+ * Created by main.cpp when it is chosen. handleWeb() only records a request; run() applies it, so an attempt
+ * counts only while the game runs. Time over and the verdict follow the default Game::check().
  */
 class GameCode : public Game {
 public:
+  static const GameInfo INFO; ///< What the dashboard tells about this game.
+
   static constexpr uint8_t WEB_CODE_MAX = 32; ///< Longer codes are cut off; the real code has 4 characters.
 
   /**

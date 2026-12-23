@@ -59,8 +59,16 @@
  *               23-12-2026 (MS): EEPROM moved to storage.hpp/.cpp (plan 0003 step 1, ADR 0006).
  *               23-12-2026 (MS): Wires and the password moved to game 1; the access point is printed when the game
  *                                is chosen (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): The game is created when it is chosen, in one fixed buffer (plan 0003 step 3,
+ *                                ADR 0006).
+ *               23-12-2026 (MS): The 404 text is a page in dashboard.hpp/.cpp (plan 0003 step 4, ADR 0007).
+ *               23-12-2026 (MS): Open access point with the dashboard from boot until the choice (plan 0003 step 6,
+ *                                ADR 0007).
  * @todo       :
  */
+#include <new>
+#include <type_traits>
+
 #include <Arduino.h>
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
@@ -68,6 +76,7 @@
 #include <board.h>
 #include <button.hpp>
 #include <buzzer.hpp>
+#include <dashboard.hpp>
 #include <driver.h>
 #include <game.hpp>
 #include <games/game_code.hpp>
@@ -82,15 +91,17 @@
 // workflow reads; the workflow adds a run number that the firmware does not know.
 static const char FIRMWARE_VERSION[] PROGMEM = "1.3";
 
-// Default name of the access point: "HTB-<chip id>". The chosen game gives the name and the password.
+// The access point has two phases (ADR 0007). Until the choice: "HTB-<chip id>-INFO", open, with the dashboard. After
+// it: the name and the password of the chosen game; the default name is "HTB-<chip id>".
 constexpr uint8_t SSID_MAX = 15; // "HTB-" and up to 10 decimal digits of the 32-bit chip id
+constexpr char DASHBOARD_SSID_SUFFIX[] = "-INFO";
+constexpr char OPEN_NETWORK[] = ""; // no password
 
 constexpr bool ACCESS_POINT_HIDDEN = false;     // the SSID is broadcast: everybody sees the network
 constexpr uint8_t ACCESS_POINT_MAX_CLIENTS = 1; // one client allowed, by design
 constexpr uint8_t CHANNEL_MIN = 1;
 constexpr uint8_t CHANNEL_MAX_EXCLUSIVE = 13; // random(1, 13): channel 1..12
 
-// FB: Standaard is een web server goed! Bij het begin misschien goed om een landingspage/dashboard te maken. Access point zonder wachtwoord.
 constexpr uint16_t WEB_SERVER_PORT = 80;
 
 // Time selection, as the teacher makes it with the button.
@@ -100,16 +111,6 @@ constexpr uint8_t MINUTES_MODULO = 100; // 95 + 5 wraps to 0
 
 // END state: the buzzer is muted this long after the WIN/LOSE transition.
 constexpr uint32_t END_MUTE_MS = 20000;
-
-// 404 text of firmware 1.2, in parts; the request values are streamed between them (handleNotFound).
-static const char NOT_FOUND_HEAD[] PROGMEM = "File Not Found\n\nURI: ";
-static const char NOT_FOUND_METHOD[] PROGMEM = "\nMethod: ";
-static const char NOT_FOUND_ARGUMENTS[] PROGMEM = "\nArguments: ";
-static const char NOT_FOUND_ARG_INDENT[] PROGMEM = " ";
-static const char NOT_FOUND_ARG_SEPARATOR[] PROGMEM = ": ";
-static const char NOT_FOUND_NEWLINE[] PROGMEM = "\n";
-constexpr uint8_t MAX_404_ARGUMENTS = 32; // bound of the argument listing
-constexpr uint8_t DECIMAL_INT_CHARS = 12; // "-2147483648" and NUL
 
 // ---------------------------------------------------------------------------------------------------------------
 // State
@@ -123,8 +124,9 @@ constexpr uint8_t DECIMAL_INT_CHARS = 12; // "-2147483648" and NUL
  *     GAME --Game::check() is LOST--> LOSE --> END
  *
  * A short press in SELECT_GAME takes the next game, in SELECT_TIME it adds 5 minutes. The long press in SELECT_GAME
- * also starts the access point and the web server. GAME stays as long as Game::check() is RUNNING. END is final: only
- * a power cycle starts again. A new state is a plan step (.claude/rules/concurrency.md).
+ * also creates the game and switches the access point from the dashboard to the game. GAME stays as long as
+ * Game::check() is RUNNING. END is final: only a power cycle starts again. A new state is a plan step
+ * (.claude/rules/concurrency.md).
  */
 enum class MainState : uint8_t {
   SELECT_GAME, ///< The teacher chooses the game (short press for the next one, long press confirms).
@@ -154,14 +156,37 @@ static Buzzer s_buzzer;
 static Button s_button;
 static IDriver *const s_drivers[] = {&s_timer, &s_buzzer, &s_button};
 
-// The games (ADR 0005), in the order the button selects them. Only the selected one runs and answers web requests.
-// FB: Bij het herschrijven even kijken op welke manier de games de informatie krijgen. Daarnaast wil ik hier een uitzondering maken want ik
-//     wil niet dat als ik 10 games heb al het geheugen helemaal op gebruikt wordt door alle games. Dat gebeurt nu wel. Dat is erg beperkend.
-//     zodoende als een game wordt gekozen, dan pas wordt deze geinstantieerd. Dit is een exceptie die we vast moeten leggen.
+// The games (ADR 0005). A game is created when the teacher chooses it, in one fixed buffer as large as the largest
+// game, so the memory does not grow with the number of games (ADR 0006). Every game type is listed twice: in the
+// buffer and in s_games[].
 static const GameContext s_gameContext = {s_buzzer, s_ssid};
-static GameWires s_gameWires(s_gameContext);
-static GameCode s_gameCode(s_gameContext);
-static Game *const s_games[] = {&s_gameWires, &s_gameCode};
+static std::aligned_union_t<0, GameWires, GameCode> s_gameBuffer;
+static Game *s_game = nullptr; // the chosen game in s_gameBuffer; nullptr until the choice
+
+/**
+ * @brief Creates a game in s_gameBuffer. Called once per power cycle: the game is never destroyed.
+ * @tparam GameType The class of the game; it does not build when the buffer is too small for it.
+ * @return The game, not set up yet.
+ */
+template <typename GameType> static Game *createGame()
+{
+  static_assert(sizeof(GameType) <= sizeof(s_gameBuffer) && alignof(GameType) <= alignof(decltype(s_gameBuffer)),
+                "add the game to the types of s_gameBuffer");
+  return new (&s_gameBuffer) GameType(s_gameContext); // DYN-ALLOC-OK: placement new in a static buffer (ADR 0006).
+}
+
+/**
+ * @brief Makes the row of a game in s_games[], so that a game and its texts on the dashboard always belong together.
+ * @tparam GameType The class of the game.
+ * @return The row.
+ */
+template <typename GameType> static constexpr GameEntry gameEntry()
+{
+  return {createGame<GameType>, &GameType::INFO};
+}
+
+// In the order the button selects them; the display and the tile on the dashboard show index + 1.
+static const GameEntry s_games[] = {gameEntry<GameWires>(), gameEntry<GameCode>()};
 constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]); // follows from the table, nothing to configure
 static_assert(GAME_COUNT <= Timer::MAX_DIGIT, "the display shows the game number as one digit");
 
@@ -173,54 +198,17 @@ static ESP8266WebServer s_server(WEB_SERVER_PORT);
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * @brief Answers a request for a page that does not exist: the 404 text of firmware 1.2 (URI, method, arguments).
- *
- * Streamed in parts with the length computed first, so nothing is copied into a buffer. At most MAX_404_ARGUMENTS are
- * listed. The request values come from the core as text references and are sent as they are.
- */
-static void handleNotFound()
-{
-  const char *method = (s_server.method() == HTTP_GET) ? "GET" : "POST";
-  const int argCount = (s_server.args() < MAX_404_ARGUMENTS) ? s_server.args() : MAX_404_ARGUMENTS;
-  char count[DECIMAL_INT_CHARS];
-  (void)snprintf_P(count, sizeof(count), PSTR("%d"), s_server.args()); // always fits
-
-  size_t total = strlen_P(NOT_FOUND_HEAD) + s_server.uri().length() + strlen_P(NOT_FOUND_METHOD) + strlen(method) +
-                 strlen_P(NOT_FOUND_ARGUMENTS) + strlen(count) + strlen_P(NOT_FOUND_NEWLINE);
-  for (int i = 0; i < argCount; i++) {
-    total += strlen_P(NOT_FOUND_ARG_INDENT) + s_server.argName(i).length() + strlen_P(NOT_FOUND_ARG_SEPARATOR) +
-             s_server.arg(i).length() + strlen_P(NOT_FOUND_NEWLINE);
-  }
-
-  s_server.setContentLength(total);
-  s_server.send_P(404, PSTR("text/plain"), PSTR(""));
-  s_server.sendContent_P(NOT_FOUND_HEAD);
-  s_server.sendContent(s_server.uri().c_str());
-  s_server.sendContent_P(NOT_FOUND_METHOD);
-  s_server.sendContent(method);
-  s_server.sendContent_P(NOT_FOUND_ARGUMENTS);
-  s_server.sendContent(count);
-  s_server.sendContent_P(NOT_FOUND_NEWLINE);
-  for (int i = 0; i < argCount; i++) {
-    s_server.sendContent_P(NOT_FOUND_ARG_INDENT);
-    s_server.sendContent(s_server.argName(i).c_str());
-    s_server.sendContent_P(NOT_FOUND_ARG_SEPARATOR);
-    s_server.sendContent(s_server.arg(i).c_str());
-    s_server.sendContent_P(NOT_FOUND_NEWLINE);
-  }
-}
-
-// FB: Dit is al op zich goed, echter misschien wel de default web pagina onderbrengen in een library
-/**
- * @brief The dispatcher: gets every web request and lets the chosen game answer.
+ * @brief The dispatcher: gets every web request. Until the choice the dashboard answers, after it the chosen game.
  *
  * The game answers the requests for its own pages, also before the start and after the end; anything else, including
- * the pages of the other games, is the 404.
+ * the dashboard and the pages of the other games, is then the "not found" page.
  */
 static void handleRequest()
 {
-  if (!s_games[s_gameSelection]->handleWeb(s_server)) {
-    handleNotFound();
+  const bool answered =
+      (s_game == nullptr) ? dashboard::handleWeb(s_server, s_games, GAME_COUNT) : s_game->handleWeb(s_server);
+  if (!answered) {
+    dashboard::sendNotFound(s_server);
   }
 }
 
@@ -230,39 +218,65 @@ static void handleRequest()
 
 /**
  * @brief Prints the name and the password of the access point: by design the teacher reads them on the serial port.
- * @param game The chosen game.
+ * @param name The name (SSID).
+ * @param password The password, or an empty text for an open network.
  */
-static void printAccessPoint(const Game &game)
+static void printAccessPoint(const char *name, const char *password)
 {
-  Serial.printf_P(PSTR("%s / %s\n"), game.accessPointName(), game.accessPointPassword());
+  if (password[0] == '\0') {
+    Serial.printf_P(PSTR("%s (open network)\n"), name);
+  } else {
+    Serial.printf_P(PSTR("%s / %s\n"), name, password);
+  }
 }
 
-// FB: Dit is goed en bij het begin dan geen wachtwoord.
 /**
- * @brief Starts the access point and the web server for the chosen game.
+ * @brief Starts the access point, or gives the running one another name and password.
  *
- * Called once per power cycle, before the countdown: the core waits (at most 1 s) for the radio to start.
- * @param game The chosen game; it gives the name and the password.
+ * The first call, in setup(), waits (at most 1 s) in the core until the radio is on. The second call, at the choice,
+ * does not, unless the first one failed: the radio is on already. When the core refuses the second call, the open
+ * network stays on. The web server keeps running; the client has to connect to the new network.
+ * @param name The name (SSID), 1 to 32 characters; copied by the core.
+ * @param password The password, 8 to 63 characters, or an empty text for an open network; copied by the core.
  */
-static void startNetwork(const Game &game)
+static void setAccessPoint(const char *name, const char *password)
 {
-  printAccessPoint(game);
-  if (!WiFi.softAP(game.accessPointName(), game.accessPointPassword(), s_channel, ACCESS_POINT_HIDDEN,
-                   ACCESS_POINT_MAX_CLIENTS)) {
+  printAccessPoint(name, password);
+  if (!WiFi.softAP(name, password, s_channel, ACCESS_POINT_HIDDEN, ACCESS_POINT_MAX_CLIENTS)) {
     Serial.println(F("Access point failed!"));
   }
-  // DYN-ALLOC-OK: softAPIP().toString() is a core String, once per power cycle.
+  // DYN-ALLOC-OK: softAPIP().toString() is a core String, twice per power cycle.
   Serial.printf_P(PSTR("AP IP address (channel %d): %s\n"), s_channel, WiFi.softAPIP().toString().c_str());
+}
 
-  // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the games.
-  // FB: Misschien ook een kleine leuke not found page in de stijl van de game pagina's.
+/** @brief Starts the open access point and the web server with the dashboard. Called once, in setup(). */
+static void startDashboard()
+{
+  char name[SSID_MAX + sizeof(DASHBOARD_SSID_SUFFIX)]; // the size of the suffix includes the closing zero
+  (void)snprintf_P(name, sizeof(name), PSTR("%s%s"), s_ssid, DASHBOARD_SSID_SUFFIX); // always fits
+  setAccessPoint(name, OPEN_NETWORK);
+
+  // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the dashboard and the games.
   s_server.onNotFound(handleRequest); // no routes are registered, so this gets every request
   s_server.begin();                   // DYN-ALLOC-OK: the core allocates the listening socket, once per power cycle.
 }
 
 /**
- * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID, the drivers and the games, and
- *        shows the game selection. The access point starts later, see startNetwork().
+ * @brief Creates the selected game, sets it up and switches the access point to it.
+ *
+ * Called once per power cycle, at the long press in SELECT_GAME; from then on s_game is valid and the dashboard is
+ * gone. The first choice of game 1 on a bomb without a password writes the flash (storage.hpp), before the countdown.
+ */
+static void chooseGame()
+{
+  s_game = s_games[s_gameSelection].create();
+  s_game->setup();
+  setAccessPoint(s_game->accessPointName(), s_game->accessPointPassword());
+}
+
+/**
+ * @brief Arduino setup: runs once at boot. Sets up the serial port, the SSID and the drivers, shows the
+ *        game selection and starts the dashboard. The game comes later, see chooseGame().
  */
 void setup()
 {
@@ -279,14 +293,11 @@ void setup()
     }
   }
 
-  // FB: Na selectie zal de game worden geinitialiseerd!
-  for (Game *game : s_games) {
-    game->setup();
-  }
-
   // First state: blinking display with the selected game.
   s_timer.blink(true);
   s_timer.showGameSelection((uint8_t)(s_gameSelection + 1));
+
+  startDashboard();
 
   // Test the buzzer!
   s_buzzer.requestBeep();
@@ -296,7 +307,7 @@ void setup()
   //s_gameSelection = 0;
   //s_timer.showTime(s_selectedMinutes, 0);
   //s_state = MainState::SELECT_TIME;
-  //startNetwork(*s_games[s_gameSelection]);
+  //chooseGame();
 
   Serial.println(F("Ready."));
 }
@@ -306,8 +317,8 @@ void setup()
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * @brief SELECT_GAME: a short press selects the next game; a long press confirms, starts the network of the game and
- *        goes to SELECT_TIME.
+ * @brief SELECT_GAME: a short press selects the next game; a long press confirms, creates the game and switches to
+ *        its network (chooseGame()), and goes to SELECT_TIME.
  */
 static void stepSelectGame()
 {
@@ -320,7 +331,7 @@ static void stepSelectGame()
   if (s_button.isLongPressed()) {
     s_timer.showTime(s_selectedMinutes, 0);
     s_state = MainState::SELECT_TIME;
-    startNetwork(*s_games[s_gameSelection]);
+    chooseGame();
     s_buzzer.requestBeep();
   }
 }
@@ -350,9 +361,9 @@ static void stepReady()
 
   s_timer.enterCountdown(s_selectedMinutes);
   s_buzzer.startTicking();
-  s_games[s_gameSelection]->start();
+  s_game->start();
 
-  printAccessPoint(*s_games[s_gameSelection]);
+  printAccessPoint(s_game->accessPointName(), s_game->accessPointPassword());
   Serial.printf_P(PSTR("GAME: %d\n"), s_gameSelection + 1);
   s_state = MainState::GAME;
 }
@@ -365,9 +376,8 @@ static void stepReady()
  */
 static void stepGame(uint32_t now)
 {
-  Game &game = *s_games[s_gameSelection];
-  game.run(now);
-  switch (game.check(s_timer.isTimerZero())) {
+  s_game->run(now);
+  switch (s_game->check(s_timer.isTimerZero())) {
   case GameStatus::RUNNING:
     break;
   case GameStatus::WON:

@@ -72,9 +72,7 @@ Reference (2026-12-23, before this plan): RAM 29360 B, flash 329423 B of 958448 
 - Heap: the 512 B copy of the EEPROM is returned after use. The owner reads the free heap on the bench (step 10).
 
 ## Open questions
-- Texts of the dashboard (step 5). Known: game 1 is for the minor, game 2 for first-year students; in game 2 the code
-  comes from an assignment on paper. Claude drafts from this and the public website; the owner supplies or corrects:
-  group size, duration, prior knowledge, what the workshop leader must prepare.
+None. The texts of the dashboard (step 5) were supplied and approved by the owner on 2026-12-23.
 
 ## Steps
 Every step: build without warnings, host tests, `clang-format` on changed lines, blocking/heap grep, footprint,
@@ -94,21 +92,40 @@ Every step: build without warnings, host tests, `clang-format` on changed lines,
     order of calls, rules, sounds, pages, names and passwords. One serial difference that ADR 0006 does not name: no
     `Wire cut detected` line after the end of the game; reported to the owner. The games are still set up at boot, so
     `Code:` still appears there until step 3.
-- [ ] 3. Create the game at the choice — files: `main.cpp` (table with a construct function per game, one aligned `static`
+- [x] 3. Create the game at the choice — files: `main.cpp` (table with a construct function per game, one aligned `static`
   buffer sized at compile time, `setup()` after construction) — blocked by ADR 0006 — verify: buffer size in the map file
   equals the largest game; no heap call added; no use of a game before the choice; footprint.
-- [ ] 4. "Not found" page — files: new `dashboard.hpp`/`.cpp` and `dashboard_pages.hpp` (shared style, "not found" page),
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29324 B (-40), flash 329843 B (+0). `s_gameBuffer` is 68 B in
+    `firmware.elf`, the size of `GameWires` (`GameCode` is 44 B). Reviewer: no use of a game before the choice, created
+    once, every member set by a constructor, no behaviour difference beyond "Game behaviour and the manual".
+- [x] 4. "Not found" page — files: new `dashboard.hpp`/`.cpp` and `dashboard_pages.hpp` (shared style, "not found" page),
   `main.cpp` (`handleNotFound()` and its texts gone) — blocked by ADR 0007 — verify: status 404, nothing of the request in
   the answer; screenshot at phone and laptop width.
-- [ ] 5. Dashboard (general information, short manual, tiles) and information pages. The manual, from `DESIGN.md` section 3:
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29308 B (-16), flash 331559 B (+1716). Rendered in Firefox at 500 and
+    1100 px. Reviewer: `Cache-Control: no-store` (ADR 0007) and visible sparks added, a sentence that invited searching
+    removed. The page text still has to be approved by the owner, with the texts of step 5. Found outside this step: the
+    sparks on the page of game 2 are drawn in the colour of the wire and so are invisible (`game_code_pages.hpp`);
+    repaired on 2026-12-23 at the request of the owner.
+- [x] 5. Dashboard (general information, short manual, tiles) and information pages. The manual, from `DESIGN.md` section 3:
   short press = next game, long press (2 s) = confirm; short press = 5 minutes more, long press = confirm; short press =
   start; and that this network disappears once a game is chosen — files: `dashboard.*`, `dashboard_pages.hpp`, `game.hpp` (`GameInfo`), the
   information text in both `*_pages.hpp` — blocked by ADR 0007 and by the owner's approval of the texts, shown in the chat
   first — verify: screenshots; no external sources; no password, code, wire order, `/admin` or `/code` in any text (grep);
   exact Content-Length; flash within budget. Not reachable yet.
-- [ ] 6. Two phases of the access point — files: `main.cpp` (open network and server in `setup()`, switch at the choice,
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29308 B (+0), flash 332247 B (+688) as long as nothing calls the
+    dashboard; measured with a temporary call in a copy: RAM 29352 B (+44), flash 336819 B (+5260). `dashboard.cpp` run on
+    the PC with a simulated web server (not kept as a test): Content-Length equal to the bytes sent for all pages, unknown
+    addresses give the 404. Rendered in Firefox at 500 and 1100 px. Texts approved by the owner, also that of the "not
+    found" page. Reviewer: no errors; two document texts completed.
+- [x] 6. Two phases of the access point — files: `main.cpp` (open network and server in `setup()`, switch at the choice,
   dispatcher: dashboard before, game after) — blocked by ADR 0007 — verify: written traces of the requests `/`,
-  `/games/wires`, `/admin` before the choice and with each game; server is started once; no 1 s wait in `loop()`.
+  `/games/wires`, `/admin` before the choice and with each game; server is started once; no 1 s wait in `loop()`. The create function and the `INFO` of a
+  game go in one row of one table, so that the number on a tile is always the number on the display.
+  - 2026-12-23: done. 0 warnings, 38 host tests pass; RAM 29368 B (+60), flash 336935 B (+4688, almost all of it the dashboard
+    of step 5, which is now called). `main.cpp` run on the PC with simulated drivers and Wi-Fi (not kept as a test): requests
+    before the choice, after it and during the game, for both games, as in ADR 0007; web server started once, access point set
+    twice. Reviewer: no errors; one outdated text and two comments corrected. For step 8: a request that is waiting at the
+    moment of the choice can hold the loop for some seconds (the core waits for a client that is gone), before the countdown.
 - [ ] 7. Tidier state machine — files: `main.cpp` (every step function returns the next state; what happens on entering a
   state stands in one function; the commented-out test block in `setup()` removed) — same states and transitions —
   verify: transition table of `DESIGN.md` section 3 checked line by line by the reviewer.
@@ -118,8 +135,9 @@ Every step: build without warnings, host tests, `clang-format` on changed lines,
 - [ ] 9. Documents — files: `DESIGN.md` (sections 2 to 6 and "How to add a game"), `BASELINE.md`, a list of the rule texts
   for the owner (also `memory.md`, EEPROM: the layout is documented in `storage.hpp`) — verify: reviewer checks the documents against the code; no `FB:` left in `main.cpp`.
 - [ ] 10. Bench test by the owner — files: none — acceptance: dashboard on a phone without a password; network changes at
-  the choice and the phone connects with the sticker of game 1; **the password is still the one on the sticker after the
-  update**; both games play as before; "not found" page; no loop warnings during a whole game, or a new limit; free heap
+  the choice and the phone connects with the sticker of game 1, also when
+  the teacher was still connected to the open network with another device (one client at a time); **the password is still
+  the one on the sticker after the update**; both games play as before; "not found" page; no loop warnings during a whole game, or a new limit; free heap
   noted. **Still to be done here, not performed yet for lack of a device: the bench
   tests of plan 0002 step 8 and plan 0001 step 12, with all checks listed there.**
 

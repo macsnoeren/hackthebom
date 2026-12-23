@@ -24,6 +24,9 @@
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): GameContext; name and password of the access point come from the game
  *                                (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): Comments: created and set up when chosen (plan 0003 step 3, ADR 0006).
+ *               23-12-2026 (MS): GameInfo: what the dashboard tells about a game (plan 0003 step 5, ADR 0007).
+ *               23-12-2026 (MS): GameEntry: a row of the table of games (plan 0003 step 6, ADR 0007).
  * @todo       :
  */
 #include <Arduino.h>
@@ -38,31 +41,47 @@ enum class GameStatus : uint8_t {
   LOST,    ///< The bomb went off.
 };
 
-/** @brief What all games share. main.cpp has the one instance; it stays valid as long as the games exist. */
+/** @brief What all games share. main.cpp has the one instance; it stays valid as long as the game exists. */
 struct GameContext {
   Buzzer &buzzer;              ///< The driver of the buzzer.
   const char *accessPointName; ///< The default access point name, "HTB-<chip id>"; filled in before Game::setup().
 };
 
 /**
+ * @brief What the dashboard tells about a game before one is chosen (ADR 0007); every member is a PROGMEM text.
+ *
+ * Every game class has one, `static const GameInfo INFO`, so that it can be read while the game does not exist yet.
+ * Players can read these texts too: never a password, a code, a wire order or a hidden page. The owner approves them.
+ */
+struct GameInfo {
+  PGM_P uri;     ///< The address of the information page, "/games/<name>"; no other game has the same one.
+  PGM_P title;   ///< The name of the game: on its tile and above its information page.
+  PGM_P summary; ///< One line for the tile: who it is for, the group and the time.
+  PGM_P page;    ///< The information page, as HTML below the title; the dashboard adds the story and the house rules.
+};
+
+/**
  * @brief The base class of every game.
  *
- * One game of HackTheBom. Order of the calls: setup() once at boot, start() when the teacher starts the game,
- * then run(now) and check(timeOver) on every iteration of the cooperative loop until check() gives a verdict.
+ * One game of HackTheBom. It is created when the teacher chooses it (ADR 0006) and lives until the power goes off.
+ * Order of the calls: setup() once, right after the creation, start() when the teacher starts the game, then
+ * run(now) and check(timeOver) on every iteration of the cooperative loop until check() gives a verdict.
  * No method may block or wait (.claude/rules/concurrency.md).
  */
 class Game {
 
 public:
   /**
-   * @brief Creates the game on what all games share. A driver that only one game uses is a member of that game.
+   * @brief Creates the game on what all games share.
+   *
+   * A driver that only one game uses is a member of that game. The hardware is not touched here but in setup().
    * @param context Kept as a reference.
    */
   explicit Game(const GameContext &context) : context(context)
   {
   }
 
-  /** @brief Prepares the game once at boot, after the drivers are set up. Default: nothing to prepare. */
+  /** @brief Prepares the game once, when it is chosen, before its access point starts. Default: does nothing. */
   virtual void setup()
   {
   }
@@ -142,6 +161,12 @@ public:
 
 protected:
   const GameContext &context; ///< What all games share.
+};
+
+/** @brief One row of the table of games in main.cpp; the button and the dashboard use the same table. */
+struct GameEntry {
+  Game *(*create)();    ///< Creates the game when it is chosen; not set up yet.
+  const GameInfo *info; ///< What the dashboard tells about it; never nullptr.
 };
 
 /* END OF FILE */

@@ -18,6 +18,7 @@
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
  *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  * @todo       :
  */
 #include <games/game_wires.hpp>
@@ -30,6 +31,8 @@ namespace {
 constexpr uint8_t PASSWORD_DIGIT_RANGE = 10; // a digit 0..9
 
 } // namespace
+
+const GameInfo GameWires::INFO = {wires_info_uri, wires_info_title, wires_info_summary, wires_info_html};
 
 GameWires::GameWires(const GameContext &context) : Game(context), wires(), password{}
 {

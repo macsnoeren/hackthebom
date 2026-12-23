@@ -24,6 +24,8 @@
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
+ *               23-12-2026 (MS): Comment: created when chosen (plan 0003 step 3, ADR 0006).
+ *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  * @todo       :
  */
 #include <game.hpp>
@@ -33,11 +35,13 @@
 /**
  * @brief Game 1, the wires.
  *
- * One instance in main.cpp. The state of the game is in its Wires driver, which works only while the game runs. Time
- * over and the verdict follow the default Game::check().
+ * Created by main.cpp when it is chosen. The state of the game is in its Wires driver, which works only while
+ * the game runs. Time over and the verdict follow the default Game::check().
  */
 class GameWires : public Game {
 public:
+  static const GameInfo INFO; ///< What the dashboard tells about this game.
+
   /**
    * @brief Creates the game; nothing is touched before setup().
    * @param context What all games share.

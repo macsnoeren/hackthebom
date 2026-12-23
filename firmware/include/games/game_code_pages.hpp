@@ -18,6 +18,7 @@
  *               index_html_2, a bomb whose display is the form field that sends the `code` argument. Definitions,
  *               so include this file from one .cpp only. No external resources: the access point has no internet
  *               (.claude/rules/game-and-web.md).
+ *               Also the texts of this game for the dashboard (code_info_*, see GameInfo in game.hpp).
  * @date       : 23-12-2026
  * @version    : 1.1
  * @updates    : 20-02-2024 (MS): Initial code.
@@ -26,6 +27,8 @@
  *               23-12-2026 (MS): Picture of the bomb replaced by an SVG.
  *               23-12-2026 (MS): New animated design with a large code field on top, page text unchanged.
  *               23-12-2026 (MS): Doxygen comments.
+ *               23-12-2026 (MS): Texts for the dashboard (plan 0003 step 5, ADR 0007).
+ *               23-12-2026 (MS): The sparks on the wires are visible: the colour of a wire is on its group.
  * @todo       :
  */
 #include <Arduino.h>
@@ -78,11 +81,11 @@ footer{font-size:14px;color:#a89a90;padding:20px 0}
 <h1>HACK THE BOM</h1>
 <form method="GET">
 <svg viewBox="0 0 560 120" fill="none" stroke-width="7" stroke-linecap="round" aria-hidden="true">
-<path id="a" stroke="#6d4c41" d="M60 120C60 0 250 20 300 60S480 90 490 120"/>
-<path id="b" stroke="#43a047" d="M90 120C80 40 200 -10 330 30S520 60 510 120"/>
-<path id="c" stroke="#fdd835" d="M120 120C120 60 230 70 290 36S440 30 440 120"/>
-<path id="d" stroke="#fb8c00" d="M150 120C130 20 300 0 350 50S400 90 410 120"/>
-<path id="e" stroke="#e53935" d="M180 120C180 70 240 96 320 84S470 40 465 120"/>
+<g stroke="#6d4c41"><path id="a" d="M60 120C60 0 250 20 300 60S480 90 490 120"/></g>
+<g stroke="#43a047"><path id="b" d="M90 120C80 40 200 -10 330 30S520 60 510 120"/></g>
+<g stroke="#fdd835"><path id="c" d="M120 120C120 60 230 70 290 36S440 30 440 120"/></g>
+<g stroke="#fb8c00"><path id="d" d="M150 120C130 20 300 0 350 50S400 90 410 120"/></g>
+<g stroke="#e53935"><path id="e" d="M180 120C180 70 240 96 320 84S470 40 465 120"/></g>
 <g class="s" stroke="#fff"><use href="#a"/><use href="#b"/><use href="#c"/><use href="#d"/><use href="#e"/></g>
 </svg>
 <div class="k">
@@ -94,6 +97,29 @@ footer{font-size:14px;color:#a89a90;padding:20px 0}
 </main>
 </body>
 </html>
+)rawliteral";
+
+/** @brief The address of the information page on the dashboard, see GameInfo. */
+static const char code_info_uri[] PROGMEM = "/games/code";
+
+/** @brief The name of the game on the dashboard, see GameInfo. */
+static const char code_info_title[] PROGMEM = "The code";
+
+/** @brief The line on the tile of the game, see GameInfo. */
+static const char code_info_summary[] PROGMEM = "First-year students, a group or a whole class, about 50 minutes";
+
+/** @brief The information page for the workshop leader, below the title, see GameInfo. Players can read it too. */
+static const char code_info_html[] PROGMEM = R"rawliteral(<dl>
+<dt>For<dd>first-year students
+<dt>Group<dd>one group, or a whole class with one bomb
+<dt>Time<dd>about 50 minutes
+<dt>Prior knowledge<dd>beginner in software development, able to read simple C# code
+<dt>You need<dd>the bomb, a device with Wi-Fi and printouts of the C# code
+</dl>
+<h2>What it is</h2>
+<p>Participants get C# code on paper. They run it by hand, without a computer, and work out together what comes out. That gives them what they need to get into the bomb and defuse it.</p>
+<h2>With a whole class</h2>
+<p>Show the web page of the bomb on the big screen, or open it on the device of a student, and fill in the code together.</p>
 )rawliteral";
 
 /* END OF FILE */
