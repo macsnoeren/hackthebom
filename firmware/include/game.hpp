@@ -14,11 +14,11 @@
  *
  * @file       : include/game.hpp
  * @author     : Maurice Snoeren (MS)
- * @description: The base class of every HackTheBom game. A game is a module of its own (include/games/ and
- *               src/games/) with its rules, sounds and web pages; main.cpp keeps the common flow (selection,
+ * @description: The base class of every HackTheBom game. A game is a module of its own, in its own folder
+ *               under src/games/, with its rules, sounds and web pages; main.cpp keeps the common flow (selection,
  *               time, countdown, win/lose/end, access point) and runs only the selected game. A game overrides
  *               what it needs: only isWon() and isLost() are mandatory, the rest has a default.
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.2
  * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 1, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
@@ -28,6 +28,7 @@
  *               23-12-2026 (MS): GameInfo: what the dashboard tells about a game (plan 0003 step 5, ADR 0007).
  *               23-12-2026 (MS): GameEntry: a row of the table of games (plan 0003 step 6, ADR 0007).
  *               23-12-2026 (MS): The requirement that a game does not block (plan 0003 step 8).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <Arduino.h>

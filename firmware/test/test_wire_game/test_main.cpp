@@ -14,13 +14,14 @@
  * @file       : test/test_wire_game/test_main.cpp
  * @author     : Maurice Snoeren (MS)
  * @description: Unity tests of WireGame, the rules of game 1 as firmware 1.2 plays them.
- * @date       : 22-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code (plan 0001 step 5).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <unity.h>
-#include <games/wire_game.hpp>
+#include <games/game1_wires/wire_game.hpp>
 
 #include <stdio.h>
 #include <string.h>

@@ -12,14 +12,14 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/game_wires_pages.hpp
+ * @file       : src/games/game1_wires/game_wires_pages.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The web pages of game 1 (the wires) as PROGMEM raw string literals with inline CSS and SVG:
  *               index_html, admin_html (links to /code) and code_html (two string placeholders, for the SSID
  *               and the wire code, see web_page.hpp). Definitions, so include this file from one .cpp only. No external
  *               resources: the access point has no internet (.claude/rules/game-and-web.md).
  *               Also the texts of this game for the dashboard (wires_info_*, see GameInfo in game.hpp).
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.1
  * @updates    : 20-02-2024 (MS): Initial code.
  *               27-03-2026 (MS): Improved code and documentation.
@@ -29,6 +29,7 @@
  *               23-12-2026 (MS): Text under Dismantling rewritten.
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Texts for the dashboard (plan 0003 step 5, ADR 0007).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <Arduino.h>

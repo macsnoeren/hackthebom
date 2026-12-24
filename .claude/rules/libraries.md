@@ -12,10 +12,10 @@ Goal: `main.cpp` stays a readable state machine because the real logic lives in 
 |---|---|
 | Pure logic (wire order and code, win/lose evaluation, countdown arithmetic, melodies as data) | plain C++ class or functions, **no** Arduino dependency, host-testable |
 | Hardware drivers (display, buzzer, button, wires) | `IDriver` implementation in `firmware/include/<name>.hpp` (+ `firmware/src/<name>.cpp` for new code); talks to the Arduino API, holds no game decisions |
-| Game module (rules, sounds and web pages of one game) | a `Game` subclass in `firmware/include/games/` + `firmware/src/games/` (ADR 0005) |
+| Game module (rules, sounds and web pages of one game) | a `Game` subclass in its own folder `firmware/src/games/game<n>_<name>/`, headers and a `README.md` included (ADR 0005, ADR 0009) |
 | Game state machine, table of games, Wi-Fi access point, web dispatcher | `firmware/src/main.cpp` |
 | EEPROM | `storage` (`firmware/include/storage.hpp`), the only code that opens it (ADR 0006) |
-| Web pages of a game | `firmware/include/games/game_<name>_pages.hpp`, `PROGMEM` raw string literals |
+| Web pages of a game | `firmware/src/games/game<n>_<name>/game_<name>_pages.hpp`, `PROGMEM` raw string literals |
 | Web pages of the bomb itself (dashboard, "not found") | `firmware/include/dashboard_pages.hpp`, `PROGMEM` raw string literals |
 
 Look at what exists first: the four drivers, `web_page`, `storage`, the Arduino/ESP8266 core and the one external

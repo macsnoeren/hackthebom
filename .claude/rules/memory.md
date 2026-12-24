@@ -13,7 +13,7 @@ Numbers below are defaults; change them only through a decision.
 - Buffers, contexts and tables are members of the driver, `static` at file scope (`s_` prefix) or storage
   supplied by the caller. Constants and lookup tables are `const`/`constexpr`.
 - Large constant data (web pages, images, melodies) goes to flash with `PROGMEM` and is read with the `_P`
-  functions (`memcpy_P`, `strlen_P`, `server.send_P`, `F()`). The web pages in `include/games/*_pages.hpp` are
+  functions (`memcpy_P`, `strlen_P`, `server.send_P`, `F()`). The web pages in `src/games/*/*_pages.hpp` are
   the example.
 - Use the smallest fitting integer type. Order struct and class fields by size to avoid padding.
 

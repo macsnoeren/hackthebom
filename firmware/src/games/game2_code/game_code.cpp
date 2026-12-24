@@ -11,19 +11,20 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : src/games/game_code.cpp
+ * @file       : src/games/game2_code/game_code.cpp
  * @author     : Maurice Snoeren (MS)
- * @description: Implementation of GameCode, see include/games/game_code.hpp.
- * @date       : 23-12-2026
+ * @description: Implementation of GameCode, see src/games/game2_code/game_code.hpp.
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
  *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/game_code.hpp>
+#include <games/game2_code/game_code.hpp>
 
-#include <games/game_code_pages.hpp>
+#include <games/game2_code/game_code_pages.hpp>
 #include <web_page.hpp>
 
 namespace {

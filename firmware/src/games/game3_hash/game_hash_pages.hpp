@@ -12,18 +12,19 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/game_hash_pages.hpp
+ * @file       : src/games/game3_hash/game_hash_pages.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The web page /code of game 3 (the hashed wire code) as a PROGMEM raw string literal; its other pages
  *               are those of game 1. Two string placeholders, for the SSID and the hash, see web_page.hpp.
- *               Definitions, so include this file from one .cpp only (src/games/game_hash.cpp). No external
+ *               Definitions, so include this file from one .cpp only (src/games/game3_hash/game_hash.cpp). No external
  *               resources: the access point has no internet (.claude/rules/game-and-web.md). Without indentation:
  *               every byte is flash.
  *               Also the texts of this game for the dashboard (hash_info_*, see GameInfo in game.hpp).
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code (plan 0004 step 1, ADR 0008).
  *               23-12-2026 (MS): Texts for the dashboard (plan 0004 step 2, ADR 0008).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <Arduino.h>

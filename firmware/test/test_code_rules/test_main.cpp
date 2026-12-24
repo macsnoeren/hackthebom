@@ -14,12 +14,13 @@
  * @file       : test/test_code_rules/test_main.cpp
  * @author     : Maurice Snoeren (MS)
  * @description: Unity tests of CodeRules, the rules of game 2 with the attempt rule of firmware 1.2.
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 2).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/code_rules.hpp>
+#include <games/game2_code/code_rules.hpp>
 #include <unity.h>
 
 namespace {

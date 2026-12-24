@@ -1,6 +1,6 @@
 # Firmware design: HackTheBom (snapshot of the current code)
 
-Status: current code after plan 0004 step 5 (2026-12-23; game modules, ADR 0005; storage, ADR 0006; the 1.2 baseline
+Status: current code after plan 0004 step 5 (2026-12-24; game modules, ADR 0005, one folder per game, ADR 0009; storage, ADR 0006; the 1.2 baseline
 of ADR 0001 was fully migrated by plan 0001). This document records what the firmware does, taken from `firmware/src/main.cpp`, `firmware/include/**/*.h*` and `firmware/src/**/*.cpp`.
 It names the source of every fact; it is not a target design. Update it in the same change that changes a fact it
 records.
@@ -29,19 +29,19 @@ records.
 | `include/timer.hpp` | `Timer`: display driver (texts `--:--`, `9A n`, `MM:SS`, `YEAH`, `LOSE`, blink) and the countdown on `Countdown`: one step per 1000 ms on a fixed grid, colon toggles per step, stops at 00:00 (plan 0001 step 8) |
 | `include/buzzer.hpp`, `src/buzzer.cpp` | `Buzzer`: non-blocking (plan 0001 step 4): tick pulses, win tune (57 notes in `PROGMEM`), lose scale, requested beeps; functions `MUTE`, `TICK`, `LOSE`, `WIN` |
 | `include/button.hpp`, `src/button.cpp` | `Button`: debounce by sampling (10 ms period, 5 equal samples), short press on release, long press after 2 s while held (plan 0001 step 7) |
-| `include/games/wire_game.hpp`, `src/games/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of games 1 and 3 |
-| `include/games/game_wires.hpp`, `src/games/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: owns the `Wires` driver and the password of the bomb (`storage`), a beep per wire cut, double speed after a wrong one, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
-| `include/games/game_hash.hpp`, `src/games/game_hash.cpp` | `GameHash`: game 3 (ADR 0008), derived from `GameWires`, whose member `wires` is `protected` for it: `/code` shows a salted SHA-256 hash of the wire code (`writeHash()`, on BearSSL of the core, calculated per request), `start()` prints it as well; everything else is game 1 |
-| `include/games/game_code.hpp`, `src/games/game_code.cpp` | `GameCode`: game 2 as a `Game` module on `CodeRules`: records the `code` argument of `/` (at most 32 characters), applies it in `run()` with double speed per attempt, fixed Wi-Fi password |
-| `include/games/code_rules.hpp`, `src/games/code_rules.cpp` | `CodeRules` (pure, host-tested in `test/test_code_rules/`): fixed code, attempts and win/lose of game 2, used by `GameCode` |
+| `src/games/game1_wires/wire_game.hpp`, `src/games/game1_wires/wire_game.cpp` | `WireGame` (pure, host-tested in `test/test_wire_game/`): random order (Fisher-Yates), code, cut bookkeeping, mistakes, win/lose of games 1 and 3 |
+| `src/games/game1_wires/game_wires.hpp`, `src/games/game1_wires/game_wires.cpp` | `GameWires`: game 1 as a `Game` module: owns the `Wires` driver and the password of the bomb (`storage`), a beep per wire cut, double speed after a wrong one, win/lose from `Wires`, pages `/`, `/admin`, `/code`. |
+| `src/games/game3_hash/game_hash.hpp`, `src/games/game3_hash/game_hash.cpp` | `GameHash`: game 3 (ADR 0008), derived from `GameWires`, whose member `wires` is `protected` for it: `/code` shows a salted SHA-256 hash of the wire code (`writeHash()`, on BearSSL of the core, calculated per request), `start()` prints it as well; everything else is game 1 |
+| `src/games/game2_code/game_code.hpp`, `src/games/game2_code/game_code.cpp` | `GameCode`: game 2 as a `Game` module on `CodeRules`: records the `code` argument of `/` (at most 32 characters), applies it in `run()` with double speed per attempt, fixed Wi-Fi password |
+| `src/games/game2_code/code_rules.hpp`, `src/games/game2_code/code_rules.cpp` | `CodeRules` (pure, host-tested in `test/test_code_rules/`): fixed code, attempts and win/lose of game 2, used by `GameCode` |
 | `include/wires.hpp`, `src/wires.cpp` | `Wires`: debounce per wire (20 ms sampling, counter > 128), feeds cuts to `WireGame`, queues `CutEvent`s (CORRECT/WRONG) for `GameWires`; `reset()` starts a game and prints the code |
 | `include/storage.hpp`, `src/storage.cpp` | `storage`: the only code that uses the EEPROM; the header documents the layout; loads and saves the password of games 1 and 3 |
 | `include/loop_monitor.hpp`, `src/loop_monitor.cpp` | `LoopMonitor` (pure, host-tested in `test/test_loop_monitor/`): finds iterations of `loop()` above 50 ms, at most one warning per 10 s |
 | `include/dashboard.hpp`, `src/dashboard.cpp` | `dashboard`: the pages that belong to no game (ADR 0007): `handleWeb()` for the dashboard and the information page per game, until the choice, and `sendNotFound()` |
 | `include/dashboard_pages.hpp` | `page_head` (shared style), the dashboard, what the information pages share (story, house rules) and `not_found_html` as `PROGMEM` literals; definitions, included by `src/dashboard.cpp` only |
-| `include/games/game_wires_pages.hpp` | pages of game 1 as `PROGMEM` literals: `index_html`, `admin_html`, `code_html`, and its texts for the dashboard (`wires_info_*`); definitions, included by `src/games/game_wires.cpp` only |
-| `include/games/game_hash_pages.hpp` | page `/code` of game 3 as a `PROGMEM` literal: `code_hash_html`, and its texts for the dashboard (`hash_info_*`); definitions, included by `src/games/game_hash.cpp` only |
-| `include/games/game_code_pages.hpp` | page of game 2 as a `PROGMEM` literal: `index_html_2`, and its texts for the dashboard (`code_info_*`); definitions, included by `src/games/game_code.cpp` only |
+| `src/games/game1_wires/game_wires_pages.hpp` | pages of game 1 as `PROGMEM` literals: `index_html`, `admin_html`, `code_html`, and its texts for the dashboard (`wires_info_*`); definitions, included by `src/games/game1_wires/game_wires.cpp` only |
+| `src/games/game3_hash/game_hash_pages.hpp` | page `/code` of game 3 as a `PROGMEM` literal: `code_hash_html`, and its texts for the dashboard (`hash_info_*`); definitions, included by `src/games/game3_hash/game_hash.cpp` only |
+| `src/games/game2_code/game_code_pages.hpp` | page of game 2 as a `PROGMEM` literal: `index_html_2`, and its texts for the dashboard (`code_info_*`); definitions, included by `src/games/game2_code/game_code.cpp` only |
 
 `loop()` order (`main.cpp`): every driver's `loop(now)` in the order timer, buzzer, button; then
 the main state machine, which in `GAME` calls `run(now)` and `check(timeOver)` of the selected game; then
@@ -72,7 +72,7 @@ the game and switching the access point at `SELECT_TIME`, starting it at `GAME`.
 | `END` | unchanged | `s_endEnteredAt = now` on entering; buzzer muted once, 20 s later; stays here until power cycle |
 
 Game 1 (`GameWires`): `start()` draws a fresh wire order (`wires.reset()`, code printed); `run()` turns cut events into
-sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules (`games/wire_game.hpp`):
+sound: correct -> 4 kHz beep, wrong -> 500 Hz beep and ticking at 300 ms. Rules (`games/game1_wires/wire_game.hpp`):
 five wires in a random order (1..5 without repetition); cutting the next expected wire is correct (short high beep); any other wire is a mistake (low beep, ticking at double speed, the wire is
 recorded at its position); win when all five are cut with fewer than two mistakes; lose at two mistakes.
 The 4-character hex code is built from the order (3 bits per wire) and shown on `/code`. Wire cuts have an
@@ -92,7 +92,7 @@ Game 2 (`GameCode`, rules in `code_rules.hpp`): `start()` clears the attempts an
 recorded request: a non-empty code is an attempt and sets the ticking to 300 ms; win when the code equals the fixed
 game 2 code (case-sensitive) within 3 attempts; the fourth attempt loses, also when its code is right.
 
-## 4. Wi-Fi and web (`main.cpp`, `web_page.cpp`, `dashboard.cpp`, `include/dashboard_pages.hpp`, `include/games/*_pages.hpp`)
+## 4. Wi-Fi and web (`main.cpp`, `web_page.cpp`, `dashboard.cpp`, `include/dashboard_pages.hpp`, `src/games/*/*_pages.hpp`)
 - The access point has two phases (ADR 0007). From boot until the choice (`startDashboard()`, in `setup()`): open network
   `HTB-<chip id>-INFO` with the dashboard; the core waits there at most 1 s for the radio. At the choice (`chooseGame()`) the
   running access point gets the name and password of the game, without that wait; the client has to connect again.
@@ -152,17 +152,19 @@ Plan 0002 changed what the player or teacher can notice on purpose; the list is 
 `docs/plans/0004-game-3-hash.md` those of plan 0004.
 
 ## 8. How to add a game
-A game is a module: a `Game` subclass (`include/game.hpp`) in its own files. The selection, time, countdown, win/lose
+A game is a module: a `Game` subclass (`include/game.hpp`) in its own folder `src/games/game<n>_<name>/`, where `<n>` is the
+number on the display (ADR 0009). The selection, time, countdown, win/lose
 display and sounds, access point, dashboard and "not found" page come from `main.cpp` and `dashboard` and need no change. A game is new game design with new
 pages: it starts with a plan (`/next-plan`) and the owner's decisions (`.claude/rules/game-and-web.md`).
 
-1. Rules: a pure class `include/games/<rules>.hpp` + `src/games/<rules>.cpp` without `Arduino.h` (example:
-   `CodeRules`), with a suite in `test/test_<rules>/` and `+<games/<rules>.cpp>` in the native `build_src_filter` of
+1. Rules: a pure class `<rules>.hpp` + `<rules>.cpp` in that folder, without `Arduino.h` (example:
+   `CodeRules`), with a suite in `test/test_<rules>/` and `+<games/game<n>_<name>/<rules>.cpp>` in the native `build_src_filter` of
    `platformio.ini` (owner's approval).
-2. Pages, if any: `PROGMEM` literals in `include/games/game_<name>_pages.hpp`, with names no other game uses (they
+2. Pages, if any: `PROGMEM` literals in `game_<name>_pages.hpp`, with names no other game uses (they
    are global). Included by the module's `.cpp` only. Also here: the four texts of `GameInfo` for the dashboard, approved by
    the owner; players can read them.
-3. Module: `include/games/game_<name>.hpp` + `src/games/game_<name>.cpp`:
+3. Module: `game_<name>.hpp` + `game_<name>.cpp`, and a `README.md` like those of the other games (public: no solution, code or
+   password), with a row in `src/games/README.md`:
 ```cpp
 class GameExample : public Game {
 public:

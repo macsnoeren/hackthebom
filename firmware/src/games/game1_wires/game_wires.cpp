@@ -11,19 +11,20 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : src/games/game_wires.cpp
+ * @file       : src/games/game1_wires/game_wires.cpp
  * @author     : Maurice Snoeren (MS)
- * @description: Implementation of GameWires, see include/games/game_wires.hpp.
- * @date       : 23-12-2026
+ * @description: Implementation of GameWires, see src/games/game1_wires/game_wires.hpp.
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 4, ADR 0005).
  *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/game_wires.hpp>
+#include <games/game1_wires/game_wires.hpp>
 
-#include <games/game_wires_pages.hpp>
+#include <games/game1_wires/game_wires_pages.hpp>
 #include <web_page.hpp>
 
 namespace {

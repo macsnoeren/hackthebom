@@ -39,7 +39,9 @@ firmware/
   include/web_page.hpp      # web_page (+ src/web_page.cpp): match a URI, send a page with two fields
   include/dashboard.hpp     # dashboard (+ src/dashboard.cpp, dashboard_pages.hpp): pages before the choice, 404
   include/game.hpp          # Game, the base class of the games; GameContext, GameInfo, GameEntry
-  include/games/  src/games/  # the games: module (game_*), pure rules (wire_game, code_rules), pages (*_pages.hpp)
+  src/games/                # the games, one folder per game (ADR 0009): game1_wires, game2_code, game3_hash; each with its
+                            #   module (game_*), pure rules (wire_game, code_rules), pages (*_pages.hpp) and README.md
+                            #   (public: no solutions)
   test/                     # Unity host tests, `pio test -e native`: test_<name>/ per pure class (ADR 0002)
   docs/DESIGN.md            # facts of the current firmware: hardware, structure, states, web, EEPROM
   docs/adr/  docs/plans/    # decisions and plans

@@ -1,5 +1,5 @@
 /* Shared style of htb.jmnl.nl, in the design of the web pages of the bomb itself
-   (firmware/include/games/game_wires_pages.hpp). System fonts only, no external resources. */
+   (firmware/src/games/game1_wires/game_wires_pages.hpp). System fonts only, no external resources. */
 :root {
   --ground: #120c0b;
   --panel: #1e1513;

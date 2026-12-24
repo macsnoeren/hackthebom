@@ -12,23 +12,24 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/game_code.hpp
+ * @file       : src/games/game2_code/game_code.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: Game 2, the web code (first year): the player gets on the access point with its fixed password
  *               and enters the defuse code on the web page. This module records the code that the page sends,
  *               sets the ticking to double speed at an attempt, and owns the page /. The rules (three attempts, the
  *               fourth loses) are in CodeRules.
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, taken from main.cpp (plan 0002 step 5, ADR 0005).
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Gets the GameContext (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): Comment: created when chosen (plan 0003 step 3, ADR 0006).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <game.hpp>
-#include <games/code_rules.hpp>
+#include <games/game2_code/code_rules.hpp>
 
 /**
  * @brief Game 2, the web code.

@@ -12,7 +12,7 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/wire_game.hpp
+ * @file       : src/games/game1_wires/wire_game.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The rules of game 1 (the wires), as pure logic without any hardware: the random cut order,
  *               the hex code that encodes it, the bookkeeping of which wire was cut in which position, the
@@ -25,10 +25,11 @@
  *               - a wire that was already recorded is ignored;
  *               - the player wins when all five wires are cut with fewer than two mistakes, and loses at
  *                 the second mistake.
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code, logic taken from wires.hpp of firmware 1.2 (plan 0001 step 5).
  *               23-12-2026 (MS): Moved to games/, doxygen comments.
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <stdint.h>

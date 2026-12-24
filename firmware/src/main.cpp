@@ -33,7 +33,7 @@
  *                 Wire connections: - A0 --- 3V3
  *                                   - D0 --- GND (external pull-up 100K to 3V3)
  *                                   - D5/D6/D7 --- GND (select internal pull-up)
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.3
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -68,6 +68,7 @@
  *                                entering it (plan 0003 step 7).
  *               23-12-2026 (MS): Warning on the serial port for a slow loop (plan 0003 step 8).
  *               23-12-2026 (MS): Game 3, the hashed wire code (plan 0004 step 2, ADR 0008).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <new>
@@ -83,9 +84,9 @@
 #include <dashboard.hpp>
 #include <driver.h>
 #include <game.hpp>
-#include <games/game_code.hpp>
-#include <games/game_hash.hpp>
-#include <games/game_wires.hpp>
+#include <games/game1_wires/game_wires.hpp>
+#include <games/game2_code/game_code.hpp>
+#include <games/game3_hash/game_hash.hpp>
 #include <loop_monitor.hpp>
 #include <timer.hpp>
 

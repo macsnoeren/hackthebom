@@ -18,8 +18,8 @@
  *               debounces each with an up/down counter (a wire counts as cut after a net 129 "cut" samples, about
  *               2.6 s, as in firmware 1.2), feeds every newly cut wire to the WireGame rules and queues the
  *               result as an event for the game module, which decides what to do with it (sound, game state). The
- *               driver knows no other driver. Game rules: see games/wire_game.hpp.
- * @date       : 23-12-2026
+ *               driver knows no other driver. Game rules: see games/game1_wires/wire_game.hpp.
+ * @date       : 24-12-2026
  * @version    : 2.0
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
@@ -32,11 +32,12 @@
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Comment: a member of GameWires (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): Comment: game 3 uses it too (plan 0004 step 1, ADR 0008).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <board.h>
 #include <driver.h>
-#include <games/wire_game.hpp>
+#include <games/game1_wires/wire_game.hpp>
 
 /**
  * @brief Driver of the five defuse wires.

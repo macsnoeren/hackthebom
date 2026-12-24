@@ -11,20 +11,21 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : src/games/game_hash.cpp
+ * @file       : src/games/game3_hash/game_hash.cpp
  * @author     : Maurice Snoeren (MS)
- * @description: Implementation of GameHash, see include/games/game_hash.hpp.
- * @date       : 23-12-2026
+ * @description: Implementation of GameHash, see src/games/game3_hash/game_hash.hpp.
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code (plan 0004 step 1, ADR 0008).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0004 step 2, ADR 0008).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/game_hash.hpp>
+#include <games/game3_hash/game_hash.hpp>
 
 #include <bearssl/bearssl_hash.h>
 
-#include <games/game_hash_pages.hpp>
+#include <games/game3_hash/game_hash_pages.hpp>
 #include <web_page.hpp>
 
 namespace {

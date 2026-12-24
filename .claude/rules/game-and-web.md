@@ -35,7 +35,7 @@ report it as such.
 
 ## Wi-Fi and web
 - The device is an isolated access point without internet; the web UI is served from `PROGMEM` string
-  literals in `include/dashboard_pages.hpp` and `include/games/*_pages.hpp`. Keep it that way: no external
+  literals in `include/dashboard_pages.hpp` and `src/games/*/*_pages.hpp`. Keep it that way: no external
   scripts, fonts or CDNs in the pages.
 - Input from the client (`server.arg(...)`) is untrusted: bound its length, never pass it to `printf`-style
   formatting as the format string, never let it select a file or a pointer.

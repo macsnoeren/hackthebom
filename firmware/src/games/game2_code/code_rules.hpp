@@ -12,7 +12,7 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/code_rules.hpp
+ * @file       : src/games/game2_code/code_rules.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The rules of game 2 (the web code), as pure logic without any hardware or web server: the fixed defuse
  *               code, the number of attempts, and the win/lose decision. The game module feeds it the codes the
@@ -21,10 +21,11 @@
  *               - every other code counts, right or wrong; the compare is case-sensitive;
  *               - the player wins with the right code within MAX_ATTEMPTS attempts;
  *               - the attempt after that loses, even when its code is right.
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code, rules taken from main.cpp (plan 0002 step 2).
  *               23-12-2026 (MS): Doxygen comments.
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <stdint.h>

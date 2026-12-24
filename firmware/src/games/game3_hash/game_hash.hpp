@@ -12,19 +12,20 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/game_hash.hpp
+ * @file       : src/games/game3_hash/game_hash.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: Game 3, the hashed wire code (minor): game 1, but the page /code shows a salted SHA-256 hash instead of
  *               the readable wire code. The players work out the code from the hash and then cut the wires. The
  *               rules, the sounds, the pages / and /admin, the password and the Wires driver are those of
  *               GameWires; this module has only the hash and its own page /code (ADR 0008).
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code (plan 0004 step 1, ADR 0008).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0004 step 2, ADR 0008).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/game_wires.hpp>
+#include <games/game1_wires/game_wires.hpp>
 
 /**
  * @brief Game 3, the hashed wire code: GameWires with a hash on /code.

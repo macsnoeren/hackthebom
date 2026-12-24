@@ -12,14 +12,14 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : include/games/game_code_pages.hpp
+ * @file       : src/games/game2_code/game_code_pages.hpp
  * @author     : Maurice Snoeren (MS)
  * @description: The web page of game 2 (the web code) as a PROGMEM raw string literal with an inline SVG image:
  *               index_html_2, a bomb whose display is the form field that sends the `code` argument. Definitions,
  *               so include this file from one .cpp only. No external resources: the access point has no internet
  *               (.claude/rules/game-and-web.md).
  *               Also the texts of this game for the dashboard (code_info_*, see GameInfo in game.hpp).
- * @date       : 23-12-2026
+ * @date       : 24-12-2026
  * @version    : 1.1
  * @updates    : 20-02-2024 (MS): Initial code.
  *               27-03-2026 (MS): Improved code and documentation.
@@ -29,6 +29,7 @@
  *               23-12-2026 (MS): Doxygen comments.
  *               23-12-2026 (MS): Texts for the dashboard (plan 0003 step 5, ADR 0007).
  *               23-12-2026 (MS): The sparks on the wires are visible: the colour of a wire is on its group.
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
 #include <Arduino.h>

@@ -11,15 +11,16 @@
  * You should have received a copy of the GNU General Public License along with
  * HackTheBom. If not, see <https://www.gnu.org/licenses/>.
  *
- * @file       : src/games/code_rules.cpp
+ * @file       : src/games/game2_code/code_rules.cpp
  * @author     : Maurice Snoeren (MS)
- * @description: Implementation of CodeRules, see include/games/code_rules.hpp.
- * @date       : 23-12-2026
+ * @description: Implementation of CodeRules, see src/games/game2_code/code_rules.hpp.
+ * @date       : 24-12-2026
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code (plan 0002 step 2).
+ *               24-12-2026 (MS): One folder per game (ADR 0009).
  * @todo       :
  */
-#include <games/code_rules.hpp>
+#include <games/game2_code/code_rules.hpp>
 
 #include <string.h>
 
