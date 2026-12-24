@@ -34,7 +34,7 @@
  *                                   - D0 --- GND (external pull-up 100K to 3V3)
  *                                   - D5/D6/D7 --- GND (select internal pull-up)
  * @date       : 24-12-2026
- * @version    : 1.3
+ * @version    : 1.4
  * @updates    : 20-02-2024 (MS): Initial code.
  *               16-06-2024 (MS): Created the first release version.
  *               22-09-2024 (MS): Added Game 2 for the first year students including game selection.
@@ -96,7 +96,7 @@
 
 // Printed on the serial port at boot. Keep it equal to the version in the header of this file, which the release
 // workflow reads; the workflow adds a run number that the firmware does not know.
-static const char FIRMWARE_VERSION[] PROGMEM = "1.3";
+static const char FIRMWARE_VERSION[] PROGMEM = "1.4";
 
 // The access point has two phases (ADR 0007). Until the choice: "HTB-<chip id>-INFO", open, with the dashboard. After
 // it: the name and the password of the chosen game; the default name is "HTB-<chip id>".
