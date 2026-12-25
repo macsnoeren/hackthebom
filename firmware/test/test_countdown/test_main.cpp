@@ -17,6 +17,7 @@
  * @date       : 22-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code (plan 0001 step 8).
+ *               24-12-2026 (MS): The penalty (ADR 0010).
  * @todo       :
  */
 #include <unity.h>
@@ -127,6 +128,25 @@ static void test_start_restarts_a_finished_countdown(void)
   TEST_ASSERT_EQUAL_UINT8(0, countdown.seconds());
 }
 
+static void test_a_penalty_takes_minutes_off()
+{
+  Countdown countdown;
+  countdown.start(10);
+  countdown.tick(); // 09:59
+  countdown.subtractMinutes(5);
+  TEST_ASSERT_EQUAL_UINT8(4, countdown.minutes());
+  TEST_ASSERT_EQUAL_UINT8(59, countdown.seconds());
+}
+
+static void test_a_penalty_larger_than_the_time_left_ends_at_zero()
+{
+  Countdown countdown;
+  countdown.start(5);
+  countdown.tick(); // 04:59
+  countdown.subtractMinutes(5);
+  TEST_ASSERT_TRUE(countdown.isZero());
+}
+
 int main(int argc, char **argv)
 {
   (void)argc; // Unity does not take command-line arguments.
@@ -142,5 +162,7 @@ int main(int argc, char **argv)
   RUN_TEST(test_more_than_max_minutes_is_clamped);
   RUN_TEST(test_full_game_takes_exactly_minutes_times_60_ticks);
   RUN_TEST(test_start_restarts_a_finished_countdown);
+  RUN_TEST(test_a_penalty_takes_minutes_off);
+  RUN_TEST(test_a_penalty_larger_than_the_time_left_ends_at_zero);
   return UNITY_END();
 }

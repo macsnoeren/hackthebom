@@ -20,10 +20,13 @@
  *               23-12-2026 (MS): Owns the Wires driver and the password (plan 0003 step 2, ADR 0006).
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  *               24-12-2026 (MS): One folder per game (ADR 0009).
+ *               24-12-2026 (MS): startMistakeTicking(), which a derived game can override (ADR 0010).
+ *               25-12-2026 (MS): The page / is sent in parts around the shared picture of the bomb.
  * @todo       :
  */
 #include <games/game1_wires/game_wires.hpp>
 
+#include <bomb_picture.hpp>
 #include <games/game1_wires/game_wires_pages.hpp>
 #include <web_page.hpp>
 
@@ -76,9 +79,14 @@ void GameWires::run(uint32_t now)
       context.buzzer.requestBeep(Buzzer::WIRE_CORRECT_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
     } else {
       context.buzzer.requestBeep(Buzzer::WIRE_WRONG_HZ, Buzzer::WIRE_BEEP_MS, Buzzer::WIRE_BEEP_MS);
-      context.buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
+      startMistakeTicking();
     }
   }
+}
+
+void GameWires::startMistakeTicking()
+{
+  context.buzzer.startTicking(Buzzer::FAST_TICK_PERIOD_MS); // double speed
 }
 
 bool GameWires::isWon() const
@@ -94,7 +102,11 @@ bool GameWires::isLost() const
 bool GameWires::handleWeb(ESP8266WebServer &server)
 {
   if (web_page::isUri(server, PSTR("/"))) {
-    server.send_P(200, PSTR("text/html"), index_html);
+    server.setContentLength(strlen_P(index_html_begin) + strlen_P(bomb_picture) + strlen_P(index_html_end));
+    server.send_P(200, PSTR("text/html"), PSTR(""));
+    server.sendContent_P(index_html_begin);
+    server.sendContent_P(bomb_picture);
+    server.sendContent_P(index_html_end);
     return true;
   }
   if (web_page::isUri(server, PSTR("/admin"))) {

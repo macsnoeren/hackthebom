@@ -19,10 +19,12 @@
  * @updates    : 23-12-2026 (MS): Initial code: the "not found" page (plan 0003 step 4, ADR 0007).
  *               23-12-2026 (MS): Dashboard and information pages (plan 0003 step 5, ADR 0007).
  *               23-12-2026 (MS): Takes the table of games (plan 0003 step 6).
+ *               25-12-2026 (MS): The dashboard shows the picture of the bomb.
  * @todo       :
  */
 #include <dashboard.hpp>
 
+#include <bomb_picture.hpp>
 #include <dashboard_pages.hpp>
 #include <web_page.hpp>
 
@@ -76,13 +78,14 @@ static void beginPage(ESP8266WebServer &server, int status, size_t length)
 // The dashboard: every tile is made from the GameInfo of its game. First the length of all parts, then the parts.
 static void sendDashboard(ESP8266WebServer &server, const GameEntry games[], uint8_t count)
 {
-  size_t length = strlen_P(dashboard_begin) + strlen_P(dashboard_end);
+  PGM_P const top[] = {dashboard_begin, bomb_picture, dashboard_intro};
+  size_t length = lengthOf(top) + strlen_P(dashboard_end);
   for (uint8_t i = 0; i < count; i++) {
     length += lengthOf(Tile(*games[i].info).parts);
   }
 
   beginPage(server, STATUS_OK, length);
-  server.sendContent_P(dashboard_begin);
+  sendParts(server, top);
   for (uint8_t i = 0; i < count; i++) {
     sendParts(server, Tile(*games[i].info).parts);
   }

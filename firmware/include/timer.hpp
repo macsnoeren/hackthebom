@@ -29,6 +29,7 @@
  *                                types and constants, English (plan 0001 step 8).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
  *               23-12-2026 (MS): Doxygen comments.
+ *               24-12-2026 (MS): flashText() and subtractMinutes() for games 6 and 7 (ADR 0010).
  * @todo       :
  */
 #include <board.h>
@@ -53,9 +54,12 @@ public:
   static constexpr uint8_t BLINK_OFF = 0;    ///< HT16K33 blink setting: steady.
   static constexpr uint8_t MAX_SECONDS = 59; ///< Largest seconds value showTime() accepts.
   static constexpr uint8_t MAX_DIGIT = 9;    ///< Largest single digit showGameSelection() accepts.
+  static constexpr uint16_t FLASH_MS = 30;   ///< How long flashText() shows a word: too short to read by eye.
 
   /** @brief Creates an idle driver at 00:00; the display is not touched before setup(). */
-  Timer() : timer(0), seg(board::DISPLAY_I2C_ADDRESS), countdown(), state(State::IDLE), colon(true)
+  Timer()
+      : timer(0), flashStart(0), seg(board::DISPLAY_I2C_ADDRESS), countdown(), state(State::IDLE), colon(true),
+        flashing(false)
   {
   }
 
@@ -98,10 +102,9 @@ public:
       timer += TICK_MS;
       countdown.tick();
       colon = !colon;
-      (void)seg.displayTime(countdown.minutes(), countdown.seconds(), colon, true); // bool: range checked
-      if (countdown.isZero()) {
-        state = State::FINISHED;
-      }
+      showCountdown(); // also ends a flash
+    } else if (flashing && now - flashStart >= FLASH_MS) {
+      showCountdown();
     }
 
     return 0;
@@ -221,16 +224,98 @@ public:
     colon = true;
     (void)seg.displayTime(countdown.minutes(), countdown.seconds(), colon, true); // bool: range checked
     timer = millis();
+    flashing = false;
     state = State::COUNTDOWN;
+  }
+
+  /**
+   * @brief Shows a word for FLASH_MS during the countdown; the time then comes back and keeps running meanwhile.
+   *
+   * Nothing happens when no countdown runs. The next countdown step also ends the flash.
+   * @param text At least DIGITS characters; a letter that this display cannot show stays dark.
+   * @param now The current millis() value.
+   */
+  void flashText(const char *text, uint32_t now)
+  {
+    if (state != State::COUNTDOWN) {
+      return;
+    }
+    uint8_t segments[DIGITS];
+    for (uint8_t i = 0; i < DIGITS; i++) {
+      segments[i] = segmentsOf(text[i]);
+    }
+    seg.displayRaw(segments, false);
+    flashStart = now;
+    flashing = true;
+  }
+
+  /**
+   * @brief Takes minutes off a running countdown, as a penalty, and shows the new time at once.
+   * @param minutes Minutes to take off; with less time left the countdown goes to 00:00.
+   */
+  void subtractMinutes(uint8_t minutes)
+  {
+    if (state != State::COUNTDOWN) {
+      return;
+    }
+    countdown.subtractMinutes(minutes);
+    showCountdown();
   }
 
 private:
   /** @brief What loop() does. */
   enum class State : uint8_t { IDLE, COUNTDOWN, FINISHED };
 
-  uint32_t timer; ///< Time of the last countdown step (grid).
-  HT16K33 seg;    ///< The display chip.
+  /** @brief Draws the time of the running countdown; at 00:00 the countdown is finished. */
+  void showCountdown()
+  {
+    flashing = false;
+    (void)seg.displayTime(countdown.minutes(), countdown.seconds(), colon, true); // bool: range checked
+    if (countdown.isZero()) {
+      state = State::FINISHED;
+    }
+  }
+
+  /**
+   * @brief The segments of the letters that flashText() can show.
+   * @param letter An upper-case letter.
+   * @return The segments, SEG_NONE for any other character.
+   */
+  static uint8_t segmentsOf(char letter)
+  {
+    switch (letter) {
+    case 'A':
+      return SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G;
+    case 'B':
+      return SEG_C | SEG_D | SEG_E | SEG_F | SEG_G;
+    case 'C':
+      return SEG_A | SEG_D | SEG_E | SEG_F;
+    case 'E':
+      return SEG_A | SEG_D | SEG_E | SEG_F | SEG_G;
+    case 'G':
+      return SEG_A | SEG_C | SEG_D | SEG_E | SEG_F;
+    case 'H':
+      return SEG_B | SEG_C | SEG_E | SEG_F | SEG_G;
+    case 'J':
+      return SEG_B | SEG_C | SEG_D | SEG_E;
+    case 'L':
+      return SEG_D | SEG_E | SEG_F;
+    case 'O':
+      return SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F;
+    case 'P':
+      return SEG_A | SEG_B | SEG_E | SEG_F | SEG_G;
+    case 'U':
+      return SEG_B | SEG_C | SEG_D | SEG_E | SEG_F;
+    default:
+      return SEG_NONE;
+    }
+  }
+
+  uint32_t timer;      ///< Time of the last countdown step (grid).
+  uint32_t flashStart; ///< Time flashText() drew its word.
+  HT16K33 seg;         ///< The display chip.
   Countdown countdown;
   State state;
-  bool colon; ///< Colon shown on the current countdown frame; toggles every second.
+  bool colon;    ///< Colon shown on the current countdown frame; toggles every second.
+  bool flashing; ///< The display shows a word of flashText() instead of the time.
 };

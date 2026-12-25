@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuel de la bombe DIY : service et maintenance - htb.jmnl.nl</title>
+<meta name="description" content="Ce site fait partie d'une formation en cybersécurité. La bombe est factice et tout le contenu de ce site est fictif.">
+<link rel="alternate" hreflang="nl" href="../service.html">
+<link rel="alternate" hreflang="en" href="../en/service.html">
+<link rel="alternate" hreflang="fr" href="../fr/service.html">
+<link rel="alternate" hreflang="de" href="../de/service.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Ceci est un exercice.</strong> Ce site fait partie d'une formation en cybersécurité. La bombe est factice, ne contient aucun explosif et sert uniquement d'énigme pour les participants.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Langue">
+<a href="../service.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/service.html" lang="en" hreflang="en">English</a>
+<a href="../fr/service.html" lang="fr" hreflang="fr" aria-current="page">Français</a>
+<a href="../de/service.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; retour</a> &nbsp; version : 0.3, 24 décembre 2026</p>
+<h1>Service et maintenance</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Dessin de la bombe">
+<p class="lead">Pour les techniciens, les administrateurs et les bâtisseurs curieux. Toutes les bombes ne sont pas identiques : cherchez ci-dessous ce qui correspond à votre modèle. Vous pouvez aussi lire le reste, plus on est de fous, plus on rit.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+<strong>Sommaire</strong>
+<ul>
+<li><a href="#console">La console de service</a></li>
+<li><a href="#erik">À propos du créateur</a></li>
+<li><a href="#fabriek">Le modèle industriel</a></li>
+<li><a href="#instellingen">Le fichier de réglages</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="console">
+<h2>La console de service</h2>
+<p>Certains modèles ont une console de service : une fenêtre de texte que vous ouvrez par le réseau. Ce n'est pas une page web, vous n'avez donc pas besoin de navigateur. Le port change selon le modèle et ne figure donc pas dans ce manuel. Un bon technicien le trouvera.</p>
+<p>Chaque bombe quitte l'usine avec les mêmes identifiants :</p>
+<table>
+<tr><th>Login</th><td><code>service</code></td></tr>
+<tr><th>Mot de passe</th><td><code>b00m-2017</code></td></tr>
+</table>
+<p class="hazard">Changez le mot de passe dès la première utilisation. Vraiment. Personne ne le fait.</p>
+</section>
+
+<section id="erik">
+<h2>À propos du créateur</h2>
+<p>Erik est né en 1974 et a démonté son premier hochet la même année. En 1998, il a acheté son voilier, le <em>Kwartel</em>. Il prend toujours l'eau. En 2003, sa fille Sofie est née, et en 2017, il a construit sa première bombe dans la remise.</p>
+<p>Dans cette remise, le silence n'existe pas. Le chat Lontje dort sur le fer à souder (éteint, en général), le perroquet Tinus imite le buzzer et sa femme Merel crie que le repas refroidit. Dehors attend Ramona, une moto presque terminée depuis des années.</p>
+<p>Erik retient tout et n'écrit rien. &laquo; Un mot de passe doit être facile à retenir &raquo;, dit-il toujours. &laquo; Je colle simplement deux choses que je n'oublie jamais, sans espace. Avec une majuscule au début, car il faut bien que cela reste sûr. &raquo;</p>
+</section>
+
+<section id="fabriek">
+<h2>Le modèle industriel</h2>
+<p>Le modèle industriel parle Modbus/TCP sur le port standard. Voici la table des registres de la révision A. Les numéros sont des adresses et commencent à 0.</p>
+<table>
+<tr><th>Adresse</th><th>Type</th><th>Signification</th></tr>
+<tr><td>0</td><td>registre</td><td>pression en kPa</td></tr>
+<tr><td>1</td><td>registre</td><td>température en &deg;C</td></tr>
+<tr><td>2</td><td>registre</td><td>débit en litres par minute</td></tr>
+<tr><td>10</td><td>registre, modifiable</td><td>vitesse de la pompe, de 0 à 100 pour cent</td></tr>
+<tr><td>11</td><td>registre, modifiable</td><td>ouverture de la vanne, de 0 à 100 pour cent</td></tr>
+<tr><td>12</td><td>registre</td><td>pression maximale pour la maintenance en kPa</td></tr>
+<tr><td>20</td><td>registre</td><td>code de désamorçage, uniquement en mode maintenance</td></tr>
+<tr><td>0</td><td>coil, modifiable</td><td>mode maintenance activé ou désactivé</td></tr>
+</table>
+<p>La pompe augmente la pression et la vanne la diminue. Le code est un nombre ordinaire dans un registre. Que votre programme l'affiche en décimal alors que nous préférons l'hexadécimal est une question de goût.</p>
+<p class="hazard">Dans la révision B, toute la table s'est décalée un peu plus loin, mais l'ordre est resté le même. Nous mettrons cette page à jour un jour. En attendant, comparez ce que vous lisez avec les valeurs de la page web de la bombe, et n'écrivez rien avant d'être sûr de savoir où vous êtes.</p>
+</section>
+
+<section id="instellingen">
+<h2>Le fichier de réglages</h2>
+<p>À partir du firmware 0.9, les réglages se trouvent dans un petit fichier texte d'exactement 105 octets. Chaque bombe commence avec les mêmes réglages standard.</p>
+<ul>
+<li><a href="../downloads/default.cfg" download>default.cfg</a> : les réglages standard, lisibles</li>
+<li><a href="../downloads/htb-firmware-0.9.bin" download>htb-firmware-0.9.bin</a> : le firmware, pour les archives. Ne l'installez pas vous-même.</li>
+</ul>
+<p>Sur la bombe elle-même, les réglages sont chiffrés. Nous trouvons que cela suffit : qui ne peut pas lire le fichier ne peut pas non plus le modifier. Et si un octet devait quand même tomber, la bombe le remarquerait grâce à la somme de contrôle de la dernière ligne.</p>
+</section>
+
+<p><a href="index.html">Retour à la construction de la bombe DIY</a></p>
+
+<footer>
+<p>htb.jmnl.nl fait partie d'une formation en cybersécurité. La bombe et l'histoire qui l'entoure sont fictives.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

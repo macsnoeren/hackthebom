@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anleitung DIY-Bombe: Service und Wartung - htb.jmnl.nl</title>
+<meta name="description" content="Diese Website ist Teil eines Cybersecurity-Trainings. Die Bombe ist eine Attrappe und alles auf dieser Website ist fiktiv.">
+<link rel="alternate" hreflang="nl" href="../service.html">
+<link rel="alternate" hreflang="en" href="../en/service.html">
+<link rel="alternate" hreflang="fr" href="../fr/service.html">
+<link rel="alternate" hreflang="de" href="../de/service.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Dies ist eine Übung.</strong> Diese Website ist Teil eines Cybersecurity-Trainings. Die Bombe ist eine Attrappe, enthält keinen Sprengstoff und dient nur als Rätsel für die Teilnehmenden.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Sprache">
+<a href="../service.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/service.html" lang="en" hreflang="en">English</a>
+<a href="../fr/service.html" lang="fr" hreflang="fr">Français</a>
+<a href="../de/service.html" lang="de" hreflang="de" aria-current="page">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; zurück</a> &nbsp; Version: 0.3, 24. Dezember 2026</p>
+<h1>Service und Wartung</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Zeichnung der Bombe">
+<p class="lead">Für die Technik, die Verwaltung und alle neugierigen Baumeister. Nicht jede Bombe ist gleich: Such unten heraus, was zu deinem Modell gehört. Den Rest darfst du auch lesen, das ist nur gesellig.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Inhalt">
+<strong>Inhalt</strong>
+<ul>
+<li><a href="#console">Die Servicekonsole</a></li>
+<li><a href="#erik">Über den Erbauer</a></li>
+<li><a href="#fabriek">Das Industriemodell</a></li>
+<li><a href="#instellingen">Die Einstellungsdatei</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="console">
+<h2>Die Servicekonsole</h2>
+<p>Manche Modelle haben eine Servicekonsole: ein Textfenster, das du über das Netzwerk öffnest. Es ist keine Webseite, du brauchst dafür also keinen Browser. Der Port ist bei jedem Modell anders und steht deshalb nicht in dieser Anleitung. Wer sich auskennt, findet ihn.</p>
+<p>Jede Bombe verlässt das Werk mit denselben Zugangsdaten:</p>
+<table>
+<tr><th>Login</th><td><code>service</code></td></tr>
+<tr><th>Passwort</th><td><code>b00m-2017</code></td></tr>
+</table>
+<p class="hazard">Ändere das Passwort bei der ersten Benutzung. Wirklich. Niemand macht es.</p>
+</section>
+
+<section id="erik">
+<h2>Über den Erbauer</h2>
+<p>Erik wurde 1974 geboren und nahm noch im selben Jahr seine erste Rassel auseinander. 1998 kaufte er sein Segelboot, die <em>Kwartel</em>. Es ist bis heute undicht. 2003 kam seine Tochter Sofie zur Welt, und 2017 baute er im Schuppen seine erste Bombe.</p>
+<p>In diesem Schuppen ist es nie still. Die Katze Lontje schläft auf dem Lötkolben (meistens ausgeschaltet), der Papagei Tinus macht den Summer nach und seine Frau Merel ruft, dass das Essen kalt wird. Draußen steht Ramona, ein Motorrad, das seit Jahren fast fertig ist.</p>
+<p>Erik merkt sich alles und schreibt nichts auf. &bdquo;Ein Passwort muss man sich merken können&ldquo;, sagt er immer. &bdquo;Ich klebe einfach zwei Dinge aneinander, die ich nie vergesse, ohne Leerzeichen. Vorne mit Großbuchstaben, denn sicher soll es ja bleiben.&ldquo;</p>
+</section>
+
+<section id="fabriek">
+<h2>Das Industriemodell</h2>
+<p>Das Industriemodell spricht Modbus/TCP auf dem Standardport. Das ist die Registertabelle von Revision A. Die Nummern sind Adressen und beginnen bei 0.</p>
+<table>
+<tr><th>Adresse</th><th>Art</th><th>Bedeutung</th></tr>
+<tr><td>0</td><td>Register</td><td>Druck in kPa</td></tr>
+<tr><td>1</td><td>Register</td><td>Temperatur in &deg;C</td></tr>
+<tr><td>2</td><td>Register</td><td>Durchfluss in Litern pro Minute</td></tr>
+<tr><td>10</td><td>Register, schreibbar</td><td>Drehzahl der Pumpe, 0 bis 100 Prozent</td></tr>
+<tr><td>11</td><td>Register, schreibbar</td><td>Öffnung des Ventils, 0 bis 100 Prozent</td></tr>
+<tr><td>12</td><td>Register</td><td>höchster Druck für die Wartung in kPa</td></tr>
+<tr><td>20</td><td>Register</td><td>Entschärfungscode, nur im Wartungsmodus</td></tr>
+<tr><td>0</td><td>Coil, schreibbar</td><td>Wartungsmodus an oder aus</td></tr>
+</table>
+<p>Die Pumpe erhöht den Druck und das Ventil senkt ihn. Der Code ist eine gewöhnliche Zahl in einem Register. Dass dein Programm sie dezimal anzeigt und wir sie lieber hexadezimal schreiben, ist Geschmackssache.</p>
+<p class="hazard">In Revision B ist die ganze Tabelle ein Stück nach oben gerückt, aber die Reihenfolge ist gleich geblieben. Wir passen diese Seite noch an. Vergleiche bis dahin, was du liest, mit den Werten auf der Webseite der Bombe, und schreibe erst etwas, wenn du sicher weißt, wo du bist.</p>
+</section>
+
+<section id="instellingen">
+<h2>Die Einstellungsdatei</h2>
+<p>Ab Firmware 0.9 stehen die Einstellungen in einer kleinen Textdatei von genau 105 Bytes. Jede Bombe beginnt mit denselben Standardeinstellungen.</p>
+<ul>
+<li><a href="../downloads/default.cfg" download>default.cfg</a>: die Standardeinstellungen, lesbar</li>
+<li><a href="../downloads/htb-firmware-0.9.bin" download>htb-firmware-0.9.bin</a>: die Firmware, fürs Archiv. Nicht selbst installieren.</li>
+</ul>
+<p>Auf der Bombe selbst sind die Einstellungen verschlüsselt. Wir finden, das reicht: Wer die Datei nicht lesen kann, kann sie auch nicht ändern. Und sollte doch einmal ein Byte umfallen, merkt die Bombe das an der Prüfsumme in der letzten Zeile.</p>
+</section>
+
+<p><a href="index.html">Zurück zum Bau der DIY-Bombe</a></p>
+
+<footer>
+<p>htb.jmnl.nl ist Teil eines Cybersecurity-Trainings. Die Bombe und die Geschichte dazu sind fiktiv.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

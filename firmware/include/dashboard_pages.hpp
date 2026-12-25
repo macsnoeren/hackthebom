@@ -22,6 +22,7 @@
  * @version    : 1.0
  * @updates    : 23-12-2026 (MS): Initial code: the "not found" page (plan 0003 step 4, ADR 0007).
  *               23-12-2026 (MS): The dashboard and what the information pages share (plan 0003 step 5, ADR 0007).
+ *               25-12-2026 (MS): The dashboard shows the whole bomb, the picture of game 1.
  * @todo       :
  */
 #include <Arduino.h>
@@ -48,10 +49,13 @@ dd{margin:0}
 svg{display:block;width:100%;margin:26px 0}
 .d{animation:t 1s infinite}
 .s{stroke-dasharray:16 500;animation:s 2.4s linear infinite}
+.s :nth-child(2n){animation:s 1.7s linear infinite}
+.o{transform-box:fill-box;transform-origin:center;animation:o 1s ease-out infinite}
 .a{display:inline-block;background:#fdd835;color:#141010;font:28px/1 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-decoration:none;padding:16px 24px;margin-top:10px}
 .a:hover,.a:focus-visible{background:#fff;outline:0}
 @keyframes t{50%{opacity:.35}}
 @keyframes s{from{stroke-dashoffset:16}to{stroke-dashoffset:-500}}
+@keyframes o{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -59,25 +63,12 @@ svg{display:block;width:100%;margin:26px 0}
 <main>
 )rawliteral";
 
-/** @brief The dashboard up to the tiles. The number of a tile is counted by the style, as the display counts. */
+/** @brief The dashboard up to the picture of the bomb (bomb_picture.hpp). The number of a tile is counted by the style, as the display counts. */
 static const char dashboard_begin[] PROGMEM = R"rawliteral(<h1>Hack The Bom</h1>
-<svg viewBox="0 0 560 190" role="img" aria-label="50:00">
-<g fill="none" stroke-width="7" stroke-linecap="round">
-<g stroke="#fdd835"><path id="a" d="M0 30C80 0 100 70 150 60"/></g>
-<g stroke="#fb8c00"><path id="b" d="M410 60C460 40 470 100 560 70"/></g>
-<g stroke="#e53935"><path id="c" d="M410 130C450 160 490 110 560 150"/></g>
-<g stroke="#43a047"><path id="e" d="M0 150C60 170 90 110 150 130"/></g>
-<g class="s" stroke="#fff"><use href="#a"/><use href="#b"/><use href="#c"/><use href="#e"/></g>
-</g>
-<path fill="#141414" stroke="#777" stroke-width="4" d="M150 25h260v140H150z"/>
-<g fill="none" stroke="#ff5a4d" stroke-width="9" stroke-dasharray="32 4" stroke-dashoffset="-2">
-<path d="M212 59H176V95H212V131H176"/>
-<path id="o" d="M232 59h36v72h-36z"/>
-<use href="#o" x="60"/><use href="#o" x="116"/>
-</g>
-<path class="d" fill="#ff5a4d" d="M275 77h10v10h-10zM275 103h10v10h-10z"/>
-</svg>
-<p><b>This bomb is fake and contains no explosives.</b> It is an escape room game for cyber security training.</p>
+)rawliteral";
+
+/** @brief The dashboard between the picture of the bomb and the tiles. */
+static const char dashboard_intro[] PROGMEM = R"rawliteral(<p><b>This bomb is fake and contains no explosives.</b> It is an escape room game for cyber security training.</p>
 <h2>What is this?</h2>
 <p>A group gets a bomb with a running clock and has to make it harmless before the time is up. They do that by investigating, sharing what they find and deciding together. Open a game below to read what it is about and who it is for.</p>
 )rawliteral";

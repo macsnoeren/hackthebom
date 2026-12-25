@@ -16,13 +16,18 @@ Developed for the minor *Cybersecurity: Resilient against cyber-crime* of Avans 
 
 ## The games
 
-The bomb holds three games. The teacher chooses one with the button on the bomb.
+The bomb holds eight games. The teacher chooses one with the button on the bomb.
 
 | | Game | For | What the players do |
 |---|---|---|---|
 | 1 | [The wires](firmware/src/games/game1_wires/README.md) | Cyber Security minor, 4 to 6 people | hack like an ethical hacker and pull out five wires in the right order |
 | 2 | [The code](firmware/src/games/game2_code/README.md) | first-year students, a group or a whole class | run C# code on paper to find out how to defuse the bomb |
 | 3 | [The hash](firmware/src/games/game3_hash/README.md) | Cyber Security minor, 4 to 6 people | as game 1, but crack a hash first |
+| 4 | [The sloppy technician](firmware/src/games/game4_technician/README.md) | beginners, 4 to 6 people | look around on a small network that was left on its factory settings |
+| 5 | [Erik's memory](firmware/src/games/game5_vault/README.md) | Cyber Security minor, 4 to 6 people | get into the vault of a maker who is easy to predict |
+| 6 | [The bomb that talks too much](firmware/src/games/game6_whisper/README.md) | Cyber Security minor, 4 to 6 people | watch, listen and measure |
+| 7 | [The factory under pressure](firmware/src/games/game7_factory/README.md) | Cyber Security minor or automation, 4 to 6 people | take over an industrial controller, safely |
+| 8 | [The forged update](firmware/src/games/game8_update/README.md) | Cyber Security minor, advanced, 4 to 6 people | make the bomb accept your settings |
 
 A game takes about 50 minutes. The solutions are not in these descriptions: they are in the teacher manual, which is stored
 encrypted in [documentation/](documentation/).

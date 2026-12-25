@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIY Bomb Manual: service and maintenance - htb.jmnl.nl</title>
+<meta name="description" content="This website is part of a cyber security training. The bomb is fake and everything on this site is fiction.">
+<link rel="alternate" hreflang="nl" href="../service.html">
+<link rel="alternate" hreflang="en" href="../en/service.html">
+<link rel="alternate" hreflang="fr" href="../fr/service.html">
+<link rel="alternate" hreflang="de" href="../de/service.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>This is an exercise.</strong> This website is part of a cyber security training. The bomb is fake, contains no explosives and is only meant as a puzzle for the participants.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Language">
+<a href="../service.html" lang="nl" hreflang="nl">Nederlands</a>
+<a href="../en/service.html" lang="en" hreflang="en" aria-current="page">English</a>
+<a href="../fr/service.html" lang="fr" hreflang="fr">Français</a>
+<a href="../de/service.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; back</a> &nbsp; version: 0.3, 24 December 2026</p>
+<h1>Service and maintenance</h1>
+<img class="bomb" src="../bomb.svg" width="810" height="250" alt="Drawing of the bomb">
+<p class="lead">For the technician, the administrator and the curious builder. Not every bomb is the same: look up below what belongs to your model. You may read the rest as well, the more the merrier.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ul>
+<li><a href="#console">The service console</a></li>
+<li><a href="#erik">About the maker</a></li>
+<li><a href="#fabriek">The industrial model</a></li>
+<li><a href="#instellingen">The settings file</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="console">
+<h2>The service console</h2>
+<p>Some models have a service console: a text window that you open over the network. It is not a web page, so you do not need a browser for it. The port differs per model and is therefore not in this manual. A good technician will find it.</p>
+<p>Every bomb leaves the factory with the same credentials:</p>
+<table>
+<tr><th>Login</th><td><code>service</code></td></tr>
+<tr><th>Password</th><td><code>b00m-2017</code></td></tr>
+</table>
+<p class="hazard">Change the password at the first use. Really do it. Nobody does.</p>
+</section>
+
+<section id="erik">
+<h2>About the maker</h2>
+<p>Erik was born in 1974 and took his first rattle apart that same year. In 1998 he bought his sailing boat, the <em>Kwartel</em>. It still leaks. In 2003 his daughter Sofie was born, and in 2017 he built his first bomb in the shed.</p>
+<p>It is never quiet in that shed. Lontje the cat sleeps on the soldering iron (switched off, usually), Tinus the parrot imitates the buzzer and his wife Merel calls that dinner is getting cold. Outside stands Ramona, a motorbike that has been almost finished for years.</p>
+<p>Erik remembers everything and writes nothing down. &ldquo;A password has to be easy to remember&rdquo;, he always says. &ldquo;I just stick two things together that I never forget, without a space. With a capital at the front, because it has to stay secure.&rdquo;</p>
+</section>
+
+<section id="fabriek">
+<h2>The industrial model</h2>
+<p>The industrial model speaks Modbus/TCP on the standard port. This is the register table of revision A. The numbers are addresses and start at 0.</p>
+<table>
+<tr><th>Address</th><th>Kind</th><th>Meaning</th></tr>
+<tr><td>0</td><td>register</td><td>pressure in kPa</td></tr>
+<tr><td>1</td><td>register</td><td>temperature in &deg;C</td></tr>
+<tr><td>2</td><td>register</td><td>flow in litres per minute</td></tr>
+<tr><td>10</td><td>register, writable</td><td>speed of the pump, 0 to 100 percent</td></tr>
+<tr><td>11</td><td>register, writable</td><td>opening of the valve, 0 to 100 percent</td></tr>
+<tr><td>12</td><td>register</td><td>highest pressure for maintenance in kPa</td></tr>
+<tr><td>20</td><td>register</td><td>dismantling code, only in maintenance mode</td></tr>
+<tr><td>0</td><td>coil, writable</td><td>maintenance mode on or off</td></tr>
+</table>
+<p>The pump raises the pressure and the valve lowers it. The code is an ordinary number in a register. That your program shows it in decimal and we prefer to write it in hexadecimal is a matter of taste.</p>
+<p class="hazard">In revision B the whole table has moved up a bit, but the order is still the same. We will update this page one day. Until then, compare what you read with the values on the web page of the bomb, and only write something when you are sure where you are.</p>
+</section>
+
+<section id="instellingen">
+<h2>The settings file</h2>
+<p>From firmware 0.9 on, the settings are in a small text file of exactly 105 bytes. Every bomb starts with the same standard settings.</p>
+<ul>
+<li><a href="../downloads/default.cfg" download>default.cfg</a>: the standard settings, readable</li>
+<li><a href="../downloads/htb-firmware-0.9.bin" download>htb-firmware-0.9.bin</a>: the firmware, for the archive. Do not install it yourself.</li>
+</ul>
+<p>On the bomb itself the settings are encrypted. We think that is enough: whoever cannot read the file cannot change it either. And should a byte fall over after all, the bomb notices it by the checksum on the last line.</p>
+</section>
+
+<p><a href="index.html">Back to the construction of the DIY Bomb</a></p>
+
+<footer>
+<p>htb.jmnl.nl is part of a cyber security training. The bomb and the story around it are fiction.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="../fuse.js"></script>
+</body>
+</html>

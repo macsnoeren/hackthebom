@@ -29,6 +29,7 @@
  *               23-12-2026 (MS): GameEntry: a row of the table of games (plan 0003 step 6, ADR 0007).
  *               23-12-2026 (MS): The requirement that a game does not block (plan 0003 step 8).
  *               24-12-2026 (MS): One folder per game (ADR 0009).
+ *               24-12-2026 (MS): takeFlashText() and takePenaltyMinutes() (ADR 0010).
  * @todo       :
  */
 #include <Arduino.h>
@@ -119,6 +120,28 @@ public:
       return GameStatus::LOST;
     }
     return isWon() ? GameStatus::WON : GameStatus::RUNNING;
+  }
+
+  /**
+   * @brief Asks main.cpp to show a word on the display for a moment; a game does not touch the display itself.
+   *
+   * Called after every run(). Default: nothing to show.
+   * @return A word of four characters, once per flash; nullptr when there is nothing to show.
+   */
+  virtual const char *takeFlashText()
+  {
+    return nullptr;
+  }
+
+  /**
+   * @brief Asks main.cpp to take time off the countdown; a game does not touch the countdown itself.
+   *
+   * Called after every run(), before check(). Default: no penalty.
+   * @return The minutes to take off, once per penalty; 0 for none.
+   */
+  virtual uint8_t takePenaltyMinutes()
+  {
+    return 0;
   }
 
   /**

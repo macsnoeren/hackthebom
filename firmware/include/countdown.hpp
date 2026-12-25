@@ -22,6 +22,7 @@
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code, logic taken from timer.hpp of firmware 1.2 (plan 0001 step 8).
  *               23-12-2026 (MS): Doxygen comments.
+ *               24-12-2026 (MS): subtractMinutes(), the penalty of a game (ADR 0010).
  * @todo       :
  */
 #include <stdint.h>
@@ -48,6 +49,12 @@ public:
 
   /** @brief Counts one second down; at 00:00 nothing changes. */
   void tick();
+
+  /**
+   * @brief Takes whole minutes off the time left, as a penalty; with less time left it goes to 00:00.
+   * @param minutes Minutes to take off.
+   */
+  void subtractMinutes(uint8_t minutes);
 
   /**
    * @brief Whether the time is over.

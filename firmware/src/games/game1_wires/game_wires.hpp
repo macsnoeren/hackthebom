@@ -28,6 +28,7 @@
  *               23-12-2026 (MS): INFO for the dashboard (plan 0003 step 5, ADR 0007).
  *               23-12-2026 (MS): The Wires driver is protected, for game 3 (plan 0004 step 1, ADR 0008).
  *               24-12-2026 (MS): One folder per game (ADR 0009).
+ *               24-12-2026 (MS): startMistakeTicking(), which a derived game can override (ADR 0010).
  * @todo       :
  */
 #include <game.hpp>
@@ -93,6 +94,9 @@ public:
   const char *accessPointPassword() const override;
 
 protected:
+  /** @brief The ticking after a mistake: double speed. A game that uses the ticking for its puzzle overrides it. */
+  virtual void startMistakeTicking();
+
   Wires wires; ///< The driver of the wires, with the state of this game; GameHash reads the code from it.
 
 private:

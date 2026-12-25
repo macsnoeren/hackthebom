@@ -17,6 +17,7 @@
  * @date       : 22-12-2026
  * @version    : 1.0
  * @updates    : 22-12-2026 (MS): Initial code (plan 0001 step 8).
+ *               24-12-2026 (MS): subtractMinutes(), the penalty of a game (ADR 0010).
  * @todo       :
  */
 #include <countdown.hpp>
@@ -38,6 +39,16 @@ void Countdown::tick()
   } else if (minutesLeft > 0) {
     minutesLeft--;
     secondsLeft = SECONDS_PER_MINUTE - 1;
+  }
+}
+
+void Countdown::subtractMinutes(uint8_t minutes)
+{
+  if (minutes > minutesLeft) {
+    minutesLeft = 0;
+    secondsLeft = 0;
+  } else {
+    minutesLeft = static_cast<uint8_t>(minutesLeft - minutes);
   }
 }
 

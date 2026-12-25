@@ -31,6 +31,7 @@
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
  *               23-12-2026 (MS): Comment: wire beeps are requested by GameWires (plan 0002 step 6).
  *               23-12-2026 (MS): Doxygen comments.
+ *               24-12-2026 (MS): startRhythm(): ticking that carries bits, for game 6 (ADR 0010).
  * @todo       :
  */
 #include <board.h>
@@ -48,6 +49,9 @@ public:
   static constexpr uint16_t DEFAULT_BEEP_MS = 5;          ///< On and off time of a plain beep.
   static constexpr uint16_t DEFAULT_TICK_PERIOD_MS = 600; ///< Tick period at normal speed.
   static constexpr uint16_t FAST_TICK_PERIOD_MS = 300;    ///< Tick period after a mistake ("double speed").
+  static constexpr uint8_t RHYTHM_BITS = 16;              ///< Bits in one round of startRhythm().
+  static constexpr uint8_t RHYTHM_LONG_FACTOR = 2;        ///< The pause of a 1, in pauses of a 0.
+  static constexpr uint8_t RHYTHM_PAUSE_FACTOR = 3;       ///< The pause between two rounds, in pauses of a 1.
   static constexpr uint32_t WIRE_CORRECT_HZ = 4000;       ///< Beep for a correctly cut wire (GameWires).
   static constexpr uint32_t WIRE_WRONG_HZ = 500;          ///< Beep for a wrongly cut wire.
   static constexpr uint16_t WIRE_BEEP_MS = 100;           ///< On and off time of a wire beep.
@@ -94,6 +98,16 @@ public:
    * @param periodMs Time between two ticks in ms; 0 selects the default.
    */
   void startTicking(uint16_t periodMs = DEFAULT_TICK_PERIOD_MS);
+
+  /**
+   * @brief Starts a ticking that carries 16 bits: the pause after a tick is short for a 0 and long for a 1.
+   *
+   * The highest bit comes first. After the last bit comes one more tick and then a pause of RHYTHM_PAUSE_FACTOR long
+   * pauses, and it starts again. startTicking() ends it.
+   * @param bits The bits.
+   * @param shortMs Time between two ticks for a 0; the time for a 1 is twice as long.
+   */
+  void startRhythm(uint16_t bits, uint16_t shortMs);
 
   /** @brief Plays the win tune, repeating; the first note follows the last tick by at most 200 ms. */
   void startWin();
@@ -146,6 +160,12 @@ private:
   void stepTick(uint32_t now);
 
   /**
+   * @brief The pause that follows the tick of the rhythm that starts now; goes one place on.
+   * @return Time until the next tick in ms.
+   */
+  uint16_t nextRhythmPause();
+
+  /**
    * @brief One step of the lose scale.
    * @param now The current millis() value.
    */
@@ -164,10 +184,13 @@ private:
   uint16_t tickPeriodMs; ///< Current tick period.
   uint16_t beepOnMs;
   uint16_t beepOffMs;
-  Function function; ///< What is being played.
-  Phase phase;       ///< Sub-state of the tick or lose sequence.
-  bool tickHighTone; ///< Alternates the 100 Hz and 200 Hz tick pulses.
-  uint8_t noteIndex; ///< Position in the lose scale or the win tune.
-  bool beepActive;   ///< A requested beep is playing.
-  bool beepSounding; ///< The beep is in its on-time.
+  uint16_t rhythmBits;    ///< The bits of startRhythm().
+  uint16_t rhythmShortMs; ///< The pause of a 0; 0 when the ticking is regular.
+  Function function;      ///< What is being played.
+  Phase phase;            ///< Sub-state of the tick or lose sequence.
+  bool tickHighTone;      ///< Alternates the 100 Hz and 200 Hz tick pulses.
+  uint8_t noteIndex;      ///< Position in the lose scale or the win tune.
+  uint8_t rhythmIndex;    ///< Position in the rhythm: 0..RHYTHM_BITS, the last one is the pause between two rounds.
+  bool beepActive;        ///< A requested beep is playing.
+  bool beepSounding;      ///< The beep is in its on-time.
 };

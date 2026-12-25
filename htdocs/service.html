@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handleiding DIY Bom: service en onderhoud - htb.jmnl.nl</title>
+<meta name="description" content="Deze website hoort bij een cybersecuritytraining. De bom is nep en alles op deze site is fictie.">
+<link rel="alternate" hreflang="nl" href="service.html">
+<link rel="alternate" hreflang="en" href="en/service.html">
+<link rel="alternate" hreflang="fr" href="fr/service.html">
+<link rel="alternate" hreflang="de" href="de/service.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="fuse" aria-hidden="true"><i></i></div>
+<aside class="notice">
+<p><strong>Dit is een oefening.</strong> Deze website is onderdeel van een cybersecuritytraining. De bom is nep, bevat geen explosieven en is alleen bedoeld als puzzel voor de deelnemers.</p>
+</aside>
+<div class="page">
+<nav class="langs" aria-label="Taal">
+<a href="service.html" lang="nl" hreflang="nl" aria-current="page">Nederlands</a>
+<a href="en/service.html" lang="en" hreflang="en">English</a>
+<a href="fr/service.html" lang="fr" hreflang="fr">Français</a>
+<a href="de/service.html" lang="de" hreflang="de">Deutsch</a>
+</nav>
+
+<header class="hero">
+<p class="version"><a href="index.html">&lt; terug</a> &nbsp; versie: 0.3, 24 december 2026</p>
+<h1>Service en onderhoud</h1>
+<img class="bomb" src="bomb.svg" width="810" height="250" alt="Tekening van de bom">
+<p class="lead">Voor de monteur, de beheerder en de nieuwsgierige bouwer. Niet elke bom is hetzelfde: zoek hieronder op wat bij jouw model hoort. De rest mag je ook lezen, dat is alleen maar gezellig.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Inhoud">
+<strong>Inhoud</strong>
+<ul>
+<li><a href="#console">De serviceconsole</a></li>
+<li><a href="#erik">Over de maker</a></li>
+<li><a href="#fabriek">Het industriële model</a></li>
+<li><a href="#instellingen">Het instellingenbestand</a></li>
+</ul>
+</nav>
+
+<main class="wired">
+
+<section id="console">
+<h2>De serviceconsole</h2>
+<p>Sommige modellen hebben een serviceconsole: een tekstvenster dat je via het netwerk opent. Het is geen webpagina, dus een browser heb je er niet voor nodig. De poort verschilt per model en staat daarom niet in deze handleiding. Een goede monteur vindt hem vanzelf.</p>
+<p>Elke bom verlaat de fabriek met dezelfde gegevens:</p>
+<table>
+<tr><th>Login</th><td><code>service</code></td></tr>
+<tr><th>Wachtwoord</th><td><code>b00m-2017</code></td></tr>
+</table>
+<p class="hazard">Verander het wachtwoord bij het eerste gebruik. Echt doen. Niemand doet het.</p>
+</section>
+
+<section id="erik">
+<h2>Over de maker</h2>
+<p>Erik werd geboren in 1974 en haalde nog datzelfde jaar zijn eerste rammelaar uit elkaar. In 1998 kocht hij zijn zeilboot, de <em>Kwartel</em>. Die lekt nog steeds. In 2003 werd zijn dochter Sofie geboren, en in 2017 bouwde hij in de schuur zijn eerste bom.</p>
+<p>In die schuur is het nooit stil. Kat Lontje slaapt op de soldeerbout (uit, meestal), papegaai Tinus doet de zoemer na en zijn vrouw Merel roept dat het eten koud wordt. Buiten staat Ramona, een motorfiets die al jaren bijna klaar is.</p>
+<p>Erik onthoudt alles en schrijft niets op. &ldquo;Een wachtwoord moet je kunnen onthouden&rdquo;, zegt hij altijd. &ldquo;Ik plak gewoon twee dingen aan elkaar die ik nooit vergeet, zonder spatie. Met een hoofdletter vooraan, want het moet wel veilig blijven.&rdquo;</p>
+</section>
+
+<section id="fabriek">
+<h2>Het industriële model</h2>
+<p>Het industriële model praat Modbus/TCP op de standaardpoort. Dit is de registertabel van revisie A. De nummers zijn adressen en beginnen bij 0.</p>
+<table>
+<tr><th>Adres</th><th>Soort</th><th>Betekenis</th></tr>
+<tr><td>0</td><td>register</td><td>druk in kPa</td></tr>
+<tr><td>1</td><td>register</td><td>temperatuur in &deg;C</td></tr>
+<tr><td>2</td><td>register</td><td>debiet in liter per minuut</td></tr>
+<tr><td>10</td><td>register, schrijfbaar</td><td>snelheid van de pomp, 0 tot 100 procent</td></tr>
+<tr><td>11</td><td>register, schrijfbaar</td><td>opening van de klep, 0 tot 100 procent</td></tr>
+<tr><td>12</td><td>register</td><td>hoogste druk voor onderhoud in kPa</td></tr>
+<tr><td>20</td><td>register</td><td>ontmantelingscode, alleen in de onderhoudsstand</td></tr>
+<tr><td>0</td><td>coil, schrijfbaar</td><td>onderhoudsstand aan of uit</td></tr>
+</table>
+<p>De pomp verhoogt de druk en de klep verlaagt hem. De code is een gewoon getal in een register. Dat jouw programma het tientallig laat zien en wij het liever hexadecimaal schrijven, is een kwestie van smaak.</p>
+<p class="hazard">Bij revisie B is de hele tabel een stuk opgeschoven, maar de volgorde is gelijk gebleven. We passen deze pagina nog aan. Vergelijk tot die tijd wat je leest met de waarden op de webpagina van de bom, en schrijf pas iets als je zeker weet waar je zit.</p>
+</section>
+
+<section id="instellingen">
+<h2>Het instellingenbestand</h2>
+<p>Vanaf firmware 0.9 staan de instellingen in een klein tekstbestand van precies 105 bytes. Elke bom begint met dezelfde standaardinstellingen.</p>
+<ul>
+<li><a href="downloads/default.cfg" download>default.cfg</a>: de standaardinstellingen, leesbaar</li>
+<li><a href="downloads/htb-firmware-0.9.bin" download>htb-firmware-0.9.bin</a>: de firmware, voor het archief. Niet zelf installeren.</li>
+</ul>
+<p>Op de bom zelf zijn de instellingen versleuteld. Wij vinden dat genoeg: wie het bestand niet kan lezen, kan het ook niet veranderen. En mocht er toch een byte omvallen, dan merkt de bom dat aan de controlesom op de laatste regel.</p>
+</section>
+
+<p><a href="index.html">Terug naar de constructie van de DIY Bom</a></p>
+
+<footer>
+<p>htb.jmnl.nl is onderdeel van een cybersecuritytraining. De bom en het verhaal eromheen zijn fictie.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="fuse.js"></script>
+</body>
+</html>

@@ -18,6 +18,7 @@
  * @version    : 2.0
  * @updates    : 22-12-2026 (MS): Initial code, taken from the header-only buzzer.hpp (plan 0001 step 4).
  *               22-12-2026 (MS): Time marks in uint32_t, the width of millis() (plan 0001 step 8a, ADR 0004).
+ *               24-12-2026 (MS): startRhythm(): ticking that carries bits, for game 6 (ADR 0010).
  * @todo       :
  */
 #include <buzzer.hpp>
@@ -65,8 +66,8 @@ constexpr uint8_t PWM_HALF = 128;
 
 Buzzer::Buzzer()
     : timer(0), beepHz(DEFAULT_BEEP_HZ), beepStart(0), tickPeriodMs(DEFAULT_TICK_PERIOD_MS), beepOnMs(DEFAULT_BEEP_MS),
-      beepOffMs(DEFAULT_BEEP_MS), function(Function::MUTE), phase(Phase::WAIT), tickHighTone(false), noteIndex(0),
-      beepActive(false), beepSounding(false)
+      beepOffMs(DEFAULT_BEEP_MS), rhythmBits(0), rhythmShortMs(0), function(Function::MUTE), phase(Phase::WAIT),
+      tickHighTone(false), noteIndex(0), rhythmIndex(0), beepActive(false), beepSounding(false)
 {
 }
 
@@ -118,9 +119,30 @@ void Buzzer::startTicking(uint16_t periodMs)
 {
   off();
   tickPeriodMs = (periodMs == 0) ? DEFAULT_TICK_PERIOD_MS : periodMs;
+  rhythmShortMs = 0;
   tickHighTone = false; // the sequence restarts with the low tone, as TICK_A did in 1.2
   phase = Phase::WAIT;  // `timer` is kept on purpose: the next tick is due `periodMs` after the last pulse
   function = Function::TICK;
+}
+
+void Buzzer::startRhythm(uint16_t bits, uint16_t shortMs)
+{
+  startTicking(static_cast<uint16_t>(shortMs * RHYTHM_LONG_FACTOR * RHYTHM_PAUSE_FACTOR)); // a pause announces it
+  rhythmBits = bits;
+  rhythmShortMs = shortMs;
+  rhythmIndex = 0;
+}
+
+uint16_t Buzzer::nextRhythmPause()
+{
+  const uint16_t longMs = static_cast<uint16_t>(rhythmShortMs * RHYTHM_LONG_FACTOR);
+  if (rhythmIndex >= RHYTHM_BITS) {
+    rhythmIndex = 0;
+    return static_cast<uint16_t>(longMs * RHYTHM_PAUSE_FACTOR);
+  }
+  const bool isOne = ((rhythmBits >> (RHYTHM_BITS - 1 - rhythmIndex)) & 1U) != 0;
+  rhythmIndex++;
+  return isOne ? longMs : rhythmShortMs;
 }
 
 void Buzzer::startWin()
@@ -196,6 +218,9 @@ void Buzzer::stepTick(uint32_t now)
       timer = now;
     } else if (now - timer > tickPeriodMs) {
       timer = now;
+      if (rhythmShortMs != 0) {
+        tickPeriodMs = nextRhythmPause();
+      }
       on(tickHighTone ? TICK_HIGH_HZ : TICK_LOW_HZ);
       tickHighTone = !tickHighTone;
       phase = Phase::ON;

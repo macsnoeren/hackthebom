@@ -143,3 +143,7 @@ footer { color: var(--muted); font-size: 14px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; }
 }
+
+/* Tables on the page about service and maintenance */
+section table { border-collapse: collapse; margin: 18px 0; }
+section th, section td { text-align: left; vertical-align: top; padding: 8px 24px 8px 0; border-bottom: 1px solid #4a3530; }

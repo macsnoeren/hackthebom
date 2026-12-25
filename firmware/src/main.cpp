@@ -69,6 +69,7 @@
  *               23-12-2026 (MS): Warning on the serial port for a slow loop (plan 0003 step 8).
  *               23-12-2026 (MS): Game 3, the hashed wire code (plan 0004 step 2, ADR 0008).
  *               24-12-2026 (MS): One folder per game (ADR 0009).
+ *               24-12-2026 (MS): Games 4 to 8; a game can flash a word and take off time (ADR 0010).
  * @todo       :
  */
 #include <new>
@@ -87,6 +88,11 @@
 #include <games/game1_wires/game_wires.hpp>
 #include <games/game2_code/game_code.hpp>
 #include <games/game3_hash/game_hash.hpp>
+#include <games/game4_technician/game_technician.hpp>
+#include <games/game5_vault/game_vault.hpp>
+#include <games/game6_whisper/game_whisper.hpp>
+#include <games/game7_factory/game_factory.hpp>
+#include <games/game8_update/game_update.hpp>
 #include <loop_monitor.hpp>
 #include <timer.hpp>
 
@@ -172,7 +178,9 @@ static LoopMonitor s_loopMonitor; // finds iterations of loop() that take too lo
 // game, so the memory does not grow with the number of games (ADR 0006). Every game type is listed twice: in the
 // buffer and in s_games[].
 static const GameContext s_gameContext = {s_buzzer, s_ssid};
-static std::aligned_union_t<0, GameWires, GameCode, GameHash> s_gameBuffer;
+static std::aligned_union_t<0, GameWires, GameCode, GameHash, GameTechnician, GameVault, GameWhisper, GameFactory,
+                            GameUpdate>
+    s_gameBuffer;
 static Game *s_game = nullptr; // the chosen game in s_gameBuffer; nullptr until the choice
 
 /**
@@ -198,7 +206,9 @@ template <typename GameType> static constexpr GameEntry gameEntry()
 }
 
 // In the order the button selects them; the display and the tile on the dashboard show index + 1.
-static const GameEntry s_games[] = {gameEntry<GameWires>(), gameEntry<GameCode>(), gameEntry<GameHash>()};
+static const GameEntry s_games[] = {gameEntry<GameWires>(),      gameEntry<GameCode>(),  gameEntry<GameHash>(),
+                                    gameEntry<GameTechnician>(), gameEntry<GameVault>(), gameEntry<GameWhisper>(),
+                                    gameEntry<GameFactory>(),    gameEntry<GameUpdate>()};
 constexpr uint8_t GAME_COUNT = sizeof(s_games) / sizeof(s_games[0]); // follows from the table, nothing to configure
 static_assert(GAME_COUNT <= Timer::MAX_DIGIT, "the display shows the game number as one digit");
 
@@ -270,6 +280,7 @@ static void startDashboard()
 
   // Every request goes to one dispatcher (DESIGN.md section 4): the pages belong to the dashboard and the games.
   s_server.onNotFound(handleRequest); // no routes are registered, so this gets every request
+  s_server.collectHeaders("Cookie");  // DYN-ALLOC-OK: the core keeps this header, for game 4; once, at boot.
   s_server.begin();                   // DYN-ALLOC-OK: the core allocates the listening socket, once per power cycle.
 }
 
@@ -277,7 +288,7 @@ static void startDashboard()
  * @brief Creates the selected game, sets it up and switches the access point to it.
  *
  * Called once per power cycle, on entering SELECT_TIME; from then on s_game is valid and the dashboard is
- * gone. The first choice of game 1 or 3 on a bomb without a password writes the flash (storage.hpp), before the
+ * gone. The first choice of any game but 2 on a bomb without a password writes the flash (storage.hpp), before the
  * countdown.
  */
 static void chooseGame()
@@ -335,6 +346,14 @@ static MainState stepReady()
 static MainState stepGame(uint32_t now)
 {
   s_game->run(now);
+  const char *flashText = s_game->takeFlashText();
+  if (flashText != nullptr) {
+    s_timer.flashText(flashText, now);
+  }
+  const uint8_t penaltyMinutes = s_game->takePenaltyMinutes();
+  if (penaltyMinutes > 0) {
+    s_timer.subtractMinutes(penaltyMinutes);
+  }
   switch (s_game->check(s_timer.isTimerZero())) {
   case GameStatus::WON:
     return MainState::WIN;
